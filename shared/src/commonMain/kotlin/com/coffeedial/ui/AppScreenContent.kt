@@ -487,6 +487,7 @@ internal fun AppScreenContent(
             saving = saving,
             saveError = saveError,
             isEditing = screen == "edit",
+            history = shots.orEmpty(),
             onOpenTimer = {
                 onUpdateTimerOrigin(screen)
                 onNavigate("timer")

@@ -154,7 +154,9 @@ class SnapshotRepository private constructor(
         brewDefaults.value = data.brewDefaults
         recipes.value = data.recipes.sortedBy { it.name }
         grinders.value =
-            data.grinders.sortedBy { it.name }.map { Grinder(it.id, it.name, it.type) }
+            data.grinders.sortedBy {
+                it.name
+            }.map { Grinder(it.id, it.name, it.type, it.adjustmentMode, it.calibration) }
     }
 
     private suspend fun refresh() {
@@ -428,7 +430,11 @@ class SnapshotRepository private constructor(
                 grinders = it.grinders + BackupGrinderV1(
                     Uuid.random().toString(),
                     draft.name.trim(),
-                    draft.type.trim()
+                    draft.type.trim(),
+                    draft.adjustmentMode,
+                    draft.calibration.trim().ifBlank {
+                        null
+                    }
                 )
             )
         }
@@ -441,7 +447,21 @@ class SnapshotRepository private constructor(
         val type = draft.type.trim()
         it.copy(
             grinders = it.grinders.map { grinder ->
-                if (grinder.id == id) BackupGrinderV1(id, name, type) else grinder
+                if (grinder.id ==
+                    id
+                ) {
+                    BackupGrinderV1(
+                        id,
+                        name,
+                        type,
+                        draft.adjustmentMode,
+                        draft.calibration.trim().ifBlank {
+                            null
+                        }
+                    )
+                } else {
+                    grinder
+                }
             },
             shots = it.shots.map { shot ->
                 if (shot.grinderId == id) shot.copy(grinder = name) else shot

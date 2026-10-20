@@ -53,6 +53,7 @@ fun ShotForm(
     saveError: String?,
     modifier: Modifier = Modifier,
     isEditing: Boolean = false,
+    history: List<com.coffeedial.domain.Shot> = emptyList(),
     onOpenTimer: (() -> Unit)? = null,
     onNavigateToMachines: () -> Unit,
     onNavigateToBeans: () -> Unit,
@@ -75,6 +76,7 @@ fun ShotForm(
                 saving = saving,
                 saveError = null,
                 isEditing = isEditing,
+                history = history,
                 showSaveButton = false,
                 submitted = submitted,
                 onOpenTimer = onOpenTimer,
@@ -112,6 +114,7 @@ fun ShotFormContent(
     saveError: String?,
     modifier: Modifier = Modifier,
     isEditing: Boolean = false,
+    history: List<com.coffeedial.domain.Shot> = emptyList(),
     onOpenTimer: (() -> Unit)? = null,
     onNavigateToMachines: () -> Unit,
     onNavigateToBeans: () -> Unit,
@@ -441,7 +444,21 @@ fun ShotFormContent(
                 }
             }
 
-            GrindSettingField(draft.grind, errors["grind"], saving) {
+            val grinderProfile = grinders.find { it.id == draft.grinderId }
+            grinderProfile?.calibration?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            val remembered = com.coffeedial.domain.rememberedGrind(draft, beans, history)
+            if (!isEditing && remembered != null && remembered != draft.grind) {
+                TextButton(onClick = { onChange(draft.copy(grind = remembered)) }, enabled = !saving) {
+                    Text("${strings.useLastGrind}: $remembered")
+                }
+            }
+            GrindSettingField(
+                draft.grind,
+                errors["grind"],
+                saving,
+                grinderProfile?.adjustmentMode,
+                draft.grinderId
+            ) {
                 onChange(draft.copy(grind = it))
             }
         }

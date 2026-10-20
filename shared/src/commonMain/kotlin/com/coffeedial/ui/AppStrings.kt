@@ -808,6 +808,9 @@ object SpanishStrings : AppStrings {
     override val grindHint = "Elegí un nivel o anotá el ajuste real: 18 clics, 2.3, 1.4.2…"
     override val hideProGrind = "Ocultar ajustes pro"
     override val showProGrind = "Mostrar ajustes pro"
+    override val grinderCalibration = "Referencia de calibración (opcional)"
+    override val calibrationTooLong = "Usá hasta 1000 caracteres."
+    override val useLastGrind = "Usar último ajuste de este café y molino"
     override val grindModes = listOf("Vueltas / dial / clics", "Clics", "Sin clics · Stepless", "Macro + micro", "Libre")
     override val grindModeHints = listOf(
         "Notación de tres partes, solo para molinos que la utilizan.",
@@ -1876,6 +1879,9 @@ object EnglishStrings : AppStrings {
     override val grindHint = "Pick a level or write the real setting: 18 clicks, 2.3, 1.4.2…"
     override val hideProGrind = "Hide pro grind settings"
     override val showProGrind = "Show pro grind settings"
+    override val grinderCalibration = "Calibration reference (optional)"
+    override val calibrationTooLong = "Use up to 1000 characters."
+    override val useLastGrind = "Use last setting for this coffee and grinder"
     override val grindModes = listOf("Rotations / dial / clicks", "Clicks", "Stepless", "Macro + micro", "Free text")
     override val grindModeHints = listOf(
         "Three-part notation, only for grinders that use it.",

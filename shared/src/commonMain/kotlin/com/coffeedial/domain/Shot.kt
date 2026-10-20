@@ -62,12 +62,29 @@ data class MachineDraft(
     }
 }
 
-data class Grinder(val id: String, val name: String, val type: String)
+data class Grinder(
+    val id: String,
+    val name: String,
+    val type: String,
+    val adjustmentMode: String? = null,
+    val calibration: String? = null
+)
 
-data class GrinderDraft(val name: String = "", val type: String = "Eléctrico") {
+data class GrinderDraft(
+    val name: String = "",
+    val type: String = "Eléctrico",
+    val adjustmentMode: String? = null,
+    val calibration: String = ""
+) {
     fun errors(strings: AppStrings = SpanishStrings): Map<String, String> = buildMap {
         if (name.isBlank()) put("name", strings.errGrinderName)
         if (type.isBlank()) put("type", strings.errGrinderType)
+        if (adjustmentMode != null &&
+            GrindAdjustmentMode.entries.none { it.name == adjustmentMode }
+        ) {
+            put("adjustmentMode", strings.errGrinderType)
+        }
+        if (calibration.length > 1000) put("calibration", strings.calibrationTooLong)
     }
 }
 

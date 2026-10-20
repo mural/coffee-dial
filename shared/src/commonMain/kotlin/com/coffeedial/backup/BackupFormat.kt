@@ -51,7 +51,13 @@ data class BackupCupV1(
 )
 
 @Serializable
-data class BackupGrinderV1(val id: String, val name: String, val type: String)
+data class BackupGrinderV1(
+    val id: String,
+    val name: String,
+    val type: String,
+    val adjustmentMode: String? = null,
+    val calibration: String? = null
+)
 
 @Serializable
 data class BackupShotV1(
@@ -85,7 +91,7 @@ class BackupException(message: String, cause: Throwable? = null) :
 
 object BackupFormat {
     const val MAX_BYTES = 10 * 1024 * 1024
-    const val CURRENT_VERSION = 15
+    const val CURRENT_VERSION = 16
     const val FORMAT = "coffee-dial-backup"
     private val json = Json {
         prettyPrint = true
@@ -145,7 +151,7 @@ object BackupFormat {
                 throw BackupException("i18n.newer_backup")
             }
             val rawBackup = when (version) {
-                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 -> json.decodeFromJsonElement(
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 -> json.decodeFromJsonElement(
                     BackupV1.serializer(),
                     root
                 )
@@ -252,6 +258,20 @@ object BackupFormat {
             valid(it.id.isNotBlank() && it.id.length <= 200)
             valid(it.name.isNotBlank() && it.name.length <= 10_000)
             valid(it.type.isNotBlank() && it.type.length <= 10_000)
+            valid(
+                it.adjustmentMode == null ||
+                    (
+                        backup.schemaVersion >= 16 &&
+                            com.coffeedial.domain.GrindAdjustmentMode.entries.any { mode ->
+                                mode.name ==
+                                    it.adjustmentMode
+                            }
+                        )
+            )
+            valid(
+                it.calibration == null ||
+                    (backup.schemaVersion >= 16 && it.calibration.length <= 1000)
+            )
         }
         backup.cups.forEach {
             valid(it.id.isNotBlank() && it.id.length <= 200)

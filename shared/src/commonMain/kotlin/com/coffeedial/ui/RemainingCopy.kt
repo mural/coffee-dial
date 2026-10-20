@@ -202,6 +202,9 @@ interface RemainingCopy {
     val grindHint: String
     val hideProGrind: String
     val showProGrind: String
+    val grinderCalibration: String
+    val calibrationTooLong: String
+    val useLastGrind: String
     val grindModes: List<String>
     val grindModeHints: List<String>
     val proGrindTitle: String

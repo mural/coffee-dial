@@ -14,6 +14,24 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 class SyncPersistenceTest {
+    @Test fun grinderProfileSurvivesSqlReopenAndMigration() = runBlocking {
+        JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
+            CoffeeDatabase.Schema.create(driver)
+            val repo = ShotRepository(driver)
+            repo.saveGrinder(GrinderDraft("G5", "Eléctrico", "STEPLESS", "Zero"))
+            val saved = repo.grinders.first().single()
+            assertEquals(saved, ShotRepository(driver).grinders.first().single())
+            driver.execute(null, "ALTER TABLE grinder DROP COLUMN adjustment_mode", 0)
+            driver.execute(null, "ALTER TABLE grinder DROP COLUMN calibration", 0)
+            CoffeeDatabase.Schema.migrate(driver, 20, 21)
+            val migrated = ShotRepository(driver).grinders.first().single()
+            assertEquals(saved.id, migrated.id)
+            assertEquals(saved.name, migrated.name)
+            assertNull(migrated.adjustmentMode)
+            assertNull(migrated.calibration)
+        }
+    }
+
     @Test fun migratesLegacyTasteOnceWithoutChangingIdentityOrOtherData() = runBlocking {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
             driver.execute(null, "PRAGMA foreign_keys=ON", 0)

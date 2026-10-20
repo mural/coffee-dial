@@ -187,3 +187,14 @@ test('manual milk amounts up to 999 survive sync; 1000 is rejected', async () =>
   value.shots[0].milk = 1000;
   await assert.rejects(updateSync(storage, request(1, value)), /invalid_shot/);
 });
+
+test('grinder profiles require v16 and valid modes', async () => {
+  const data = backup(); data.schemaVersion = 16;
+  data.grinders = [{ id: 'g', name: 'G5', type: 'Electric', adjustmentMode: 'STEPLESS', calibration: 'Zero' }];
+  const result = await updateSync(new Store(), request(0, data));
+  assert.equal(result.backup.grinders[0].adjustmentMode, 'STEPLESS');
+  data.schemaVersion = 15;
+  await assert.rejects(updateSync(new Store(), request(0, data)), /invalid_grinder_profile/);
+  data.schemaVersion = 16; data.grinders[0].adjustmentMode = 'unknown';
+  await assert.rejects(updateSync(new Store(), request(0, data)), /invalid_grinder_profile/);
+});

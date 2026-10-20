@@ -27,7 +27,9 @@ CREATE TABLE cup (
 CREATE TABLE grinder (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,
-    type TEXT NOT NULL
+    type TEXT NOT NULL,
+    adjustment_mode TEXT,
+    calibration TEXT
 );
 
 CREATE TABLE shot (
@@ -141,7 +143,7 @@ allGrinders:
 SELECT * FROM grinder ORDER BY name;
 
 insertGrinder:
-INSERT OR REPLACE INTO grinder VALUES (?, ?, ?);
+INSERT OR REPLACE INTO grinder VALUES (?, ?, ?, ?, ?);
 
 deleteGrinder:
 DELETE FROM grinder WHERE id = ?;

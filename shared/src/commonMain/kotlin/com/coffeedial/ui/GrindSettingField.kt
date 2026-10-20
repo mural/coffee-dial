@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import com.coffeedial.ui.CoffeeTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,10 +26,18 @@ import androidx.compose.ui.unit.dp
 import com.coffeedial.domain.GrindAdjustmentMode
 import com.coffeedial.domain.ProGrindSetting
 import com.coffeedial.domain.grindLevels
+import com.coffeedial.ui.CoffeeTextButton as TextButton
 import kotlin.math.roundToInt
 
 @Composable
-fun GrindSettingField(grind: String, error: String?, saving: Boolean, onChange: (String) -> Unit) {
+fun GrindSettingField(
+    grind: String,
+    error: String?,
+    saving: Boolean,
+    profileMode: String? = null,
+    grinderKey: String? = null,
+    onChange: (String) -> Unit
+) {
     val strings = LocalStrings.current
     val selected = grindLevels.indexOfFirst { canonical ->
         val trimmed = grind.trim()
@@ -39,9 +46,24 @@ fun GrindSettingField(grind: String, error: String?, saving: Boolean, onChange: 
     }
     val parsed = ProGrindSetting.parse(grind)
     val detectedMode = GrindAdjustmentMode.detect(grind)
-    var modeName by rememberSaveable { mutableStateOf(detectedMode.name) }
+    val initialMode = if (detectedMode !=
+        GrindAdjustmentMode.FREE
+    ) {
+        detectedMode
+    } else {
+        GrindAdjustmentMode.entries.find {
+            it.name ==
+                profileMode
+        }
+            ?: detectedMode
+    }
+    var modeName by rememberSaveable(grinderKey, initialMode.name) {
+        mutableStateOf(initialMode.name)
+    }
     val mode = GrindAdjustmentMode.valueOf(modeName)
-    var expanded by rememberSaveable { mutableStateOf(detectedMode != GrindAdjustmentMode.FREE) }
+    var expanded by rememberSaveable(grinderKey) {
+        mutableStateOf(initialMode != GrindAdjustmentMode.FREE)
+    }
     val enabled = !saving
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(strings.grind, style = MaterialTheme.typography.titleMedium)
@@ -115,7 +137,9 @@ fun GrindSettingField(grind: String, error: String?, saving: Boolean, onChange: 
                 }
             }
             Text(
-                if (GrindAdjustmentMode.detect(grind) != mode || (mode == GrindAdjustmentMode.TURNS && parsed == null)) {
+                if (GrindAdjustmentMode.detect(grind) != mode ||
+                    (mode == GrindAdjustmentMode.TURNS && parsed == null)
+                ) {
                     strings.tapToApplyPro
                 } else {
                     strings.savedAdjustment(grind)

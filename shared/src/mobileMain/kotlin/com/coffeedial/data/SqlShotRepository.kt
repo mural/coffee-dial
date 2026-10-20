@@ -143,7 +143,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
     override val grinders: Flow<List<Grinder>> = queries.allGrinders().asFlow().mapToList(
         Dispatchers.IO
     ).map { rows ->
-        rows.map { Grinder(it.id, it.name, it.type) }
+        rows.map { Grinder(it.id, it.name, it.type, it.adjustment_mode, it.calibration) }
     }
 
     override suspend fun readSyncLocal(): com.coffeedial.sync.SyncLocal =
@@ -191,7 +191,9 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
             }
             next.machines.forEach { queries.insertMachine(it.id, it.name, it.type, it.year) }
             next.cups.forEach { queries.insertCup(it.id, it.name, it.weight, it.capacity) }
-            next.grinders.forEach { queries.insertGrinder(it.id, it.name, it.type) }
+            next.grinders.forEach {
+                queries.insertGrinder(it.id, it.name, it.type, it.adjustmentMode, it.calibration)
+            }
             next.brewDefaults.forEach { queries.setBrewDefault(it.id, it.selectedId) }
             next.recipes.forEach { queries.insertRecipe(it.id, Json.encodeToString(it)) }
             next.shots.forEach { writeShot(it) }
@@ -394,7 +396,15 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
 
     override suspend fun saveGrinder(draft: GrinderDraft): Unit = withContext(Dispatchers.IO) {
         require(draft.errors().isEmpty()) { "El molinillo contiene valores inválidos" }
-        queries.insertGrinder(Uuid.random().toString(), draft.name.trim(), draft.type.trim())
+        queries.insertGrinder(
+            Uuid.random().toString(),
+            draft.name.trim(),
+            draft.type.trim(),
+            draft.adjustmentMode,
+            draft.calibration.trim().ifBlank {
+                null
+            }
+        )
     }
 
     override suspend fun updateGrinder(id: String, draft: GrinderDraft): Unit =
@@ -404,7 +414,15 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 check(queries.allGrinders().executeAsList().any { it.id == id }) {
                     "i18n.grinder_gone"
                 }
-                queries.insertGrinder(id, draft.name.trim(), draft.type.trim())
+                queries.insertGrinder(
+                    id,
+                    draft.name.trim(),
+                    draft.type.trim(),
+                    draft.adjustmentMode,
+                    draft.calibration.trim().ifBlank {
+                        null
+                    }
+                )
                 queries.renameShotGrinder(draft.name.trim(), id)
             }
         }
@@ -489,7 +507,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
             BackupCupV1(it.id, it.name, it.weight, it.capacity)
         },
         grinders = queries.allGrinders().executeAsList().map {
-            BackupGrinderV1(it.id, it.name, it.type)
+            BackupGrinderV1(it.id, it.name, it.type, it.adjustment_mode, it.calibration)
         }
     )
 
@@ -539,7 +557,15 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 prepared.plan.cups.forEach {
                     queries.insertCup(it.id, it.name, it.weight, it.capacity)
                 }
-                prepared.plan.grinders.forEach { queries.insertGrinder(it.id, it.name, it.type) }
+                prepared.plan.grinders.forEach {
+                    queries.insertGrinder(
+                        it.id,
+                        it.name,
+                        it.type,
+                        it.adjustmentMode,
+                        it.calibration
+                    )
+                }
                 prepared.plan.brewDefaults.forEach { queries.setBrewDefault(it.id, it.selectedId) }
                 prepared.plan.recipes.forEach {
                     queries.insertRecipe(it.id, Json.encodeToString(it))
@@ -573,7 +599,13 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                     queries.insertCup(it.id, it.name, it.weight, it.capacity)
                 }
                 incoming.grinders.forEach {
-                    queries.insertGrinder(it.id, it.name, it.type)
+                    queries.insertGrinder(
+                        it.id,
+                        it.name,
+                        it.type,
+                        it.adjustmentMode,
+                        it.calibration
+                    )
                 }
                 val existingDefaults = queries.allBrewDefaults().executeAsList().map {
                     it.id
@@ -627,7 +659,13 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                     queries.insertCup(it.id, it.name, it.weight, it.capacity)
                 }
                 incoming.grinders.forEach {
-                    queries.insertGrinder(it.id, it.name, it.type)
+                    queries.insertGrinder(
+                        it.id,
+                        it.name,
+                        it.type,
+                        it.adjustmentMode,
+                        it.calibration
+                    )
                 }
                 val existingDefaults = queries.allBrewDefaults().executeAsList().map {
                     it.id
@@ -663,7 +701,9 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
         },
         draft.grinderId,
         draft.grinder,
-        queries.allGrinders().executeAsList().map { BackupGrinderV1(it.id, it.name, it.type) }
+        queries.allGrinders().executeAsList().map {
+            BackupGrinderV1(it.id, it.name, it.type, it.adjustment_mode, it.calibration)
+        }
     )
 
     private fun writeShot(shot: BackupShotV1) {

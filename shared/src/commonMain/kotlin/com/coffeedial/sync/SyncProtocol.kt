@@ -453,7 +453,9 @@ private val recipeFields = listOf(
 
 private val grinderFields = listOf(
     FieldSource<BackupGrinderV1>("Nombre") { it.name },
-    FieldSource("Tipo") { it.type }
+    FieldSource("Tipo") { it.type },
+    FieldSource("Modo de ajuste") { it.adjustmentMode },
+    FieldSource("Calibración") { it.calibration }
 )
 
 private fun <T> fields(local: T?, remote: T?, sources: List<FieldSource<T>>): List<ConflictField> {

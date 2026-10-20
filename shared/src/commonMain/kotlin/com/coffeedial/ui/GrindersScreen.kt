@@ -49,13 +49,17 @@ fun GrindersScreen(
         focusManager.clearFocus(force = true)
         editorOpen = false
     }
-    val draft = GrinderDraft(name, type)
+    var adjustmentMode by rememberSaveable { mutableStateOf<String?>(null) }
+    var calibration by rememberSaveable { mutableStateOf("") }
+    val draft = GrinderDraft(name, type, adjustmentMode, calibration)
     val errors = if (submitted) draft.errors(strings) else emptyMap()
 
     fun open(grinder: Grinder?) {
         editingId = grinder?.id
         name = grinder?.name.orEmpty()
         type = grinder?.type ?: "Eléctrico"
+        adjustmentMode = grinder?.adjustmentMode
+        calibration = grinder?.calibration.orEmpty()
         submitted = false
         editorOpen = true
     }
@@ -82,6 +86,13 @@ fun GrindersScreen(
                     ) {
                         Text(grinder.name, style = MaterialTheme.typography.titleMedium)
                         Text(strings.grinderTypeLabel(grinder.type))
+                        com.coffeedial.domain.GrindAdjustmentMode.entries.find {
+                            it.name ==
+                                grinder.adjustmentMode
+                        }?.let { Text(strings.grindModes[it.ordinal]) }
+                        grinder.calibration?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall)
+                        }
                         onDefault?.let { choose ->
                             androidx.compose.material3.FilterChip(
                                 selected = defaultId == grinder.id,
@@ -160,6 +171,29 @@ fun GrindersScreen(
                         )
                     }
                 }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.coffeedial.domain.GrindAdjustmentMode.entries.forEach { mode ->
+                        FilterChip(selected = adjustmentMode == mode.name, onClick = {
+                            adjustmentMode =
+                                if (adjustmentMode ==
+                                    mode.name
+                                ) {
+                                    null
+                                } else {
+                                    mode.name
+                                }
+                        }, enabled = !saving, label = { Text(strings.grindModes[mode.ordinal]) })
+                    }
+                }
+                OutlinedTextField(value = calibration, onValueChange = {
+                    if (it.length <=
+                        1000
+                    ) {
+                        calibration = it
+                    }
+                }, label = {
+                    Text(strings.grinderCalibration)
+                }, enabled = !saving, modifier = Modifier.fillMaxWidth())
                 if (submitted && saveError != null) {
                     Text(strings.userMessage(saveError), color = MaterialTheme.colorScheme.error)
                 }
@@ -169,7 +203,9 @@ fun GrindersScreen(
                     submitted = true
                     if (draft.errors().isEmpty()) onSaveGrinder(editingId, draft) { closeEditor() }
                 }) { Text(strings.actionSave) }
-                TextButton(onClick = { closeEditor() }, enabled = !saving) { Text(strings.actionCancel) }
+                TextButton(onClick = {
+                    closeEditor()
+                }, enabled = !saving) { Text(strings.actionCancel) }
             }
         }
     }
