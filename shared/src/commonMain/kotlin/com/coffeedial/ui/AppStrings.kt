@@ -170,6 +170,26 @@ interface AppStrings : RemainingCopy {
     val originOptional: String
     val processOptional: String
     val bagWeightOptional: String
+    val openBean: String
+    val lastBrew: String
+    val bestRated: String
+    val bestIsLatest: String
+    val recipesForBean: String
+    val noRecipesForBean: String
+    val prepareAction: String
+    val repeatAction: String
+    val tasteEvolutionTitle: String
+    val noTasteForBean: String
+    val noShotsForBean: String
+    val gramsUsed: String
+    val usedInApp: String
+    val usedOutside: String
+    val outsideDoseLabel: String
+    val saveAdjustment: String
+    val remainingEstimate: String
+    val addBagWeight: String
+    val bagUseExceeds: String
+    val beanNotFound: String
     val addPhoto: String
     val changePhoto: String
     val removePhoto: String
@@ -466,6 +486,26 @@ object SpanishStrings : AppStrings {
     override val originOptional = "Origen (opcional)"
     override val processOptional = "Proceso (opcional)"
     override val bagWeightOptional = "Peso de bolsa en g (opcional)"
+    override val openBean = "Abrir"
+    override val lastBrew = "Última preparación"
+    override val bestRated = "Mejor valorada"
+    override val bestIsLatest = "La última también es la mejor valorada."
+    override val recipesForBean = "Recetas de este café"
+    override val noRecipesForBean = "Todavía no hay recetas de este café."
+    override val prepareAction = "Preparar"
+    override val repeatAction = "Repetir"
+    override val tasteEvolutionTitle = "Evolución del sabor"
+    override val noTasteForBean = "Todavía no hay perfil de sabor en este café."
+    override val noShotsForBean = "Todavía no hay preparaciones de este café."
+    override val gramsUsed = "Gramos usados"
+    override val usedInApp = "En la app"
+    override val usedOutside = "Fuera de la app"
+    override val outsideDoseLabel = "Preparado fuera de la app (g)"
+    override val saveAdjustment = "Guardar ajuste"
+    override val remainingEstimate = "Remanente estimado"
+    override val addBagWeight = "Agregá el peso de la bolsa para estimar el remanente."
+    override val bagUseExceeds = "El uso supera el peso de la bolsa."
+    override val beanNotFound = "No encontramos este café."
     override val addPhoto = "Agregar foto"
     override val changePhoto = "Cambiar foto"
     override val removePhoto = "Quitar foto"
@@ -811,6 +851,7 @@ object SpanishStrings : AppStrings {
     override val grinderCalibration = "Referencia de calibración (opcional)"
     override val calibrationTooLong = "Usá hasta 1000 caracteres."
     override val useLastGrind = "Usar último ajuste de este café y molino"
+    override val cupPhoto = "Foto de la taza"
     override val grindModes = listOf("Vueltas / dial / clics", "Clics", "Sin clics · Stepless", "Macro + micro", "Libre")
     override val grindModeHints = listOf(
         "Notación de tres partes, solo para molinos que la utilizan.",
@@ -877,6 +918,7 @@ object SpanishStrings : AppStrings {
     override val errBeanName = "Ingresá el nombre del café"
     override val errPhoto = "La foto no es válida."
     override val errBagWeight = "Ingresá un peso de bolsa válido en gramos"
+    override val errOutsideDose = "Ingresá gramos válidos, o dejalo vacío."
     override val errMachineName = "Ingresá el nombre de la máquina"
     override val errYear = "Ingresá un año válido (ej. 2022)"
     override val errGrinderName = "Ingresá el nombre del molinillo"
@@ -1542,6 +1584,26 @@ object EnglishStrings : AppStrings {
     override val originOptional = "Origin (optional)"
     override val processOptional = "Process (optional)"
     override val bagWeightOptional = "Bag size in g (optional)"
+    override val openBean = "Open"
+    override val lastBrew = "Last brew"
+    override val bestRated = "Best rated"
+    override val bestIsLatest = "The latest brew is also the best rated."
+    override val recipesForBean = "Recipes for this coffee"
+    override val noRecipesForBean = "No recipes for this coffee yet."
+    override val prepareAction = "Prepare"
+    override val repeatAction = "Repeat"
+    override val tasteEvolutionTitle = "Taste over time"
+    override val noTasteForBean = "No taste profile for this coffee yet."
+    override val noShotsForBean = "No brews of this coffee yet."
+    override val gramsUsed = "Grams used"
+    override val usedInApp = "In the app"
+    override val usedOutside = "Outside the app"
+    override val outsideDoseLabel = "Brewed outside the app (g)"
+    override val saveAdjustment = "Save adjustment"
+    override val remainingEstimate = "Estimated left"
+    override val addBagWeight = "Add the bag weight to estimate what's left."
+    override val bagUseExceeds = "Use is past the bag weight."
+    override val beanNotFound = "We could not find this coffee."
     override val addPhoto = "Add photo"
     override val changePhoto = "Change photo"
     override val removePhoto = "Remove photo"
@@ -1882,6 +1944,7 @@ object EnglishStrings : AppStrings {
     override val grinderCalibration = "Calibration reference (optional)"
     override val calibrationTooLong = "Use up to 1000 characters."
     override val useLastGrind = "Use last setting for this coffee and grinder"
+    override val cupPhoto = "Cup photo"
     override val grindModes = listOf("Rotations / dial / clicks", "Clicks", "Stepless", "Macro + micro", "Free text")
     override val grindModeHints = listOf(
         "Three-part notation, only for grinders that use it.",
@@ -1947,6 +2010,7 @@ object EnglishStrings : AppStrings {
     override val errBeanName = "Enter the coffee name"
     override val errPhoto = "The photo is not valid."
     override val errBagWeight = "Enter a valid bag weight in grams"
+    override val errOutsideDose = "Enter valid grams, or leave it empty."
     override val errMachineName = "Enter the machine name"
     override val errYear = "Enter a valid year (e.g. 2022)"
     override val errGrinderName = "Enter the grinder name"
@@ -2243,6 +2307,7 @@ object EnglishStrings : AppStrings {
         "Origen" -> "Origin"
         "Proceso" -> "Process"
         "Bolsa (g)" -> "Bag (g)"
+        "Fuera de la app (g)" -> "Outside the app (g)"
         "Archivado" -> "Archived"
         "sí" -> "yes"
         "no" -> "no"

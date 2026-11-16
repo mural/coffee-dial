@@ -159,31 +159,32 @@ class SyncEngine(
                     "i18n.other_account_long"
                 }
             }
-            val photoCache = (local.backup.beans + (saved?.document?.backup?.beans ?: emptyList()))
-                .mapNotNull {
-                    it.photo
-                }.filter { it.jpeg != null }.associateBy { it.id }.toMutableMap()
-            suspend fun hydrate(doc: SyncDocument): SyncDocument {
-                val beans = doc.backup.beans.map { bean ->
-                    val photo = bean.photo
-                    if (photo == null) {
-                        bean
-                    } else {
-                        val full =
-                            photoCache[photo.id]
-                                ?: json.decodeFromString<com.coffeedial.photos.BeanPhoto>(
-                                    request(path = "/api/photos/${photo.id}")
-                                ).also {
-                                    require(it.id == photo.id && it.jpeg != null)
-                                    it.validate()
-                                    photoCache[it.id] =
-                                        it
-                                }
-                        bean.copy(photo = full)
+            fun allPhotos(backup: com.coffeedial.backup.BackupV1) =
+                backup.beans.mapNotNull { it.photo } + backup.cups.mapNotNull { it.photo }
+            val photoCache = (
+                allPhotos(local.backup) +
+                    saved?.document?.backup?.let { allPhotos(it) }.orEmpty()
+                )
+                .filter { it.jpeg != null }.associateBy { it.id }.toMutableMap()
+            suspend fun fullPhoto(
+                photo: com.coffeedial.photos.BeanPhoto?
+            ): com.coffeedial.photos.BeanPhoto? {
+                if (photo == null) return null
+                return photoCache[photo.id]
+                    ?: json.decodeFromString<com.coffeedial.photos.BeanPhoto>(
+                        request(path = "/api/photos/${photo.id}")
+                    ).also {
+                        require(it.id == photo.id && it.jpeg != null)
+                        it.validate()
+                        photoCache[it.id] = it
                     }
-                }
-                return doc.copy(backup = doc.backup.copy(beans = beans))
             }
+            suspend fun hydrate(doc: SyncDocument): SyncDocument = doc.copy(
+                backup = doc.backup.copy(
+                    beans = doc.backup.beans.map { it.copy(photo = fullPhoto(it.photo)) },
+                    cups = doc.backup.cups.map { it.copy(photo = fullPhoto(it.photo)) }
+                )
+            )
             val remote = hydrate(document(request()))
             val merged = if (mode == Mode.MERGE) {
                 mergeSync(
@@ -209,8 +210,8 @@ class SyncEngine(
             BackupFormat.validate(next)
             // Photos are uploaded before their references. Failed uploads never acknowledge sync.
             if (mode != Mode.DOWNLOAD) {
-                val known = remote.backup.beans.mapNotNull { it.photo?.id }.toSet()
-                for (photo in next.beans.mapNotNull { it.photo }.distinctBy { it.id }) {
+                val known = allPhotos(remote.backup).map { it.id }.toSet()
+                for (photo in allPhotos(next).distinctBy { it.id }) {
                     if (photo.id !in known) {
                         check(photo.jpeg != null) {
                             "i18n.missing_photo"
@@ -229,6 +230,9 @@ class SyncEngine(
                                 SyncUpload(
                                     baseRevision = remote.revision,
                                     backup = next.copy(
+                                        cups = next.cups.map {
+                                            it.copy(photo = it.photo?.copy(jpeg = null))
+                                        },
                                         beans = next.beans.map {
                                             it.copy(photo = it.photo?.copy(jpeg = null))
                                         }

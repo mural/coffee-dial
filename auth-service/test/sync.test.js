@@ -188,6 +188,23 @@ test('manual milk amounts up to 999 survive sync; 1000 is rejected', async () =>
   await assert.rejects(updateSync(storage, request(1, value)), /invalid_shot/);
 });
 
+test('v17 outside-the-app grams stay optional and cannot move backward', async () => {
+  const storage = new Store();
+  const bean = { id: 'b', name: 'Brasil', roaster: '', externalDoseGrams: 36 };
+  const value = { ...backup(), schemaVersion: 17, beans: [bean] };
+  const saved = await updateSync(storage, request(0, value));
+  assert.equal(saved.backup.beans[0].externalDoseGrams, 36);
+  const zero = await updateSync(storage, request(1, { ...value, beans: [{ ...bean, externalDoseGrams: 0 }] }));
+  assert.equal(zero.backup.beans[0].externalDoseGrams, 0);
+  await assert.rejects(updateSync(storage, request(2, { ...value, beans: [{ ...bean, externalDoseGrams: -1 }] })), /invalid_bean/);
+  await assert.rejects(updateSync(storage, request(2, { ...value, beans: [{ ...bean, externalDoseGrams: 100001 }] })), /invalid_bean/);
+  await assert.rejects(updateSync(storage, request(2, { ...value, schemaVersion: 16 })), /invalid_bean/);
+  const cleared = { ...value, beans: [{ id: 'b', name: 'Brasil', roaster: '' }] };
+  await assert.rejects(updateSync(storage, request(2, { ...cleared, schemaVersion: 16 })), /backup_upgrade_required/);
+  const current = await updateSync(storage, request(2, cleared));
+  assert.equal(current.backup.beans[0].externalDoseGrams, undefined);
+});
+
 test('grinder profiles require v16 and valid modes', async () => {
   const data = backup(); data.schemaVersion = 16;
   data.grinders = [{ id: 'g', name: 'G5', type: 'Electric', adjustmentMode: 'STEPLESS', calibration: 'Zero' }];
@@ -197,4 +214,16 @@ test('grinder profiles require v16 and valid modes', async () => {
   await assert.rejects(updateSync(new Store(), request(0, data)), /invalid_grinder_profile/);
   data.schemaVersion = 16; data.grinders[0].adjustmentMode = 'unknown';
   await assert.rejects(updateSync(new Store(), request(0, data)), /invalid_grinder_profile/);
+});
+
+test('cup photos require v18 and contain only a valid reference', async () => {
+  const b = backup(); b.schemaVersion = 18;
+  b.cups = [{ id: 'cup', name: 'Cup', photo: { id: '11111111-1111-4111-8111-111111111111' } }];
+  await updateSync(new Store(), request(0, b));
+  b.schemaVersion = 17;
+  await assert.rejects(updateSync(new Store(), request(0, b)), /invalid_photo/);
+  b.schemaVersion = 18; b.cups[0].photo.jpeg = 'inline';
+  await assert.rejects(updateSync(new Store(), request(0, b)), /invalid_photo/);
+  delete b.cups[0].photo.jpeg; b.cups[0].photo.id = '../other';
+  await assert.rejects(updateSync(new Store(), request(0, b)), /invalid_photo/);
 });

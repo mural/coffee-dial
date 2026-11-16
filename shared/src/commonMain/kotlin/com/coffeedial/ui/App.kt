@@ -78,6 +78,9 @@ fun App(
     var recipes by remember { mutableStateOf<List<Recipe>>(emptyList()) }
     var comparisonInitial by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedBeanId by rememberSaveable { mutableStateOf<String?>(null) }
+    var detailOrigin by rememberSaveable { mutableStateOf("history") }
+    var beanEditId by rememberSaveable { mutableStateOf<String?>(null) }
     var draft by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(ShotDraft()) }
     var shots by remember { mutableStateOf<List<Shot>?>(null) }
     var brewDefaults by remember { mutableStateOf<List<BrewDefault>>(emptyList()) }
@@ -185,7 +188,9 @@ fun App(
 
             "edit" -> "detail"
 
-            "detail" -> "history"
+            "bean" -> "beans"
+
+            "detail" -> if (detailOrigin == "bean") "bean" else "history"
 
             else -> if (screen in roots) "home" else pillar
         }
@@ -364,7 +369,13 @@ fun App(
                                 onFavorite = ::favorite,
                                 onRetry = { retry++ },
                                 onSelectStyle = { selectedStyle = it },
-                                onChooseDefault = ::chooseDefault
+                                onChooseDefault = ::chooseDefault,
+                                selectedBeanId = selectedBeanId,
+                                detailOrigin = detailOrigin,
+                                beanEditId = beanEditId,
+                                onUpdateSelectedBeanId = { selectedBeanId = it },
+                                onUpdateDetailOrigin = { detailOrigin = it },
+                                onUpdateBeanEditId = { beanEditId = it }
                             )
                         }
                     }

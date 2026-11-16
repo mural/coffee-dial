@@ -236,7 +236,7 @@ export default {
         }
         if (request.method === 'POST') {
           const input = await boundedJson(request, 1500000);
-          for (const bean of input.backup?.beans || []) {
+          for (const bean of [...(input.backup?.beans || []), ...(input.backup?.cups || [])]) {
             if (bean.photo != null) {
               if (!/^[a-f0-9-]{36}$/.test(bean.photo.id) || !env.PHOTOS ||
                   !(await env.PHOTOS.head(`${emailHash}/${bean.photo.id}`))) return json({ error: 'photo_missing' }, 400);

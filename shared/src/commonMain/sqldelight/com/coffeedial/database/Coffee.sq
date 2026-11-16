@@ -7,7 +7,8 @@ CREATE TABLE bean (
     roast_date INTEGER,
     origin TEXT,
     process TEXT,
-    bag_weight_grams REAL
+    bag_weight_grams REAL,
+    external_dose_grams REAL
 );
 
 CREATE TABLE machine (
@@ -21,7 +22,8 @@ CREATE TABLE cup (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,
     weight REAL,
-    capacity REAL
+    capacity REAL,
+    photo TEXT
 );
 
 CREATE TABLE grinder (
@@ -63,7 +65,7 @@ CREATE INDEX shot_created_at ON shot(created_at DESC);
 CREATE INDEX shot_bean_id ON shot(bean_id);
 
 insertBean:
-INSERT OR REPLACE INTO bean VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT OR REPLACE INTO bean VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 findBean:
 SELECT * FROM bean WHERE name = ? AND roaster = ? AND archived = 0 ORDER BY id LIMIT 1;
@@ -89,7 +91,7 @@ deleteBean:
 UPDATE bean SET archived = 1, photo = NULL WHERE id = ?;
 
 updateBean:
-UPDATE bean SET name = ?, roaster = ?, roast_date = ?, origin = ?, process = ?, bag_weight_grams = ? WHERE id = ?;
+UPDATE bean SET name = ?, roaster = ?, roast_date = ?, origin = ?, process = ?, bag_weight_grams = ?, external_dose_grams = ? WHERE id = ?;
 
 allShots:
 SELECT * FROM shot ORDER BY id;
@@ -131,13 +133,13 @@ allCups:
 SELECT * FROM cup ORDER BY name;
 
 insertCup:
-INSERT OR REPLACE INTO cup VALUES (?, ?, ?, ?);
+INSERT OR REPLACE INTO cup VALUES (?, ?, ?, ?, ?);
 
 deleteCup:
 DELETE FROM cup WHERE id = ?;
 
 updateCup:
-UPDATE cup SET name = ?, weight = ?, capacity = ? WHERE id = ?;
+UPDATE cup SET name = ?, weight = ?, capacity = ?, photo = ? WHERE id = ?;
 
 allGrinders:
 SELECT * FROM grinder ORDER BY name;

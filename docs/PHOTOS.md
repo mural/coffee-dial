@@ -1,4 +1,4 @@
-# Fotos de Cafés
+# Fotos de Cafés y Tazas
 
 Una foto opcional por café. Android (incluye API 26/27), iOS y web usan selectores del sistema; no se pide acceso completo a la galería. Se normaliza orientación y se reencodifica a JPEG, lado máximo 640 px, hasta 100 KB, descartando el original y sus metadatos. La UI permite reemplazar, quitar y ampliar la referencia.
 
@@ -15,3 +15,9 @@ Publicación: habilitar R2 en la cuenta, crear bucket, desplegar auth-service y 
 Pruebas: persistencia SQL/IndexedDB, backup con imagen, retiro sin borrar shots, fallo de subida sin confirmar checkpoint, transferencia por separado y recuperación en otro dispositivo, runtime Workers+R2 local con aislamiento entre cuentas y rechazo de referencias inexistentes. iOS Simulator requiere ARCHS=arm64 para este framework KMP.
 
 Verificación local 2026-10-09: 60 tests Kotlin, 39 del servidor y 5 web aprobados (1 test de servidor omitido por requerir origen externo). Migraciones SQLDelight, Android Debug, distribución web y Xcode iOS Simulator ARM64 aprobados. Empaquetado Worker dry-run aprobado; lint de archivos modificados aprobado. El lint global conserva errores previos en ShotForm/TipsScreen y otros archivos ajenos a fotos. Falta prueba manual de selectores en dispositivos. Servidor publicado y comprobado remotamente: POST sin credencial, POST con token inválido y GET sin credencial devuelven 401. Tests locales verifican también sesión revocada y aislamiento entre cuentas. La UI deshabilita agregar/cambiar fotos sin login; la autorización efectiva se valida siempre en el servidor.
+
+## Tazas
+
+Una foto opcional por taza usa el mismo selector, compresión, ampliación y almacenamiento privado que Cafés. Agregar/cambiar requiere sesión iniciada. Quitar la foto no borra la taza ni sus shots. No se duplica la foto en cada shot.
+
+SQLite 23 (`22.sqm`) agrega `cup.photo` nullable; backup 18 incluye el JPEG en backups manuales y solo la referencia durante sync. Los backups anteriores conservan las tazas sin foto. La carga precede al envío de referencias, la descarga precede al commit local y un fallo deja los cambios pendientes. El servidor verifica referencias de cafés y tazas dentro del mismo espacio privado de la cuenta. Publicar servidor antes de web; actualizar apps nativas para leer backup 18.

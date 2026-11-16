@@ -68,6 +68,11 @@ test('real Worker/SQLite: authenticated isolation, CAS, tombstones, revocation a
     assert.equal((await request('POST', token, { baseRevision: 4, backup: v2 })).status, 426);
     const missing = { ...v5, beans: [{ ...v5.beans[0], photo: { id: '22222222-2222-4222-8222-222222222222' } }] };
     assert.equal((await request('POST', token, { baseRevision: 4, backup: missing })).status, 400);
+    const cupBackup = { ...v5, schemaVersion: 18, cups: [{ id: 'cup', name: 'Cup', photo: { id: photoId } }] };
+    assert.equal((await request('POST', token, { baseRevision: 4, backup: cupBackup })).status, 200);
+    const missingCup = { ...cupBackup, cups: [{ id: 'cup', name: 'Cup', photo: { id: '22222222-2222-4222-8222-222222222222' } }] };
+    assert.equal((await request('POST', token, { baseRevision: 5, backup: missingCup })).status, 400);
+    assert.equal((await request('POST', token, { baseRevision: 5, backup: v5 })).status, 426);
     assert.equal((await mf.dispatchFetch('https://auth.test/api/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } })).status, 200);
     assert.equal((await request('GET')).status, 401);
     assert.equal((await mf.dispatchFetch(photoUrl, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ id: photoId, jpeg }) })).status, 401);

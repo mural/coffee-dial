@@ -2,7 +2,7 @@
 export const emptyBackup = () => ({ format: 'coffee-dial-backup', schemaVersion: 1, exportedAt: new Date().toISOString(), beans: [], shots: [], machines: [], cups: [], grinders: [], recipes: [] });
 export const emptySync = () => ({ protocol: 2, revision: 0, backup: emptyBackup(), deleted: { beans: [], shots: [], machines: [], cups: [], grinders: [], recipes: [], brewDefaults: [] } });
 export function validateBackup(b) {
-  if (!b || b.format !== 'coffee-dial-backup' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].includes(b.schemaVersion) || !Number.isFinite(Date.parse(b.exportedAt))) throw new Error('invalid_backup');
+  if (!b || b.format !== 'coffee-dial-backup' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(b.schemaVersion) || !Number.isFinite(Date.parse(b.exportedAt))) throw new Error('invalid_backup');
   const text = (v, max = 10000) => typeof v === 'string' && v.length <= max;
   const id = v => text(v, 200) && v.trim().length > 0;
   const positive = v => typeof v === 'number' && Number.isFinite(v) && v > 0;
@@ -45,7 +45,7 @@ export function validateBackup(b) {
   if ([...b.shots, ...b.recipes].some(x => x.milkFoam != null &&
     (b.schemaVersion < 15 || !foamOptions.includes(x.milkFoam)))) throw new Error('invalid_milk_foam');
   const beans = new Set(b.beans.map(x => x.id));
-  if (b.beans.some(x => !text(x.name) || !x.name.trim() || !text(x.roaster) || (x.roastDate != null && (b.schemaVersion < 14 || !Number.isSafeInteger(x.roastDate) || x.roastDate < 0 || x.roastDate > 253402300799999)) || (x.origin != null && (b.schemaVersion < 14 || !text(x.origin))) || (x.process != null && (b.schemaVersion < 14 || !text(x.process))) || (x.bagWeightGrams != null && (b.schemaVersion < 14 || !positive(x.bagWeightGrams))))) throw new Error('invalid_bean');
+  if (b.beans.some(x => !text(x.name) || !x.name.trim() || !text(x.roaster) || (x.roastDate != null && (b.schemaVersion < 14 || !Number.isSafeInteger(x.roastDate) || x.roastDate < 0 || x.roastDate > 253402300799999)) || (x.origin != null && (b.schemaVersion < 14 || !text(x.origin))) || (x.process != null && (b.schemaVersion < 14 || !text(x.process))) || (x.bagWeightGrams != null && (b.schemaVersion < 14 || !positive(x.bagWeightGrams))) || (x.externalDoseGrams != null && (b.schemaVersion < 17 || typeof x.externalDoseGrams !== 'number' || !Number.isFinite(x.externalDoseGrams) || x.externalDoseGrams < 0 || x.externalDoseGrams > 100000)))) throw new Error('invalid_bean');
   if (b.machines.some(x => !text(x.name) || !x.name.trim() || !text(x.type) || !text(x.year))) throw new Error('invalid_machine');
   if (b.cups.some(x => !text(x.name) || !x.name.trim() || (x.weight != null && !positive(x.weight)) || (x.capacity != null && (b.schemaVersion < 13 || !positive(x.capacity))))) throw new Error('invalid_cup');
   if (b.grinders.some(x => !text(x.name) || !x.name.trim() || !text(x.type) || !x.type.trim())) throw new Error('invalid_grinder');
@@ -53,6 +53,7 @@ export function validateBackup(b) {
   const machineIds = new Set(b.machines.map(x => x.id));
   const cupIds = new Set(b.cups.map(x => x.id));
   if (b.grinders.some(x => (x.adjustmentMode != null && (b.schemaVersion < 16 || !['TURNS', 'CLICKS', 'STEPLESS', 'MACRO_MICRO', 'FREE'].includes(x.adjustmentMode))) || (x.calibration != null && (b.schemaVersion < 16 || typeof x.calibration !== 'string' || x.calibration.length > 1000)))) throw new Error('invalid_grinder_profile');
+  if (b.cups.some(x => x.photo != null && (b.schemaVersion < 18 || typeof x.photo !== 'object' || !/^[a-f0-9-]{36}$/.test(x.photo.id) || x.photo.jpeg != null))) throw new Error('invalid_photo');
   const grinderIds = new Set(b.grinders.map(x => x.id));
   if (b.schemaVersion < 12) delete b.brewDefaults;
   if (b.shots.some(x => (x.machineId != null || x.cupId != null) && b.schemaVersion < 9 ||

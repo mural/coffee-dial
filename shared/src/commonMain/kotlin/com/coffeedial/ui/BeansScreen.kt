@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +49,9 @@ fun BeansScreen(
     saveError: String?,
     onSaveBean: (String?, BeanDraft, () -> Unit) -> Unit,
     onDeleteBean: (String) -> Unit,
+    onOpen: (Bean) -> Unit = {},
+    beanEditId: String? = null,
+    onBeanEditConsumed: () -> Unit = {},
     defaultId: String? = null,
     onDefault: ((String?) -> Unit)? = null
 ) {
@@ -58,6 +62,8 @@ fun BeansScreen(
     var origin by rememberSaveable { mutableStateOf("") }
     var process by rememberSaveable { mutableStateOf("") }
     var bagWeightGrams by rememberSaveable { mutableStateOf("") }
+    var externalDoseGrams by rememberSaveable { mutableStateOf("") }
+    var roastEpoch by rememberSaveable { mutableStateOf(-1L) }
     var photo by rememberSaveable(
         stateSaver = Saver<BeanPhoto?, String>(
             save = { it?.let { value -> Json.encodeToString(value) } ?: "" },
@@ -80,7 +86,16 @@ fun BeansScreen(
         editorOpen = false
     }
 
-    val draft = BeanDraft(name, roaster, photo, null, origin, process, bagWeightGrams)
+    val draft = BeanDraft(
+        name,
+        roaster,
+        photo,
+        roastEpoch.takeIf { it >= 0 },
+        origin,
+        process,
+        bagWeightGrams,
+        externalDoseGrams
+    )
     val errors = if (submitted) draft.errors(strings) else emptyMap()
 
     fun open(bean: Bean?) {
@@ -90,9 +105,16 @@ fun BeansScreen(
         origin = bean?.origin.orEmpty()
         process = bean?.process.orEmpty()
         bagWeightGrams = bean?.bagWeightGrams?.pretty().orEmpty()
+        externalDoseGrams = bean?.externalDoseGrams?.pretty().orEmpty()
+        roastEpoch = bean?.roastDate ?: -1L
         photo = bean?.photo
         submitted = false
         editorOpen = true
+    }
+    LaunchedEffect(beanEditId) {
+        val id = beanEditId ?: return@LaunchedEffect
+        beans.find { it.id == id }?.let { open(it) }
+        onBeanEditConsumed()
     }
 
     if (!editorOpen) {
@@ -109,7 +131,9 @@ fun BeansScreen(
             }
             if (beans.isEmpty()) item { Text(strings.noBeansYet) }
             items(beans, key = { it.id }) { bean ->
-                Card(Modifier.fillMaxWidth()) {
+                Card(
+                    Modifier.fillMaxWidth().clickable(enabled = !saving) { onOpen(bean) }
+                ) {
                     Column(
                         Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -165,6 +189,9 @@ fun BeansScreen(
                             )
                         }
                         FlowRow {
+                            TextButton(onClick = { onOpen(bean) }, enabled = !saving) {
+                                Text(strings.openBean)
+                            }
                             TextButton(onClick = {
                                 open(bean)
                             }, enabled = !saving) { Text(strings.actionEdit) }
@@ -298,7 +325,7 @@ fun BeansScreen(
 }
 
 @Composable
-private fun BeanPhotoImage(photo: BeanPhoto?, side: Int, onClick: () -> Unit) {
+internal fun BeanPhotoImage(photo: BeanPhoto?, side: Int, description: String? = null, onClick: () -> Unit) {
     val strings = LocalStrings.current
     val bitmap = remember(photo) {
         runCatching {
@@ -311,7 +338,7 @@ private fun BeanPhotoImage(photo: BeanPhoto?, side: Int, onClick: () -> Unit) {
     if (bitmap != null) {
         androidx.compose.foundation.Image(
             bitmap,
-            strings.beanPhoto,
+            description ?: strings.beanPhoto,
             Modifier.fillMaxWidth().then(Modifier.height(side.dp)).clickable(onClick = onClick),
             contentScale = androidx.compose.ui.layout.ContentScale.Fit
         )

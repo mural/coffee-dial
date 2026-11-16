@@ -103,7 +103,8 @@ class SnapshotRepository private constructor(
                     it.roastDate,
                     it.origin,
                     it.process,
-                    it.bagWeightGrams
+                    it.bagWeightGrams,
+                    it.externalDoseGrams
                 )
             }
         history.value =
@@ -123,7 +124,8 @@ class SnapshotRepository private constructor(
                         bean.roastDate,
                         bean.origin,
                         bean.process,
-                        bean.bagWeightGrams
+                        bean.bagWeightGrams,
+                        bean.externalDoseGrams
                     ),
                     it.createdAt,
                     it.dose,
@@ -150,7 +152,9 @@ class SnapshotRepository private constructor(
         machines.value =
             data.machines.sortedBy { it.name }.map { Machine(it.id, it.name, it.type, it.year) }
         cups.value =
-            data.cups.sortedBy { it.name }.map { Cup(it.id, it.name, it.weight, it.capacity) }
+            data.cups.sortedBy {
+                it.name
+            }.map { Cup(it.id, it.name, it.weight, it.capacity, it.photo) }
         brewDefaults.value = data.brewDefaults
         recipes.value = data.recipes.sortedBy { it.name }
         grinders.value =
@@ -325,7 +329,8 @@ class SnapshotRepository private constructor(
                     roastDate = draft.roastDate,
                     origin = draft.origin.trim().ifBlank { null },
                     process = draft.process.trim().ifBlank { null },
-                    bagWeightGrams = draft.bagWeightGrams.decimal()
+                    bagWeightGrams = draft.bagWeightGrams.decimal(),
+                    externalDoseGrams = draft.externalDoseGrams.decimal()
                 )
             )
         }
@@ -347,7 +352,8 @@ class SnapshotRepository private constructor(
                         roastDate = draft.roastDate,
                         origin = draft.origin.trim().ifBlank { null },
                         process = draft.process.trim().ifBlank { null },
-                        bagWeightGrams = draft.bagWeightGrams.decimal()
+                        bagWeightGrams = draft.bagWeightGrams.decimal(),
+                        externalDoseGrams = draft.externalDoseGrams.decimal()
                     )
                 } else {
                     bean
@@ -377,7 +383,8 @@ class SnapshotRepository private constructor(
                     Uuid.random().toString(),
                     name,
                     weight,
-                    capacity
+                    capacity,
+                    draft.photo
                 )
             )
         }
@@ -391,7 +398,7 @@ class SnapshotRepository private constructor(
         val capacity = draft.capacity.decimal()
         it.copy(
             cups = it.cups.map { cup ->
-                if (cup.id == id) BackupCupV1(id, name, weight, capacity) else cup
+                if (cup.id == id) BackupCupV1(id, name, weight, capacity, draft.photo) else cup
             },
             shots = it.shots.map { shot ->
                 if (shot.cupId == id) shot.copy(cup = name) else shot

@@ -10,6 +10,7 @@ import com.coffeedial.backup.BackupFiles
 import com.coffeedial.data.ShotRepository
 import com.coffeedial.domain.AppLanguage
 import com.coffeedial.domain.Bean
+import com.coffeedial.domain.BeanDraft
 import com.coffeedial.domain.BrewDefault
 import com.coffeedial.domain.Cup
 import com.coffeedial.domain.DialInContext
@@ -83,9 +84,36 @@ internal fun AppScreenContent(
     onFavorite: (Shot, DialInContext) -> Unit,
     onRetry: () -> Unit,
     onSelectStyle: (String?) -> Unit,
-    onChooseDefault: (String, String?) -> Unit
+    onChooseDefault: (String, String?) -> Unit,
+    selectedBeanId: String?,
+    detailOrigin: String,
+    beanEditId: String?,
+    onUpdateSelectedBeanId: (String?) -> Unit,
+    onUpdateDetailOrigin: (String) -> Unit,
+    onUpdateBeanEditId: (String?) -> Unit
 ) {
     val strings = LocalStrings.current
+    fun saveBean(beanId: String?, draft: BeanDraft, onSaved: () -> Unit = {}) {
+        onUpdateSaving(true)
+        onUpdateSaveError(null)
+        scope.launch {
+            try {
+                if (beanId == null) {
+                    repository.saveBean(draft)
+                } else {
+                    repository.updateBean(beanId, draft)
+                }
+                onSaved()
+                scope.launch { syncEngine.performSync() }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                onUpdateSaveError(strings.couldNotSaveBean)
+            } finally {
+                onUpdateSaving(false)
+            }
+        }
+    }
     when (screen) {
         "recipes" -> RecipesScreen(
             recipes,
@@ -283,31 +311,14 @@ internal fun AppScreenContent(
             saving = saving,
             saveError = saveError,
             onSaveBean = { beanId, beanDraft, onSaved ->
-                onUpdateSaving(true)
-                onUpdateSaveError(null)
-                scope.launch {
-                    try {
-                        if (beanId == null) {
-                            repository.saveBean(beanDraft)
-                        } else {
-                            repository.updateBean(beanId, beanDraft)
-                        }
-                        onSaved()
-                        scope.launch { syncEngine.performSync() }
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (_: Exception) {
-                        onUpdateSaveError("No pudimos guardar el café.")
-                    } finally {
-                        onUpdateSaving(false)
-                    }
-                }
+                saveBean(beanId, beanDraft, onSaved)
             },
             onDeleteBean = { beanId ->
                 onUpdateSaving(true)
                 scope.launch {
                     try {
                         repository.deleteBean(beanId)
+                        if (selectedBeanId == beanId) onUpdateSelectedBeanId(null)
                         scope.launch { syncEngine.performSync() }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
@@ -316,8 +327,89 @@ internal fun AppScreenContent(
                         onUpdateSaving(false)
                     }
                 }
-            }
+            },
+            onOpen = { bean ->
+                onUpdateSelectedBeanId(bean.id)
+                onUpdateSaveError(null)
+                onNavigate("bean")
+            },
+            beanEditId = beanEditId,
+            onBeanEditConsumed = { onUpdateBeanEditId(null) }
         )
+
+        "bean" -> {
+            val bean = beansList.find { it.id == selectedBeanId }
+            if (bean == null) {
+                Text(strings.beanNotFound)
+            } else {
+                BeanDetailScreen(
+                    bean = bean,
+                    shots = shots.orEmpty(),
+                    recipes = recipes,
+                    saving = saving,
+                    saveError = saveError,
+                    onPrepareBean = {
+                        onUpdateDraft(
+                            brewDefaults.newShot(beansList, machines, grinders, cupsList).copy(
+                                beanName = bean.name,
+                                roaster = bean.roaster,
+                                seconds = "",
+                                firstDrop = "",
+                                notes = "",
+                                taste = null,
+                                dialIn = null
+                            )
+                        )
+                        onUpdateSelectedId(null)
+                        timer.reset()
+                        onUpdateSaveError(null)
+                        onNavigate("new")
+                    },
+                    onRepeatShot = { shot ->
+                        onUpdateDraft(shot.repeatDraft())
+                        onUpdateSelectedId(null)
+                        timer.reset()
+                        onUpdateSaveError(null)
+                        onNavigate("new")
+                    },
+                    onOpenShot = { shot ->
+                        onUpdateSelectedId(shot.id)
+                        onUpdateDetailOrigin("bean")
+                        onUpdateSaveError(null)
+                        onNavigate("detail")
+                    },
+                    onPrepareRecipe = { recipe, withTimer ->
+                        onUpdateDraft(recipe.toDraft())
+                        timer.reset()
+                        onUpdateTimerOrigin("new")
+                        onUpdateSaveError(null)
+                        onNavigate(if (withTimer) "timer" else "new")
+                    },
+                    onSave = { draft -> saveBean(bean.id, draft) },
+                    onEdit = {
+                        onUpdateBeanEditId(bean.id)
+                        onUpdateSaveError(null)
+                        onNavigate("beans")
+                    },
+                    onDelete = {
+                        onUpdateSaving(true)
+                        scope.launch {
+                            try {
+                                repository.deleteBean(bean.id)
+                                onUpdateSelectedBeanId(null)
+                                onNavigate("beans")
+                                scope.launch { syncEngine.performSync() }
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                            } finally {
+                                onUpdateSaving(false)
+                            }
+                        }
+                    }
+                )
+            }
+        }
 
         "grinders" -> GrindersScreen(
             defaultId = brewDefaults.find { it.id == "grinders" }?.selectedId,
@@ -363,6 +455,8 @@ internal fun AppScreenContent(
         )
 
         "cups" -> CupsScreen(
+            photos = backupFiles.photos,
+            canAddPhoto = authState is AuthState.LoggedIn,
             defaultId = brewDefaults.find { it.id == "cups" }?.selectedId,
             onDefault = { onChooseDefault("cups", it) },
             cups = cupsList,
@@ -590,7 +684,7 @@ internal fun AppScreenContent(
                         scope.launch {
                             try {
                                 repository.delete(shot.id)
-                                onNavigate("history")
+                                onNavigate(if (detailOrigin == "bean") "bean" else "history")
                                 scope.launch { syncEngine.performSync() }
                             } catch (cancelled: CancellationException) {
                                 throw cancelled
@@ -670,6 +764,7 @@ internal fun AppScreenContent(
                 },
                 onSelectShot = {
                     onUpdateSelectedId(it.id)
+                    onUpdateDetailOrigin("history")
                     onNavigate("detail")
                 },
                 onNavigateToHistory = { onNavigate("history") },

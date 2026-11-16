@@ -1,8 +1,10 @@
 package com.coffeedial.backup
 
 import com.coffeedial.domain.BrewDefault
+import com.coffeedial.domain.MAX_EXTERNAL_DOSE_GRAMS
 import com.coffeedial.domain.Recipe
 import com.coffeedial.domain.fromTenPointScale
+import com.coffeedial.photos.BeanPhoto
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.serialization.Serializable
@@ -36,7 +38,8 @@ data class BackupBeanV1(
     val roastDate: Long? = null,
     val origin: String? = null,
     val process: String? = null,
-    val bagWeightGrams: Double? = null
+    val bagWeightGrams: Double? = null,
+    val externalDoseGrams: Double? = null
 )
 
 @Serializable
@@ -47,7 +50,8 @@ data class BackupCupV1(
     val id: String,
     val name: String,
     val weight: Double? = null,
-    val capacity: Double? = null
+    val capacity: Double? = null,
+    val photo: BeanPhoto? = null
 )
 
 @Serializable
@@ -91,7 +95,7 @@ class BackupException(message: String, cause: Throwable? = null) :
 
 object BackupFormat {
     const val MAX_BYTES = 10 * 1024 * 1024
-    const val CURRENT_VERSION = 16
+    const val CURRENT_VERSION = 18
     const val FORMAT = "coffee-dial-backup"
     private val json = Json {
         prettyPrint = true
@@ -151,7 +155,7 @@ object BackupFormat {
                 throw BackupException("i18n.newer_backup")
             }
             val rawBackup = when (version) {
-                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 -> json.decodeFromJsonElement(
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 -> json.decodeFromJsonElement(
                     BackupV1.serializer(),
                     root
                 )
@@ -171,7 +175,11 @@ object BackupFormat {
     }
 
     private fun requirePhotos(backup: BackupV1) {
-        if (backup.beans.any { it.photo != null && it.photo.jpeg == null }) {
+        if ((backup.beans.mapNotNull { it.photo } + backup.cups.mapNotNull { it.photo }).any {
+                it.jpeg ==
+                    null
+            }
+        ) {
             throw BackupException("i18n.backup_photos")
         }
     }
@@ -243,10 +251,18 @@ object BackupFormat {
                 it.bagWeightGrams == null || (it.bagWeightGrams.isFinite() && it.bagWeightGrams > 0)
             )
             valid(
+                it.externalDoseGrams == null ||
+                    (
+                        it.externalDoseGrams.isFinite() &&
+                            it.externalDoseGrams in 0.0..MAX_EXTERNAL_DOSE_GRAMS
+                        )
+            )
+            valid(backup.schemaVersion >= 17 || it.externalDoseGrams == null)
+            valid(
                 backup.schemaVersion >= 14 ||
                     (
                         it.roastDate == null && it.origin == null && it.process == null &&
-                            it.bagWeightGrams == null
+                            it.bagWeightGrams == null && it.externalDoseGrams == null
                         )
             )
         }
@@ -274,6 +290,8 @@ object BackupFormat {
             )
         }
         backup.cups.forEach {
+            it.photo?.validate()
+            valid(it.photo == null || backup.schemaVersion >= 18)
             valid(it.id.isNotBlank() && it.id.length <= 200)
             valid(it.name.isNotBlank() && it.name.length <= 10_000)
             valid(it.weight == null || (it.weight.isFinite() && it.weight > 0))

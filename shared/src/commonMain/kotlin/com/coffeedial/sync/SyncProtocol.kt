@@ -431,6 +431,7 @@ private val beanFields = listOf(
     FieldSource("Origen") { it.origin },
     FieldSource("Proceso") { it.process },
     FieldSource("Bolsa (g)") { it.bagWeightGrams?.toString() },
+    FieldSource("Fuera de la app (g)") { it.externalDoseGrams?.toString() },
     FieldSource("Archivado") { if (it.archived) "sí" else "no" }
 )
 
@@ -443,7 +444,8 @@ private val machineFields = listOf(
 private val cupFields = listOf(
     FieldSource<BackupCupV1>("Nombre") { it.name },
     FieldSource("Peso") { it.weight?.toString() },
-    FieldSource("Capacidad") { it.capacity?.toString() }
+    FieldSource("Capacidad") { it.capacity?.toString() },
+    FieldSource("Foto") { it.photo?.id }
 )
 
 private val recipeFields = listOf(

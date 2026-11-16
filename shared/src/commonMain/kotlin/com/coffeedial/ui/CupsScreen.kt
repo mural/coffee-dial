@@ -14,8 +14,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -24,9 +27,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.coffeedial.domain.Cup
 import com.coffeedial.domain.CupDraft
+import com.coffeedial.photos.BeanPhoto
+import com.coffeedial.photos.PhotoPicker
 import com.coffeedial.ui.CoffeeButton as Button
 import com.coffeedial.ui.CoffeeCard as Card
 import com.coffeedial.ui.CoffeeTextButton as TextButton
+import kotlinx.serialization.json.Json
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -37,7 +43,9 @@ fun CupsScreen(
     onSaveCup: (String?, CupDraft, () -> Unit) -> Unit,
     onDeleteCup: (String) -> Unit,
     defaultId: String? = null,
-    onDefault: ((String?) -> Unit)? = null
+    onDefault: ((String?) -> Unit)? = null,
+    canAddPhoto: Boolean = false,
+    photos: PhotoPicker = remember { PhotoPicker() }
 ) {
     val strings = LocalStrings.current
     var editorOpen by rememberSaveable { mutableStateOf(false) }
@@ -46,17 +54,27 @@ fun CupsScreen(
     var weight by rememberSaveable { mutableStateOf("") }
     var capacity by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf(false) }
+    var photo by rememberSaveable(
+        stateSaver = Saver<BeanPhoto?, String>(
+            save = { it?.let { value -> Json.encodeToString(value) } ?: "" },
+            restore = { if (it.isEmpty()) null else Json.decodeFromString(it) }
+        )
+    ) { mutableStateOf<BeanPhoto?>(null) }
+    var enlarged by remember { mutableStateOf<BeanPhoto?>(null) }
+    DisposableEffect(photos) { onDispose { photos.cancel() } }
     val focusManager = LocalFocusManager.current
 
     fun closeEditor() {
         focusManager.clearFocus(force = true)
+        photos.cancel()
         editorOpen = false
     }
 
-    val draft = CupDraft(name, weight, capacity)
+    val draft = CupDraft(name, weight, capacity, photo)
     val errors = if (submitted) draft.errors(strings) else emptyMap()
 
     fun open(cup: Cup?) {
+        photo = cup?.photo
         editingId = cup?.id
         name = cup?.name.orEmpty()
         weight = cup?.weight?.pretty().orEmpty()
@@ -83,6 +101,7 @@ fun CupsScreen(
                         Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
+                        BeanPhotoImage(cup.photo, 88, strings.cupPhoto) { enlarged = cup.photo }
                         Text(cup.name, style = MaterialTheme.typography.titleMedium)
                         val details = listOfNotNull(
                             cup.weight?.let { "${strings.emptyWeight}: ${it.pretty()} g" },
@@ -140,6 +159,34 @@ fun CupsScreen(
                 style = MaterialTheme.typography.headlineSmall
             )
             CoffeeSection {
+                BeanPhotoImage(photo, 160, strings.cupPhoto) { enlarged = photo }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(enabled = canAddPhoto && !saving && !photos.busy, onClick = {
+                        photos.pick { photo = it }
+                    }) {
+                        Text(
+                            if (photos.busy) {
+                                strings.preparingPhoto
+                            } else if (photo ==
+                                null
+                            ) {
+                                strings.addPhoto
+                            } else {
+                                strings.changePhoto
+                            }
+                        )
+                    }
+                    if (photo != null) {
+                        TextButton(enabled = !saving && !photos.busy, onClick = {
+                            photo = null
+                        }) { Text(strings.removePhoto) }
+                    }
+                }
+                if (!canAddPhoto) Text(strings.signInForPhotos)
+                photos.error?.let {
+                    Text(strings.userMessage(it), color = MaterialTheme.colorScheme.error)
+                }
+
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -177,11 +224,23 @@ fun CupsScreen(
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(enabled = !saving, onClick = {
+                Button(enabled = !saving && !photos.busy, onClick = {
                     submitted = true
                     if (draft.errors().isEmpty()) onSaveCup(editingId, draft) { closeEditor() }
                 }) { Text(strings.actionSave) }
-                TextButton(onClick = { closeEditor() }, enabled = !saving) { Text(strings.actionCancel) }
+                TextButton(onClick = {
+                    closeEditor()
+                }, enabled = !saving) { Text(strings.actionCancel) }
+            }
+        }
+    }
+    enlarged?.let { image ->
+        androidx.compose.ui.window.Dialog(onDismissRequest = { enlarged = null }) {
+            Card {
+                Column(Modifier.padding(16.dp)) {
+                    BeanPhotoImage(image, 320, strings.cupPhoto) { enlarged = null }
+                    TextButton(onClick = { enlarged = null }) { Text(strings.actionCancel) }
+                }
             }
         }
     }

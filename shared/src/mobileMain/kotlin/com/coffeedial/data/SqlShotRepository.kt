@@ -113,7 +113,8 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 it.roast_date,
                 it.origin,
                 it.process,
-                it.bag_weight_grams
+                it.bag_weight_grams,
+                it.external_dose_grams
             )
         }
     }
@@ -121,7 +122,17 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
     override val cups: Flow<List<Cup>> = queries.allCups().asFlow().mapToList(
         Dispatchers.IO
     ).map { rows ->
-        rows.map { Cup(it.id, it.name, it.weight, it.capacity) }
+        rows.map {
+            Cup(
+                it.id,
+                it.name,
+                it.weight,
+                it.capacity,
+                it.photo?.let { value ->
+                    Json.decodeFromString<BeanPhoto>(value)
+                }
+            )
+        }
     }
 
     override val brewDefaults: Flow<List<BrewDefault>> = queries.allBrewDefaults().asFlow().mapToList(
@@ -186,11 +197,22 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                     it.roastDate,
                     it.origin,
                     it.process,
-                    it.bagWeightGrams
+                    it.bagWeightGrams,
+                    it.externalDoseGrams
                 )
             }
             next.machines.forEach { queries.insertMachine(it.id, it.name, it.type, it.year) }
-            next.cups.forEach { queries.insertCup(it.id, it.name, it.weight, it.capacity) }
+            next.cups.forEach {
+                queries.insertCup(
+                    it.id,
+                    it.name,
+                    it.weight,
+                    it.capacity,
+                    it.photo?.let { value ->
+                        Json.encodeToString(value)
+                    }
+                )
+            }
             next.grinders.forEach {
                 queries.insertGrinder(it.id, it.name, it.type, it.adjustmentMode, it.calibration)
             }
@@ -207,7 +229,18 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
             val name = draft.beanName.trim()
             val roaster = draft.roaster.trim()
             if (queries.findBean(name, roaster).executeAsOneOrNull() == null) {
-                queries.insertBean(Uuid.random().toString(), name, roaster, 0L, null, null, null, null, null)
+                queries.insertBean(
+                    Uuid.random().toString(),
+                    name,
+                    roaster,
+                    0L,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                )
             }
             val bean = queries.findBean(name, roaster).executeAsOne()
             val linked = linkedEquipment(draft)
@@ -252,7 +285,18 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
             check(previous != null) { "i18n.shot_gone" }
             val keepPrevious = previous.name == name && previous.roaster == roaster
             if (!keepPrevious && queries.findBean(name, roaster).executeAsOneOrNull() == null) {
-                queries.insertBean(Uuid.random().toString(), name, roaster, 0L, null, null, null, null, null)
+                queries.insertBean(
+                    Uuid.random().toString(),
+                    name,
+                    roaster,
+                    0L,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                )
             }
             val bean = if (keepPrevious) {
                 previous
@@ -331,7 +375,8 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 draft.roastDate,
                 draft.origin.trim().ifBlank { null },
                 draft.process.trim().ifBlank { null },
-                draft.bagWeightGrams.decimal()
+                draft.bagWeightGrams.decimal(),
+                draft.externalDoseGrams.decimal()
             )
         }
     }
@@ -352,6 +397,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                     draft.origin.trim().ifBlank { null },
                     draft.process.trim().ifBlank { null },
                     draft.bagWeightGrams.decimal(),
+                    draft.externalDoseGrams.decimal(),
                     id
                 )
                 queries.setBeanPhoto(
@@ -371,7 +417,8 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
             Uuid.random().toString(),
             draft.name.trim(),
             draft.weight.decimal(),
-            draft.capacity.decimal()
+            draft.capacity.decimal(),
+            draft.photo?.let { Json.encodeToString(it) }
         )
     }
 
@@ -388,6 +435,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                     draft.name.trim(),
                     draft.weight.decimal(),
                     draft.capacity.decimal(),
+                    draft.photo?.let { Json.encodeToString(it) },
                     id
                 )
                 queries.renameShotCup(draft.name.trim(), id)
@@ -470,7 +518,8 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 it.roast_date,
                 it.origin,
                 it.process,
-                it.bag_weight_grams
+                it.bag_weight_grams,
+                it.external_dose_grams
             )
         },
         shots = queries.allShots().executeAsList().map {
@@ -504,7 +553,15 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
             BackupMachineV1(it.id, it.name, it.type, it.year)
         },
         cups = queries.allCups().executeAsList().map {
-            BackupCupV1(it.id, it.name, it.weight, it.capacity)
+            BackupCupV1(
+                it.id,
+                it.name,
+                it.weight,
+                it.capacity,
+                it.photo?.let { value ->
+                    Json.decodeFromString<BeanPhoto>(value)
+                }
+            )
         },
         grinders = queries.allGrinders().executeAsList().map {
             BackupGrinderV1(it.id, it.name, it.type, it.adjustment_mode, it.calibration)
@@ -548,14 +605,23 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                         it.roastDate,
                         it.origin,
                         it.process,
-                        it.bagWeightGrams
+                        it.bagWeightGrams,
+                        it.externalDoseGrams
                     )
                 }
                 prepared.plan.machines.forEach {
                     queries.insertMachine(it.id, it.name, it.type, it.year)
                 }
                 prepared.plan.cups.forEach {
-                    queries.insertCup(it.id, it.name, it.weight, it.capacity)
+                    queries.insertCup(
+                        it.id,
+                        it.name,
+                        it.weight,
+                        it.capacity,
+                        it.photo?.let { value ->
+                            Json.encodeToString(value)
+                        }
+                    )
                 }
                 prepared.plan.grinders.forEach {
                     queries.insertGrinder(
@@ -589,14 +655,23 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                         it.roastDate,
                         it.origin,
                         it.process,
-                        it.bagWeightGrams
+                        it.bagWeightGrams,
+                        it.externalDoseGrams
                     )
                 }
                 incoming.machines.forEach {
                     queries.insertMachine(it.id, it.name, it.type, it.year)
                 }
                 incoming.cups.forEach {
-                    queries.insertCup(it.id, it.name, it.weight, it.capacity)
+                    queries.insertCup(
+                        it.id,
+                        it.name,
+                        it.weight,
+                        it.capacity,
+                        it.photo?.let { value ->
+                            Json.encodeToString(value)
+                        }
+                    )
                 }
                 incoming.grinders.forEach {
                     queries.insertGrinder(
@@ -649,14 +724,23 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                         it.roastDate,
                         it.origin,
                         it.process,
-                        it.bagWeightGrams
+                        it.bagWeightGrams,
+                        it.externalDoseGrams
                     )
                 }
                 incoming.machines.forEach {
                     queries.insertMachine(it.id, it.name, it.type, it.year)
                 }
                 incoming.cups.forEach {
-                    queries.insertCup(it.id, it.name, it.weight, it.capacity)
+                    queries.insertCup(
+                        it.id,
+                        it.name,
+                        it.weight,
+                        it.capacity,
+                        it.photo?.let { value ->
+                            Json.encodeToString(value)
+                        }
+                    )
                 }
                 incoming.grinders.forEach {
                     queries.insertGrinder(
@@ -697,7 +781,15 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
             BackupMachineV1(it.id, it.name, it.type, it.year)
         },
         queries.allCups().executeAsList().map {
-            BackupCupV1(it.id, it.name, it.weight, it.capacity)
+            BackupCupV1(
+                it.id,
+                it.name,
+                it.weight,
+                it.capacity,
+                it.photo?.let { value ->
+                    Json.decodeFromString<BeanPhoto>(value)
+                }
+            )
         },
         draft.grinderId,
         draft.grinder,

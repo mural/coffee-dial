@@ -1,0 +1,1 @@
+ALTER TABLE bean ADD COLUMN external_dose_grams REAL;

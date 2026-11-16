@@ -205,6 +205,7 @@ interface RemainingCopy {
     val grinderCalibration: String
     val calibrationTooLong: String
     val useLastGrind: String
+    val cupPhoto: String
     val grindModes: List<String>
     val grindModeHints: List<String>
     val proGrindTitle: String
@@ -280,6 +281,7 @@ interface RemainingCopy {
     val errBeanName: String
     val errPhoto: String
     val errBagWeight: String
+    val errOutsideDose: String
     val errMachineName: String
     val errYear: String
     val errGrinderName: String

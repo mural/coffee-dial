@@ -1,5 +1,6 @@
 package com.coffeedial.domain
 
+import com.coffeedial.photos.BeanPhoto
 import com.coffeedial.ui.AppStrings
 import com.coffeedial.ui.SpanishStrings
 
@@ -11,7 +12,8 @@ data class Bean(
     val roastDate: Long? = null,
     val origin: String? = null,
     val process: String? = null,
-    val bagWeightGrams: Double? = null
+    val bagWeightGrams: Double? = null,
+    val externalDoseGrams: Double? = null
 ) {
     fun daysSinceRoast(nowMs: Long): Int? {
         if (roastDate == null || roastDate > nowMs) return null
@@ -31,7 +33,8 @@ data class BeanDraft(
     val roastDate: Long? = null,
     val origin: String = "",
     val process: String = "",
-    val bagWeightGrams: String = ""
+    val bagWeightGrams: String = "",
+    val externalDoseGrams: String = ""
 ) {
     fun errors(strings: AppStrings = SpanishStrings): Map<String, String> = buildMap {
         if (name.isBlank()) put("name", strings.errBeanName)
@@ -43,6 +46,9 @@ data class BeanDraft(
                 )
         ) {
             put("bagWeightGrams", strings.errBagWeight)
+        }
+        if (!externalDoseGrams.isValidExternalDose()) {
+            put("externalDoseGrams", strings.errOutsideDose)
         }
     }
 }
@@ -92,12 +98,19 @@ data class Cup(
     val id: String,
     val name: String,
     val weight: Double? = null,
-    val capacity: Double? = null
+    val capacity: Double? = null,
+    val photo: BeanPhoto? = null
 )
 
-data class CupDraft(val name: String = "", val weight: String = "", val capacity: String = "") {
+data class CupDraft(
+    val name: String = "",
+    val weight: String = "",
+    val capacity: String = "",
+    val photo: BeanPhoto? = null
+) {
     fun errors(strings: AppStrings = SpanishStrings): Map<String, String> = buildMap {
         if (name.isBlank()) put("name", strings.errCupName)
+        if (runCatching { photo?.validate() }.isFailure) put("photo", strings.errPhoto)
         if (weight.isNotBlank() &&
             (weight.decimal() == null || !weight.decimal()!!.isFinite() || weight.decimal()!! <= 0)
         ) {

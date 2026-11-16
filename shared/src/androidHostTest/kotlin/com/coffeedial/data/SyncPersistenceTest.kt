@@ -14,6 +14,23 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 class SyncPersistenceTest {
+    @Test fun cupPhotoPersistsAndMigrationPreservesExistingCups() = runBlocking {
+        JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
+            CoffeeDatabase.Schema.create(driver)
+            val repo = ShotRepository(driver)
+            repo.saveCup(com.coffeedial.domain.CupDraft("Cup", "100", "200", com.coffeedial.photos.referencePhoto))
+            val saved = repo.cups.first().single()
+            assertEquals(saved, ShotRepository(driver).cups.first().single())
+            assertEquals(saved.photo, com.coffeedial.backup.BackupFormat.decode(repo.exportBackup()).cups.single().photo)
+            driver.execute(null, "ALTER TABLE cup DROP COLUMN photo", 0)
+            CoffeeDatabase.Schema.migrate(driver, 22, 23)
+            val migrated = ShotRepository(driver).cups.first().single()
+            assertEquals(saved.id, migrated.id)
+            assertEquals(saved.capacity, migrated.capacity)
+            assertNull(migrated.photo)
+        }
+    }
+
     @Test fun grinderProfileSurvivesSqlReopenAndMigration() = runBlocking {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
             CoffeeDatabase.Schema.create(driver)
