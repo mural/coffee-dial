@@ -851,6 +851,12 @@ object SpanishStrings : AppStrings {
     override val grinderCalibration = "Referencia de calibración (opcional)"
     override val calibrationTooLong = "Usá hasta 1000 caracteres."
     override val useLastGrind = "Usar último ajuste de este café y molino"
+    override val scalesLabel = "Balanzas"
+    override val addScale = "Agregar balanza"
+    override val editScale = "Editar balanza"
+    override val brandModel = "Marca / modelo (opcional)"
+    override val scaleOperationFailed = "No pudimos guardar el cambio en la balanza. Reintentá."
+    override val scaleInvalid = "Ingresá un nombre y revisá la longitud de los campos."
     override val cupPhoto = "Foto de la taza"
     override val grindModes = listOf("Vueltas / dial / clics", "Clics", "Sin clics · Stepless", "Macro + micro", "Libre")
     override val grindModeHints = listOf(
@@ -1944,6 +1950,12 @@ object EnglishStrings : AppStrings {
     override val grinderCalibration = "Calibration reference (optional)"
     override val calibrationTooLong = "Use up to 1000 characters."
     override val useLastGrind = "Use last setting for this coffee and grinder"
+    override val scalesLabel = "Scales"
+    override val addScale = "Add scale"
+    override val editScale = "Edit scale"
+    override val brandModel = "Brand / model (optional)"
+    override val scaleOperationFailed = "Could not save the scale change. Try again."
+    override val scaleInvalid = "Enter a name and check the field lengths."
     override val cupPhoto = "Cup photo"
     override val grindModes = listOf("Rotations / dial / clicks", "Clicks", "Stepless", "Macro + micro", "Free text")
     override val grindModeHints = listOf(

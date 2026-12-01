@@ -33,6 +33,9 @@ interface ShotRepository {
     val machines: Flow<List<Machine>>
     val beans: Flow<List<Bean>>
     val cups: Flow<List<Cup>>
+    val scales: Flow<List<com.coffeedial.domain.Scale>>
+    suspend fun saveScale(id: String?, draft: com.coffeedial.domain.ScaleDraft)
+    suspend fun deleteScale(id: String)
     val grinders: Flow<List<Grinder>>
     suspend fun save(draft: ShotDraft)
     suspend fun update(id: String, draft: ShotDraft)

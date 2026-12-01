@@ -227,3 +227,16 @@ test('cup photos require v18 and contain only a valid reference', async () => {
   delete b.cups[0].photo.jpeg; b.cups[0].photo.id = '../other';
   await assert.rejects(updateSync(new Store(), request(0, b)), /invalid_photo/);
 });
+
+test('scales v19 validate, persist and keep deletion tombstones', async () => {
+  const b = backup(); b.schemaVersion = 19;
+  b.scales = [{id:'scale', name:'Themis Ultra', brandModel:'BOOKOO', notes:'Manual'}];
+  const storage = new Store();
+  assert.equal((await updateSync(storage, request(0, b))).backup.scales[0].name, 'Themis Ultra');
+  const removed = {...b, scales:[]};
+  assert.deepEqual((await updateSync(storage, request(1, removed))).deleted.scales, ['scale']);
+  assert.equal((await updateSync(storage, request(2, b))).conflict, true);
+  await assert.rejects(updateSync(new Store(), request(0, {...b,schemaVersion:18})), /invalid_scale/);
+  b.scales[0].name='';
+  await assert.rejects(updateSync(new Store(), request(0,b)), /invalid_scale/);
+});

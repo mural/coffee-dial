@@ -10,7 +10,8 @@ data class ImportSummary(
     val newCups: Int = 0,
     val newGrinders: Int = 0,
     val newRecipes: Int = 0,
-    val newDefaults: Int = 0
+    val newDefaults: Int = 0,
+    val newScales: Int = 0
 )
 
 internal data class ImportPlan(
@@ -21,7 +22,8 @@ internal data class ImportPlan(
     val cups: List<BackupCupV1> = emptyList(),
     val grinders: List<BackupGrinderV1> = emptyList(),
     val recipes: List<com.coffeedial.domain.Recipe> = emptyList(),
-    val brewDefaults: List<com.coffeedial.domain.BrewDefault> = emptyList()
+    val brewDefaults: List<com.coffeedial.domain.BrewDefault> = emptyList(),
+    val scales: List<com.coffeedial.domain.Scale> = emptyList()
 )
 
 internal fun planImport(local: BackupV1, incoming: BackupV1): ImportPlan {
@@ -135,6 +137,12 @@ internal fun planImport(local: BackupV1, incoming: BackupV1): ImportPlan {
         if (existing == recipe) duplicates++
         existing == null
     }
+    val newScales = incoming.scales.filter { scale ->
+        val old = local.scales.find { it.id == scale.id }
+        if (old != null && old != scale) conflicts++
+        if (old == scale) duplicates++
+        old == null
+    }
     return ImportPlan(
         newBeans,
         newShots,
@@ -146,7 +154,7 @@ internal fun planImport(local: BackupV1, incoming: BackupV1): ImportPlan {
             duplicates,
             conflicts,
             newCups.size,
-            newGrinders.size, newRecipes.size, newDefaults.size
+            newGrinders.size, newRecipes.size, newDefaults.size, newScales.size
         ),
         newCups,
         newGrinders,
@@ -168,6 +176,7 @@ internal fun planImport(local: BackupV1, incoming: BackupV1): ImportPlan {
                 else -> value.selectedId
             }
             value.copy(selectedId = target)
-        }
+        },
+        scales = newScales
     )
 }

@@ -113,6 +113,7 @@ internal fun BackupScreen(
                     summary.newDefaults
                 )
             )
+            if (summary.newScales > 0) Text("${strings.scalesLabel}: ${summary.newScales}")
             if (summary.duplicates > 0) {
                 Text(strings.backupDuplicates(summary.duplicates))
             }

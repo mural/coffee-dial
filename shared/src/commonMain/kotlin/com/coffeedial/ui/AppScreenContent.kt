@@ -176,6 +176,7 @@ internal fun AppScreenContent(
                 strings.historyHeader(shots.orEmpty().size) to { onNavigate("history") },
                 strings.beans to { onNavigate("beans") },
                 strings.savedMachines to { onNavigate("machines") },
+                strings.scalesLabel to { onNavigate("scales") },
                 strings.savedGrinders to { onNavigate("grinders") },
                 strings.savedCups to { onNavigate("cups") }
             )
@@ -410,6 +411,44 @@ internal fun AppScreenContent(
                 )
             }
         }
+
+        "scales" -> ScalesScreen(
+            repository = repository,
+            saving = saving,
+            saveError = saveError,
+            onSaveScale = { scaleId, scaleDraft, onSaved ->
+                onUpdateSaving(true)
+                onUpdateSaveError(null)
+                scope.launch {
+                    try {
+                        repository.saveScale(scaleId, scaleDraft)
+                        onSaved()
+                        scope.launch { syncEngine.performSync() }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        onUpdateSaveError(strings.scaleOperationFailed)
+                    } finally {
+                        onUpdateSaving(false)
+                    }
+                }
+            },
+            onDeleteScale = { scaleId ->
+                onUpdateSaving(true)
+                scope.launch {
+                    try {
+                        repository.deleteScale(scaleId)
+                        scope.launch { syncEngine.performSync() }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        onUpdateSaveError(strings.scaleOperationFailed)
+                    } finally {
+                        onUpdateSaving(false)
+                    }
+                }
+            }
+        )
 
         "grinders" -> GrindersScreen(
             defaultId = brewDefaults.find { it.id == "grinders" }?.selectedId,

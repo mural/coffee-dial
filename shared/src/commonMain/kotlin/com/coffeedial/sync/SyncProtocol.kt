@@ -64,6 +64,14 @@ data class BeanConflict(
     override val kind: String get() = "beans"
 }
 
+data class ScaleConflict(
+    override val id: String,
+    val local: com.coffeedial.domain.Scale?,
+    val remote: com.coffeedial.domain.Scale?
+) : RecordConflict {
+    override val kind: String get() = "scales"
+}
+
 data class MachineConflict(
     override val id: String,
     val local: BackupMachineV1?,
@@ -102,6 +110,7 @@ data class BrewDefaultConflict(
 fun sameData(a: BackupV1, b: BackupV1): Boolean =
     a.beans.associateBy { it.id } == b.beans.associateBy { it.id } &&
         a.shots.associateBy { it.id } == b.shots.associateBy { it.id } &&
+        a.scales.associateBy { it.id } == b.scales.associateBy { it.id } &&
         a.machines.associateBy { it.id } == b.machines.associateBy { it.id } &&
         a.cups.associateBy { it.id } == b.cups.associateBy { it.id } &&
         a.grinders.associateBy { it.id } == b.grinders.associateBy { it.id } &&
@@ -114,6 +123,8 @@ fun conflictTitle(conflict: RecordConflict): String = when (conflict) {
     is ShotConflict -> "Shot"
 
     is BeanConflict -> conflict.local?.name ?: conflict.remote?.name ?: "Café"
+
+    is ScaleConflict -> conflict.local?.name ?: conflict.remote?.name ?: "Balanza"
 
     is MachineConflict -> conflict.local?.name ?: conflict.remote?.name ?: "Máquina"
 
@@ -135,6 +146,16 @@ fun conflictFields(conflict: RecordConflict): List<ConflictField> = when (confli
     is ShotConflict -> fields(conflict.local, conflict.remote, shotFields)
 
     is BeanConflict -> fields(conflict.local, conflict.remote, beanFields)
+
+    is ScaleConflict -> fields(
+        conflict.local,
+        conflict.remote,
+        listOf(
+            FieldSource<com.coffeedial.domain.Scale>("Nombre") { it.name },
+            FieldSource("Marca / modelo") { it.brandModel },
+            FieldSource("Notas") { it.notes }
+        )
+    )
 
     is MachineConflict -> fields(conflict.local, conflict.remote, machineFields)
 
@@ -268,7 +289,10 @@ fun mergeSync(
                 defaultLabel(mine, local),
                 defaultLabel(theirs, remote.backup)
             )
-        })
+        }),
+        scales = merge("scales", base.scales, local.scales, remote.backup.scales, {
+            it.id
+        }, ::ScaleConflict)
     )
     return if (conflicts.isEmpty()) {
         MergeResult(merged.also(BackupFormat::validate), emptyList())
@@ -317,6 +341,7 @@ fun planResolution(
 private fun localRecord(backup: BackupV1, conflict: RecordConflict): Any? = when (conflict) {
     is ShotConflict -> backup.shots.find { it.id == conflict.id }
     is BeanConflict -> backup.beans.find { it.id == conflict.id }
+    is ScaleConflict -> backup.scales.find { it.id == conflict.id }
     is MachineConflict -> backup.machines.find { it.id == conflict.id }
     is CupConflict -> backup.cups.find { it.id == conflict.id }
     is BrewDefaultConflict -> backup.brewDefaults.find { it.id == conflict.id }
@@ -327,6 +352,7 @@ private fun localRecord(backup: BackupV1, conflict: RecordConflict): Any? = when
 private fun remoteRecord(backup: BackupV1, conflict: RecordConflict): Any? = when (conflict) {
     is ShotConflict -> backup.shots.find { it.id == conflict.id }
     is BeanConflict -> backup.beans.find { it.id == conflict.id }
+    is ScaleConflict -> backup.scales.find { it.id == conflict.id }
     is MachineConflict -> backup.machines.find { it.id == conflict.id }
     is CupConflict -> backup.cups.find { it.id == conflict.id }
     is BrewDefaultConflict -> backup.brewDefaults.find { it.id == conflict.id }
@@ -344,6 +370,12 @@ private fun replaceRecord(backup: BackupV1, conflict: RecordConflict, record: An
         is BeanConflict -> backup.copy(
             beans = backup.beans.filterNot { it.id == conflict.id } +
                 listOfNotNull(record as BackupBeanV1?)
+        )
+
+        is ScaleConflict -> backup.copy(
+            scales =
+                backup.scales.filterNot { it.id == conflict.id } +
+                    listOfNotNull(record as com.coffeedial.domain.Scale?)
         )
 
         is MachineConflict -> backup.copy(

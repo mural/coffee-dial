@@ -126,4 +126,4 @@ La versión publicada usa `https://coffee.muralooo.win`. Cada navegador guarda s
 
 ## Sync autenticado
 
-Google autoriza el sync opcional entre dispositivos; Cloudflare guarda los datos. El protocolo 2 protege modificaciones concurrentes y borrados. El backup vigente es la versión 18 y sigue leyendo desde la 1. Ver [funcionamiento, migración y límites](docs/SYNC.md). Después de actualizar, volver a iniciar sesión con Google.
+Google autoriza el sync opcional entre dispositivos; Cloudflare guarda los datos. El protocolo 2 protege modificaciones concurrentes y borrados. El backup vigente es la versión 19 y sigue leyendo desde la 1. Ver [funcionamiento, migración y límites](docs/SYNC.md). Después de actualizar, volver a iniciar sesión con Google.

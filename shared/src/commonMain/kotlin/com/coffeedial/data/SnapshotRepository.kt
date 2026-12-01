@@ -79,6 +79,7 @@ class SnapshotRepository private constructor(
     override val cups = MutableStateFlow<List<Cup>>(emptyList())
     override val brewDefaults = MutableStateFlow<List<BrewDefault>>(emptyList())
     override val recipes = MutableStateFlow<List<Recipe>>(emptyList())
+    override val scales = MutableStateFlow<List<com.coffeedial.domain.Scale>>(emptyList())
     override val grinders = MutableStateFlow<List<Grinder>>(emptyList())
 
     init {
@@ -157,6 +158,7 @@ class SnapshotRepository private constructor(
             }.map { Cup(it.id, it.name, it.weight, it.capacity, it.photo) }
         brewDefaults.value = data.brewDefaults
         recipes.value = data.recipes.sortedBy { it.name }
+        scales.value = data.scales.sortedBy { it.name }
         grinders.value =
             data.grinders.sortedBy {
                 it.name
@@ -485,6 +487,20 @@ class SnapshotRepository private constructor(
         )
     }
 
+    override suspend fun saveScale(id: String?, draft: com.coffeedial.domain.ScaleDraft) = change {
+        require(draft.isValid())
+        check(id == null || it.scales.any { scale -> scale.id == id })
+        val scale = com.coffeedial.domain.Scale(
+            id ?: Uuid.random().toString(),
+            draft.name.trim(),
+            draft.brandModel.trim(),
+            draft.notes.trim()
+        )
+        it.copy(scales = it.scales.filterNot { old -> old.id == scale.id } + scale)
+    }
+    override suspend fun deleteScale(id: String) = change {
+        it.copy(scales = it.scales.filterNot { scale -> scale.id == id })
+    }
     override suspend fun saveMachine(draft: MachineDraft) = change {
         require(draft.errors().isEmpty())
         if (it.machines.any { machine -> machine.name == draft.name.trim() }) {
@@ -544,7 +560,7 @@ class SnapshotRepository private constructor(
             if (it.beans != prepared.local.beans || it.shots != prepared.local.shots ||
                 it.machines != prepared.local.machines || it.cups != prepared.local.cups ||
                 it.grinders != prepared.local.grinders || it.recipes != prepared.local.recipes ||
-                it.brewDefaults != prepared.local.brewDefaults
+                it.brewDefaults != prepared.local.brewDefaults || it.scales != prepared.local.scales
             ) {
                 throw BackupException(
                     "i18n.history_changed"
@@ -553,6 +569,7 @@ class SnapshotRepository private constructor(
             it.copy(
                 beans = it.beans + prepared.plan.beans,
                 shots = it.shots + prepared.plan.shots,
+                scales = it.scales + prepared.plan.scales,
                 machines = it.machines + prepared.plan.machines,
                 cups = it.cups + prepared.plan.cups,
                 recipes = it.recipes + prepared.plan.recipes,
@@ -569,6 +586,7 @@ class SnapshotRepository private constructor(
             it.copy(
                 beans = (it.beans + incoming.beans).distinctBy { bean -> bean.id },
                 shots = (it.shots + incoming.shots).distinctBy { shot -> shot.id },
+                scales = (it.scales + incoming.scales).distinctBy { scale -> scale.id },
                 machines = (it.machines + incoming.machines).distinctBy { machine -> machine.id },
                 cups = (it.cups + incoming.cups).distinctBy { cup -> cup.id },
                 recipes = (it.recipes + incoming.recipes).distinctBy { recipe -> recipe.id },
@@ -584,6 +602,7 @@ class SnapshotRepository private constructor(
             incoming.machines.size,
             0,
             0,
+            newScales = incoming.scales.size,
             newCups = incoming.cups.size,
             newGrinders = incoming.grinders.size,
             newRecipes = incoming.recipes.size
@@ -596,6 +615,7 @@ class SnapshotRepository private constructor(
             it.copy(
                 beans = incoming.beans,
                 shots = incoming.shots,
+                scales = incoming.scales,
                 machines = incoming.machines,
                 cups = incoming.cups,
                 recipes = incoming.recipes,
@@ -609,6 +629,7 @@ class SnapshotRepository private constructor(
             incoming.machines.size,
             0,
             0,
+            newScales = incoming.scales.size,
             newCups = incoming.cups.size,
             newGrinders = incoming.grinders.size,
             newRecipes = incoming.recipes.size

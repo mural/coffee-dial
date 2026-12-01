@@ -14,14 +14,46 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 class SyncPersistenceTest {
+    @Test fun scaleMigrationAndSqlBackup() = runBlocking {
+        JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
+            CoffeeDatabase.Schema.create(driver)
+            driver.execute(null, "DROP TABLE scale", 0)
+            CoffeeDatabase.Schema.migrate(driver, 23, 24)
+            val repo = ShotRepository(driver)
+            repo.saveScale(
+                null,
+                com.coffeedial.domain.ScaleDraft("Themis Ultra", "BOOKOO", "Manual")
+            )
+            val scale = repo.scales.first().single()
+            assertEquals(scale, ShotRepository(driver).scales.first().single())
+            val backup = repo.exportBackup()
+            repo.deleteScale(scale.id)
+            assertEquals(1, repo.prepareImport(backup).summary.newScales)
+            repo.importBackup(repo.prepareImport(backup))
+            assertEquals(scale, repo.scales.first().single())
+            repo.saveScale(scale.id, com.coffeedial.domain.ScaleDraft("Ultra", "BOOKOO", "Updated"))
+            assertEquals("Updated", repo.scales.first().single().notes)
+        }
+    }
+
     @Test fun cupPhotoPersistsAndMigrationPreservesExistingCups() = runBlocking {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
             CoffeeDatabase.Schema.create(driver)
             val repo = ShotRepository(driver)
-            repo.saveCup(com.coffeedial.domain.CupDraft("Cup", "100", "200", com.coffeedial.photos.referencePhoto))
+            repo.saveCup(
+                com.coffeedial.domain.CupDraft(
+                    "Cup",
+                    "100",
+                    "200",
+                    com.coffeedial.photos.referencePhoto
+                )
+            )
             val saved = repo.cups.first().single()
             assertEquals(saved, ShotRepository(driver).cups.first().single())
-            assertEquals(saved.photo, com.coffeedial.backup.BackupFormat.decode(repo.exportBackup()).cups.single().photo)
+            assertEquals(
+                saved.photo,
+                com.coffeedial.backup.BackupFormat.decode(repo.exportBackup()).cups.single().photo
+            )
             driver.execute(null, "ALTER TABLE cup DROP COLUMN photo", 0)
             CoffeeDatabase.Schema.migrate(driver, 22, 23)
             val migrated = ShotRepository(driver).cups.first().single()

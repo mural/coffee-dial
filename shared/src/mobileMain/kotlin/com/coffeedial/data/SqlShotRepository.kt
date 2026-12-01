@@ -91,6 +91,29 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
         }
     }
 
+    override val scales: Flow<List<com.coffeedial.domain.Scale>> = queries.allScales().asFlow().mapToList(
+        Dispatchers.IO
+    ).map { rows ->
+        rows.map {
+            Json.decodeFromString<com.coffeedial.domain.Scale>(it.content)
+        }.sortedBy { it.name }
+    }
+    override suspend fun saveScale(id: String?, draft: com.coffeedial.domain.ScaleDraft): Unit =
+        withContext(Dispatchers.IO) {
+            require(draft.isValid())
+            queries.transaction {
+                check(id == null || queries.allScales().executeAsList().any { it.id == id })
+                val scale = com.coffeedial.domain.Scale(
+                    id ?: Uuid.random().toString(),
+                    draft.name.trim(),
+                    draft.brandModel.trim(),
+                    draft.notes.trim()
+                )
+                queries.insertScale(scale.id, Json.encodeToString(scale))
+            }
+        }
+    override suspend fun deleteScale(id: String): Unit =
+        withContext(Dispatchers.IO) { queries.deleteScale(id) }
     override val machines: Flow<List<Machine>> = queries.allMachines().asFlow().mapToList(
         Dispatchers.IO
     ).map { rows ->
@@ -183,6 +206,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
             queries.clearShots()
             queries.clearBeans()
             queries.clearMachines()
+            queries.clearScales()
             queries.clearCups()
             queries.clearGrinders()
             queries.clearRecipes()
@@ -201,6 +225,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                     it.externalDoseGrams
                 )
             }
+            next.scales.forEach { queries.insertScale(it.id, Json.encodeToString(it)) }
             next.machines.forEach { queries.insertMachine(it.id, it.name, it.type, it.year) }
             next.cups.forEach {
                 queries.insertCup(
@@ -549,6 +574,9 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 milkFoam = it.milk_foam?.let(com.coffeedial.domain.MilkFoam::valueOf)
             )
         },
+        scales = queries.allScales().executeAsList().map {
+            Json.decodeFromString<com.coffeedial.domain.Scale>(it.content)
+        },
         machines = queries.allMachines().executeAsList().map {
             BackupMachineV1(it.id, it.name, it.type, it.year)
         },
@@ -587,6 +615,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 val current = snapshot()
                 if (current.beans != prepared.local.beans ||
                     current.shots != prepared.local.shots ||
+                    current.scales != prepared.local.scales ||
                     current.machines != prepared.local.machines ||
                     current.cups != prepared.local.cups ||
                     current.grinders != prepared.local.grinders ||
@@ -609,6 +638,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                         it.externalDoseGrams
                     )
                 }
+                prepared.plan.scales.forEach { queries.insertScale(it.id, Json.encodeToString(it)) }
                 prepared.plan.machines.forEach {
                     queries.insertMachine(it.id, it.name, it.type, it.year)
                 }
@@ -659,6 +689,14 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                         it.externalDoseGrams
                     )
                 }
+                incoming.scales.forEach { scale ->
+                    if (queries.allScales().executeAsList().none {
+                            it.id == scale.id
+                        }
+                    ) {
+                        queries.insertScale(scale.id, Json.encodeToString(scale))
+                    }
+                }
                 incoming.machines.forEach {
                     queries.insertMachine(it.id, it.name, it.type, it.year)
                 }
@@ -697,6 +735,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 incoming.machines.size,
                 0,
                 0,
+                newScales = incoming.scales.size,
                 newCups = incoming.cups.size,
                 newGrinders = incoming.grinders.size,
                 newRecipes = incoming.recipes.size
@@ -710,6 +749,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 queries.clearShots()
                 queries.clearBeans()
                 queries.clearMachines()
+                queries.clearScales()
                 queries.clearCups()
                 queries.clearGrinders()
                 queries.clearRecipes()
@@ -728,6 +768,14 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                         it.externalDoseGrams
                     )
                 }
+                incoming.scales.forEach { scale ->
+                    if (queries.allScales().executeAsList().none {
+                            it.id == scale.id
+                        }
+                    ) {
+                        queries.insertScale(scale.id, Json.encodeToString(scale))
+                    }
+                }
                 incoming.machines.forEach {
                     queries.insertMachine(it.id, it.name, it.type, it.year)
                 }
@@ -766,6 +814,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 incoming.machines.size,
                 0,
                 0,
+                newScales = incoming.scales.size,
                 newCups = incoming.cups.size,
                 newGrinders = incoming.grinders.size,
                 newRecipes = incoming.recipes.size

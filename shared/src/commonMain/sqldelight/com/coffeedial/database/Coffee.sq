@@ -206,3 +206,17 @@ SELECT id, taste FROM shot WHERE taste_scale = 10;
 
 migrateTasteProfile:
 UPDATE shot SET taste = ?, taste_scale = 5 WHERE id = ?;
+
+CREATE TABLE scale (id TEXT NOT NULL PRIMARY KEY, content TEXT NOT NULL);
+
+allScales:
+SELECT * FROM scale;
+
+insertScale:
+INSERT OR REPLACE INTO scale VALUES (?, ?);
+
+deleteScale:
+DELETE FROM scale WHERE id = ?;
+
+clearScales:
+DELETE FROM scale;

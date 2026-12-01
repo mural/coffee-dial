@@ -25,7 +25,8 @@ data class BackupV1(
     val cups: List<BackupCupV1> = emptyList(),
     val grinders: List<BackupGrinderV1> = emptyList(),
     val recipes: List<Recipe> = emptyList(),
-    val brewDefaults: List<BrewDefault> = emptyList()
+    val brewDefaults: List<BrewDefault> = emptyList(),
+    val scales: List<com.coffeedial.domain.Scale> = emptyList()
 )
 
 @Serializable
@@ -95,7 +96,7 @@ class BackupException(message: String, cause: Throwable? = null) :
 
 object BackupFormat {
     const val MAX_BYTES = 10 * 1024 * 1024
-    const val CURRENT_VERSION = 18
+    const val CURRENT_VERSION = 19
     const val FORMAT = "coffee-dial-backup"
     private val json = Json {
         prettyPrint = true
@@ -109,7 +110,8 @@ object BackupFormat {
         cups: List<BackupCupV1> = emptyList(),
         grinders: List<BackupGrinderV1> = emptyList(),
         recipes: List<Recipe> = emptyList(),
-        brewDefaults: List<BrewDefault> = emptyList()
+        brewDefaults: List<BrewDefault> = emptyList(),
+        scales: List<com.coffeedial.domain.Scale> = emptyList()
     ): BackupV1 = BackupV1(
         FORMAT,
         CURRENT_VERSION,
@@ -118,7 +120,7 @@ object BackupFormat {
         shots,
         machines,
         cups,
-        grinders, recipes, brewDefaults
+        grinders, recipes, brewDefaults, scales
     )
 
     fun encode(backup: BackupV1): String {
@@ -155,7 +157,7 @@ object BackupFormat {
                 throw BackupException("i18n.newer_backup")
             }
             val rawBackup = when (version) {
-                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 -> json.decodeFromJsonElement(
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 -> json.decodeFromJsonElement(
                     BackupV1.serializer(),
                     root
                 )
@@ -219,6 +221,15 @@ object BackupFormat {
         )
         val ids = backup.beans.map { it.id }.toSet()
         val machineIds = backup.machines.map { it.id }.toSet()
+        valid(backup.scales.isEmpty() || backup.schemaVersion >= 19)
+        valid(
+            backup.scales.size <= 50_000 &&
+                backup.scales.map { it.id }.toSet().size == backup.scales.size
+        )
+        backup.scales.forEach {
+            valid(it.id.isNotBlank() && it.id.length <= 200)
+            valid(com.coffeedial.domain.ScaleDraft(it.name, it.brandModel, it.notes).isValid())
+        }
         val cupIds = backup.cups.map { it.id }.toSet()
         valid(backup.brewDefaults.isEmpty() || backup.schemaVersion >= 12)
         valid(backup.brewDefaults.size <= 4)

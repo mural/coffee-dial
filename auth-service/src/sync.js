@@ -2,16 +2,17 @@
 export const emptyBackup = () => ({ format: 'coffee-dial-backup', schemaVersion: 1, exportedAt: new Date().toISOString(), beans: [], shots: [], machines: [], cups: [], grinders: [], recipes: [] });
 export const emptySync = () => ({ protocol: 2, revision: 0, backup: emptyBackup(), deleted: { beans: [], shots: [], machines: [], cups: [], grinders: [], recipes: [], brewDefaults: [] } });
 export function validateBackup(b) {
-  if (!b || b.format !== 'coffee-dial-backup' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(b.schemaVersion) || !Number.isFinite(Date.parse(b.exportedAt))) throw new Error('invalid_backup');
+  if (!b || b.format !== 'coffee-dial-backup' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(b.schemaVersion) || !Number.isFinite(Date.parse(b.exportedAt))) throw new Error('invalid_backup');
   const text = (v, max = 10000) => typeof v === 'string' && v.length <= max;
   const id = v => text(v, 200) && v.trim().length > 0;
   const positive = v => typeof v === 'number' && Number.isFinite(v) && v > 0;
+  b.scales ??= [];
   b.machines ??= [];
   b.cups ??= [];
   b.grinders ??= [];
   b.recipes ??= [];
   b.brewDefaults ??= [];
-  for (const kind of ['beans', 'shots', 'machines', 'cups', 'grinders', 'recipes', 'brewDefaults']) {
+  for (const kind of ['beans', 'shots', 'machines', 'cups', 'grinders', 'recipes', 'brewDefaults', 'scales']) {
     if (!Array.isArray(b[kind]) || b[kind].length > 50000 || b[kind].some(x => !x || !id(x.id)) || new Set(b[kind].map(x => x.id)).size !== b[kind].length) throw new Error('invalid_ids');
   }
   if (b.brewDefaults.length > 4 || b.brewDefaults.some(x => b.schemaVersion < 12 ||
@@ -54,6 +55,7 @@ export function validateBackup(b) {
   const cupIds = new Set(b.cups.map(x => x.id));
   if (b.grinders.some(x => (x.adjustmentMode != null && (b.schemaVersion < 16 || !['TURNS', 'CLICKS', 'STEPLESS', 'MACRO_MICRO', 'FREE'].includes(x.adjustmentMode))) || (x.calibration != null && (b.schemaVersion < 16 || typeof x.calibration !== 'string' || x.calibration.length > 1000)))) throw new Error('invalid_grinder_profile');
   if (b.cups.some(x => x.photo != null && (b.schemaVersion < 18 || typeof x.photo !== 'object' || !/^[a-f0-9-]{36}$/.test(x.photo.id) || x.photo.jpeg != null))) throw new Error('invalid_photo');
+  if (b.scales.some(x => b.schemaVersion < 19 || !text(x.name, 200) || !x.name.trim() || (x.brandModel !== undefined && !text(x.brandModel, 200)) || (x.notes !== undefined && !text(x.notes, 2000)))) throw new Error('invalid_scale');
   const grinderIds = new Set(b.grinders.map(x => x.id));
   if (b.schemaVersion < 12) delete b.brewDefaults;
   if (b.shots.some(x => (x.machineId != null || x.cupId != null) && b.schemaVersion < 9 ||
@@ -74,7 +76,7 @@ export async function updateSync(storage, input) {
     if (input.backup.schemaVersion < previous.backup.schemaVersion) throw new Error("backup_upgrade_required");
     if (previous.revision !== input.baseRevision) return { conflict: true };
     const deleted = {};
-    for (const kind of ['beans', 'shots', 'machines', 'cups', 'grinders', 'recipes', 'brewDefaults']) {
+    for (const kind of ['beans', 'shots', 'machines', 'cups', 'grinders', 'recipes', 'brewDefaults', 'scales']) {
       // Preference keys identify slots, not deletable UUID records; they may be selected again.
       if (kind === 'brewDefaults') { deleted[kind] = []; continue; }
       const tombstones = new Set(previous.deleted[kind] || []);
@@ -92,6 +94,7 @@ export async function updateSync(storage, input) {
 }
 
 export async function seedLegacy(storage, backup) {
+  backup.scales ??= [];
   backup.machines ??= [];
   backup.cups ??= [];
   backup.grinders ??= [];

@@ -205,6 +205,12 @@ interface RemainingCopy {
     val grinderCalibration: String
     val calibrationTooLong: String
     val useLastGrind: String
+    val scalesLabel: String
+    val addScale: String
+    val editScale: String
+    val brandModel: String
+    val scaleOperationFailed: String
+    val scaleInvalid: String
     val cupPhoto: String
     val grindModes: List<String>
     val grindModeHints: List<String>
