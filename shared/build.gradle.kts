@@ -21,7 +21,7 @@ kotlin {
         it.binaries.framework {
             baseName = "CoffeeDialShared"
             isStatic = true
-            linkerOpts("-lsqlite3")
+            linkerOpts("-lsqlite3", "-framework", "CoreBluetooth")
         }
     }
     @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)

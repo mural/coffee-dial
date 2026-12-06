@@ -601,8 +601,15 @@ internal fun AppScreenContent(
             }
         }
 
-        "timer" -> ShotTimerScreen(timer, timerOrigin != "home") { seconds, firstDrop ->
-            onUpdateDraft(draft.copy(seconds = seconds, firstDrop = firstDrop))
+        "timer" -> ShotTimerScreen(timer, timerOrigin != "home") { seconds, firstDrop, dose, output ->
+            onUpdateDraft(
+                draft.copy(
+                    seconds = seconds,
+                    firstDrop = firstDrop,
+                    dose = dose ?: draft.dose,
+                    output = output ?: draft.output
+                )
+            )
             onUpdateSaveError(null)
             onNavigate(if (timerOrigin == "edit") "edit" else "new")
         }

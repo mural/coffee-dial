@@ -49,4 +49,20 @@ class ShotTimerTest {
             assertTrue("firstDrop" in ShotDraft(seconds = "28.3", firstDrop = value).errors())
         }
     }
+
+    @Test fun scaleClockReplacesLocalTimeAndKeepsAnEarlierFirstDrop() {
+        val timer = ShotTimer(now = { 0L })
+        timer.follow(8_000)
+        timer.markFirstDrop(allowPaused = true)
+        assertEquals(8_000L, timer.firstDropMillis)
+        assertFalse(timer.running)
+        timer.follow(12_000)
+        assertEquals(12_000L, timer.elapsedMillis)
+        assertEquals(8_000L, timer.firstDropMillis)
+        timer.follow(0)
+        assertEquals(0L, timer.elapsedMillis)
+        assertNull(timer.firstDropMillis)
+        timer.markFirstDrop(allowPaused = true)
+        assertNull(timer.firstDropMillis)
+    }
 }

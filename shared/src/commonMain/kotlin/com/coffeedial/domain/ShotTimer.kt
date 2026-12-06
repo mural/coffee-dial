@@ -30,8 +30,19 @@ class ShotTimer(
         started = null
         firstDropMillis = null
     }
-    fun markFirstDrop() {
-        if (running && firstDropMillis == null) firstDropMillis = elapsedMillis
+
+    /** The scale publishes its own clock. Local ticking stops so the two timers do not fight. */
+    fun follow(millis: Long) {
+        val next = millis.coerceIn(0, MAX_MILLIS)
+        accumulated = next
+        started = null
+        if (firstDropMillis != null && firstDropMillis!! > next) firstDropMillis = null
+    }
+
+    fun markFirstDrop(allowPaused: Boolean = false) {
+        if (firstDropMillis == null && (running || (allowPaused && elapsedMillis > 0))) {
+            firstDropMillis = elapsedMillis
+        }
     }
     fun clearFirstDrop() {
         firstDropMillis = null

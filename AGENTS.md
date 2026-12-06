@@ -23,7 +23,7 @@ Paquetes en `shared/src/commonMain/kotlin/com/coffeedial/`:
 - `ui/`: pantallas Compose compartidas por las tres plataformas.
 - `auth/`, `photos/`, `admin/`: contratos comunes. Cada plataforma implementa lo que el sistema obliga.
 
-`expect`/`actual` queda para HTTP, decodificar fotos, atrás del sistema, la apariencia local (claro, oscuro o sistema), el idioma local (español, inglés o sistema) y avisos que solo existen en web. La apariencia y el idioma no entran al backup ni al sync. Selectores de archivo, sesión de Google o Apple y el driver SQL también se quedan en la plataforma. No usar CocoaPods, XcodeGen ni Swift Package Manager. El `.xcodeproj` está versionado.
+`expect`/`actual` queda para HTTP, decodificar fotos, atrás del sistema, la apariencia local (claro, oscuro o sistema), el idioma local (español, inglés o sistema), avisos que solo existen en web y la conexión BLE con la balanza. La apariencia, el idioma y la sesión BLE no entran al backup ni al sync. Selectores de archivo, sesión de Google o Apple y el driver SQL también se quedan en la plataforma. No usar CocoaPods, XcodeGen ni Swift Package Manager. El `.xcodeproj` está versionado.
 
 Identidad de un registro: UUID. No se deduce del nombre, del email ni de la fecha. Fechas de shots: milisegundos UTC. La molienda es texto (`42`, `2.3`, `12 clicks`). Los límites de entrada son guardrails del producto, no recetas. Los textos de la UI están en español e inglés (`AppStrings`).
 
@@ -160,4 +160,6 @@ Los gramos en la app son la suma de las dosis. `externalDoseGrams` suma lo prepa
 
 ## Balanzas
 
-Registro manual de nombre, marca/modelo y notas. No hay BLE, predeterminado ni asociación a shots en esta etapa. Identidad UUID, SQLite 24 (`23.sqm`), backup 19. Borrados y conflictos usan el protocolo existente; fotos no incluidas.
+Registro manual de nombre, marca/modelo y notas. Identidad UUID, SQLite 24 (`23.sqm`), backup 19. Borrados y conflictos usan el protocolo existente; fotos no incluidas. No hay predeterminado ni asociación de la balanza al shot.
+
+En el timer, Android e iOS pueden conectar una Bookoo Themis (nombre `BOOKOO_SC`, Mini o Ultra). El paquete de peso está en `domain` y se prueba sin el aparato. La sesión lee peso, tiempo, flujo y batería, y manda tara, inicio, parada y reinicio. El cronómetro del teléfono sigue funcionando con la balanza conectada. Si se escribe un tiempo a mano, ese es el que se registra. No manda calibrar, apagar, volumen ni el modo automático. La web no muestra el botón. Si se corta el enlace, dosis, salida y segundos se siguen pudiendo escribir a mano. Esa sesión no se guarda ni se sincroniza.

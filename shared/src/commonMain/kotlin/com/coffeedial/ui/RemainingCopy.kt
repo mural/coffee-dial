@@ -211,6 +211,29 @@ interface RemainingCopy {
     val brandModel: String
     val scaleOperationFailed: String
     val scaleInvalid: String
+    val connectScale: String
+    val disconnectScale: String
+    val scaleScanning: String
+    val scaleConnecting: String
+    val scaleLive: String
+    val scaleUnavailable: String
+    val scaleDenied: String
+    val scaleMissing: String
+    val scaleLost: String
+    val scaleOneConnection: String
+    val scaleWeight: String
+    val scaleTare: String
+    val useAsDose: String
+    val useAsYield: String
+    val scaleTimerHint: String
+    val manualTime: String
+    val useScaleTime: String
+    val scaleStartTimer: String
+    val scaleStopTimer: String
+    val scaleResetTimer: String
+    val clearValue: String
+    fun scaleBattery(percent: Int): String
+    fun scaleFlow(value: String): String
     val cupPhoto: String
     val grindModes: List<String>
     val grindModeHints: List<String>

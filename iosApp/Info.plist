@@ -28,5 +28,9 @@
 	<string>$(COFFEE_APPLE_SIGN_IN_ENABLED)</string>
 	<key>GIDClientID</key>
 	<string>$(COFFEE_GOOGLE_IOS_CLIENT_ID)</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Coffee Dial reads weight and time from your Bookoo scale. Coffee Dial lee el peso y el tiempo de tu balanza Bookoo.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Coffee Dial reads weight and time from your Bookoo scale. Coffee Dial lee el peso y el tiempo de tu balanza Bookoo.</string>
 </dict>
 </plist>
