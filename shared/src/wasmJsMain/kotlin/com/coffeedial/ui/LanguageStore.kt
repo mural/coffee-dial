@@ -20,6 +20,10 @@ internal actual fun writeAppLanguage(language: AppLanguage) {
 }
 
 internal actual fun getPlatformLanguage(): AppLanguage {
-    val lang = try { window.navigator.language.lowercase() } catch (_: Exception) { "" }
+    val lang = try {
+        window.navigator.language.lowercase()
+    } catch (_: Exception) {
+        ""
+    }
     return if (lang.startsWith("en")) AppLanguage.ENGLISH else AppLanguage.SPANISH
 }

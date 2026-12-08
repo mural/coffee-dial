@@ -7,13 +7,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import com.coffeedial.ui.CoffeeButton as Button
 import androidx.compose.material3.ButtonDefaults
-import com.coffeedial.ui.CoffeeCard as Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import com.coffeedial.ui.CoffeeOutlinedButton as OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -33,6 +30,9 @@ import com.coffeedial.domain.AppLanguage
 import com.coffeedial.domain.ThemeMode
 import com.coffeedial.sync.SyncEngine
 import com.coffeedial.sync.SyncState
+import com.coffeedial.ui.CoffeeButton as Button
+import com.coffeedial.ui.CoffeeCard as Card
+import com.coffeedial.ui.CoffeeOutlinedButton as OutlinedButton
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -89,7 +89,10 @@ fun AccountScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(strings.optionalAccessTitle, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                strings.optionalAccessTitle,
+                                style = MaterialTheme.typography.titleMedium
+                            )
                             Text(
                                 strings.optionalAccessDesc,
                                 style = MaterialTheme.typography.bodyMedium
@@ -152,7 +155,10 @@ fun AccountScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             CircularProgressIndicator()
-                            Text(strings.signingInTitle, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                strings.signingInTitle,
+                                style = MaterialTheme.typography.titleMedium
+                            )
                             if (authRepository.supportsBrowserSignIn) {
                                 OutlinedButton(onClick = {
                                     scope.launch { authRepository.signOut() }
@@ -180,7 +186,10 @@ fun AccountScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(strings.sessionStartedTitle, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                strings.sessionStartedTitle,
+                                style = MaterialTheme.typography.titleMedium
+                            )
                             if (!user.displayName.isNullOrBlank()) {
                                 Text(
                                     strings.userNameText(user.displayName),
@@ -194,7 +203,15 @@ fun AccountScreen(
                                 )
                             }
                             Text(
-                                strings.userProviderText(if (user.provider == AuthProvider.GOOGLE) "Google" else "Apple"),
+                                strings.userProviderText(
+                                    if (user.provider ==
+                                        AuthProvider.GOOGLE
+                                    ) {
+                                        "Google"
+                                    } else {
+                                        "Apple"
+                                    }
+                                ),
                                 style = MaterialTheme.typography.bodySmall
                             )
 

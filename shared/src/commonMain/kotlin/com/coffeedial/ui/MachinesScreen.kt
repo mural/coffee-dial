@@ -186,7 +186,9 @@ fun MachinesScreen(
                     submitted = true
                     if (draft.errors().isEmpty()) onSaveMachine(editingId, draft) { closeEditor() }
                 }) { Text(strings.actionSave) }
-                TextButton(onClick = { closeEditor() }, enabled = !saving) { Text(strings.actionCancel) }
+                TextButton(onClick = {
+                    closeEditor()
+                }, enabled = !saving) { Text(strings.actionCancel) }
             }
         }
     }

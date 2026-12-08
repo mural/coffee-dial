@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -34,8 +34,8 @@ import com.coffeedial.domain.Cup
 import com.coffeedial.domain.Grinder
 import com.coffeedial.domain.Machine
 import com.coffeedial.domain.ShotDraft
-import com.coffeedial.domain.prepareDrinks
 import com.coffeedial.domain.decimal
+import com.coffeedial.domain.prepareDrinks
 import com.coffeedial.ui.CoffeeButton as Button
 import com.coffeedial.ui.CoffeeTextButton as TextButton
 import kotlin.math.roundToInt
@@ -133,76 +133,122 @@ fun ShotFormContent(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        Text(
-            if (isEditing) strings.editShotTitle else strings.newShotTitle,
-            style = MaterialTheme.typography.headlineSmall
-        )
+        if (showSaveButton) {
+            Text(
+                if (isEditing) strings.editShotTitle else strings.newShotTitle,
+                style = MaterialTheme.typography.headlineSmall
+            )
+        }
 
         CoffeeSection(strings.beans) {
-            if (beans.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(strings.beans, style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = onNavigateToBeans, enabled = !saving) {
-                            Text(strings.manageBeans)
+            var choosingBean by rememberSaveable { mutableStateOf(false) }
+            if (draft.beanName.isNotBlank() && !choosingBean && errors["beanName"] == null) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(draft.beanName, style = MaterialTheme.typography.titleMedium)
+                        if (draft.roaster.isNotBlank()) {
+                            Text(draft.roaster, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        beans.forEach { b ->
-                            FilterChip(
-                                selected = draft.beanName == b.name,
-                                onClick = {
-                                    onChange(
-                                        draft.copy(
-                                            beanName = b.name,
-                                            roaster = b.roaster
-                                        )
-                                    )
-                                },
-                                label = {
-                                    Text(
-                                        if (b.roaster.isNotBlank()) {
-                                            "${b.name} (${b.roaster})"
-                                        } else {
-                                            b.name
-                                        }
-                                    )
-                                },
-                                enabled = !saving
-                            )
-                        }
-                    }
-                    Field(strings.beanNameField, draft.beanName, errors["beanName"], saving) {
-                        onChange(draft.copy(beanName = it))
+                    TextButton(onClick = { choosingBean = true }, enabled = !saving) {
+                        Text(strings.changeSelection)
                     }
                 }
             } else {
-                Column {
-                    Field(strings.beanSection, draft.beanName, errors["beanName"], saving) {
-                        onChange(draft.copy(beanName = it))
+                if (beans.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            itemVerticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TextButton(onClick = onNavigateToBeans, enabled = !saving) {
+                                Text(strings.manageBeans)
+                            }
+                        }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            beans.forEach { b ->
+                                FilterChip(
+                                    selected =
+                                        draft.beanName == b.name && draft.roaster == b.roaster,
+                                    onClick = {
+                                        onChange(
+                                            draft.copy(
+                                                beanName = b.name,
+                                                roaster = b.roaster
+                                            )
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            if (b.roaster.isNotBlank()) {
+                                                "${b.name} (${b.roaster})"
+                                            } else {
+                                                b.name
+                                            }
+                                        )
+                                    },
+                                    enabled = !saving
+                                )
+                            }
+                        }
+                        Field(strings.beanNameField, draft.beanName, errors["beanName"], saving) {
+                            onChange(draft.copy(beanName = it))
+                        }
                     }
-                    TextButton(onClick = onNavigateToBeans, enabled = !saving) {
-                        Text(strings.addSavedBean)
+                } else {
+                    Column {
+                        Field(strings.beanSection, draft.beanName, errors["beanName"], saving) {
+                            onChange(draft.copy(beanName = it))
+                        }
+                        TextButton(onClick = onNavigateToBeans, enabled = !saving) {
+                            Text(strings.addSavedBean)
+                        }
                     }
                 }
-            }
 
-            Field(strings.roasterOptionalField, draft.roaster, null, saving) {
-                onChange(draft.copy(roaster = it))
+                Field(strings.roasterOptionalField, draft.roaster, null, saving) {
+                    onChange(draft.copy(roaster = it))
+                }
+
+                if (draft.beanName.isNotBlank()) {
+                    TextButton(onClick = { choosingBean = false }, enabled = !saving) {
+                        Text(strings.actionConfirm)
+                    }
+                }
             }
         }
 
         CoffeeSection(strings.extractionSection, strings.extractionHint) {
-            DoseSliderField(draft.dose, errors["dose"], saving) {
-                onChange(draft.copy(dose = it))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Field("${strings.doseIn} · g", draft.dose, errors["dose"], saving, true) {
+                        onChange(draft.copy(dose = it))
+                    }
+                }
+                Column(Modifier.weight(1f)) {
+                    Field(
+                        "${strings.outputField} · g",
+                        draft.output,
+                        errors["output"],
+                        saving,
+                        true
+                    ) {
+                        onChange(draft.copy(output = it))
+                    }
+                }
             }
-
-            OutputSliderField(draft.output, errors["output"], saving) {
-                onChange(draft.copy(output = it))
+            Field("${strings.time} · s", draft.seconds, errors["seconds"], saving, true) {
+                onChange(draft.copy(seconds = it))
+            }
+            var showSliders by rememberSaveable { mutableStateOf(false) }
+            TextButton(onClick = { showSliders = !showSliders }) {
+                Text(if (showSliders) strings.hideDetails else strings.showDetails)
+            }
+            if (showSliders) {
+                DoseSliderField(draft.dose, null, saving) { onChange(draft.copy(dose = it)) }
+                OutputSliderField(draft.output, null, saving) { onChange(draft.copy(output = it)) }
+                TimeSliderField(draft.seconds, null, saving) { onChange(draft.copy(seconds = it)) }
             }
 
             onOpenTimer?.let { open ->
@@ -219,9 +265,6 @@ fun ShotFormContent(
                 isError = errors["firstDrop"] != null,
                 supportingText = errors["firstDrop"]?.let { { Text(it) } }
             )
-            TimeSliderField(draft.seconds, errors["seconds"], saving) {
-                onChange(draft.copy(seconds = it))
-            }
 
             Field(
                 strings.temperatureOptional,
@@ -234,68 +277,13 @@ fun ShotFormContent(
             }
         }
 
-        CoffeeSection(strings.yourDrink, strings.drinkHint) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Field(
-                    strings.styleOptional,
-                    strings.knownDrinkName(draft.style),
-                    errors["style"],
-                    saving
-                ) {
-                    onChange(draft.copy(style = styleToStore(it, strings)))
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    prepareDrinks.forEach { option ->
-                        val style = option.name
-                        FilterChip(
-                            selected = draft.style == style,
-                            onClick = {
-                                onChange(
-                                    draft.copy(
-                                        style = if (draft.style == style) "" else style
-                                    )
-                                )
-                            },
-                            enabled = !saving,
-                            label = { Text(strings.knownDrinkName(style)) }
-                        )
-                    }
-                }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                MlSliderField(strings.addedWater, draft.extraWater, errors["extraWater"], saving) {
-                    onChange(draft.copy(extraWater = it))
-                }
-                Text(
-                    strings.waterAfterExtraction,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-
-            MlSliderField(strings.milk, draft.milk, errors["milk"], saving) {
-                onChange(draft.copy(milk = it))
-            }
-            MilkFoamChoices(draft.milkFoam, !saving) { onChange(draft.copy(milkFoam = it)) }
-            val selectedCup = cups.firstOrNull { it.name == draft.cup }
-            DrinkCupChart(
-                dose = draft.dose.decimal() ?: 0.0,
-                output = draft.output.decimal() ?: 0.0,
-                water = draft.extraWater.decimal() ?: 0.0,
-                milk = draft.milk.decimal() ?: 0.0,
-                capacityCm3 = selectedCup?.capacity,
-                milkFoam = draft.milkFoam,
-                canUseGenericFill = true
-            )
-        }
-
         CoffeeSection(strings.equipmentAndGrind) {
             if (machines.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
+                        itemVerticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(strings.machine, style = MaterialTheme.typography.bodyMedium)
                         TextButton(onClick = onNavigateToMachines, enabled = !saving) {
@@ -338,7 +326,7 @@ fun ShotFormContent(
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
+                        itemVerticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             strings.grinderOptionalField,
@@ -398,7 +386,7 @@ fun ShotFormContent(
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
+                        itemVerticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(strings.cup, style = MaterialTheme.typography.bodyMedium)
                         TextButton(onClick = onNavigateToCups, enabled = !saving) {
@@ -445,10 +433,14 @@ fun ShotFormContent(
             }
 
             val grinderProfile = grinders.find { it.id == draft.grinderId }
-            grinderProfile?.calibration?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            grinderProfile?.calibration?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall)
+            }
             val remembered = com.coffeedial.domain.rememberedGrind(draft, beans, history)
             if (!isEditing && remembered != null && remembered != draft.grind) {
-                TextButton(onClick = { onChange(draft.copy(grind = remembered)) }, enabled = !saving) {
+                TextButton(onClick = {
+                    onChange(draft.copy(grind = remembered))
+                }, enabled = !saving) {
                     Text("${strings.useLastGrind}: $remembered")
                 }
             }
@@ -463,7 +455,77 @@ fun ShotFormContent(
             }
         }
 
+        CoffeeSection(strings.yourDrink, strings.drinkHint) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Field(
+                    strings.styleOptional,
+                    strings.knownDrinkName(draft.style),
+                    errors["style"],
+                    saving
+                ) {
+                    onChange(draft.copy(style = styleToStore(it, strings)))
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    prepareDrinks.forEach { option ->
+                        val style = option.name
+                        FilterChip(
+                            selected = draft.style == style,
+                            onClick = {
+                                onChange(
+                                    draft.copy(
+                                        style = if (draft.style == style) "" else style
+                                    )
+                                )
+                            },
+                            enabled = !saving,
+                            label = { Text(strings.knownDrinkName(style)) }
+                        )
+                    }
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                MlSliderField(strings.addedWater, draft.extraWater, errors["extraWater"], saving) {
+                    onChange(draft.copy(extraWater = it))
+                }
+                Text(
+                    strings.waterAfterExtraction,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+
+            MlSliderField(strings.milk, draft.milk, errors["milk"], saving) {
+                onChange(draft.copy(milk = it))
+            }
+            MilkFoamChoices(draft.milkFoam, !saving) { onChange(draft.copy(milkFoam = it)) }
+            val selectedCup = cups.firstOrNull { it.name == draft.cup }
+            var showCup by rememberSaveable { mutableStateOf(true) }
+            TextButton(onClick = { showCup = !showCup }) {
+                Text(
+                    strings.inTheCup + " · " +
+                        if (showCup) strings.hideDetails else strings.showDetails
+                )
+            }
+            if (showCup) {
+                DrinkCupChart(
+                    dose = draft.dose.decimal() ?: 0.0,
+                    output = draft.output.decimal() ?: 0.0,
+                    water = draft.extraWater.decimal() ?: 0.0,
+                    milk = draft.milk.decimal() ?: 0.0,
+                    capacityCm3 = selectedCup?.capacity,
+                    milkFoam = draft.milkFoam,
+                    canUseGenericFill = true
+                )
+            }
+        }
+
         CoffeeSection(strings.howItTasted) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(strings.ratingQuestion)
+                CoffeeRating(draft.rating, onChange = {
+                    onChange(draft.copy(rating = it))
+                }, enabled = !saving)
+            }
             OutlinedTextField(
                 value = draft.notes,
                 onValueChange = { onChange(draft.copy(notes = it)) },
@@ -485,13 +547,6 @@ fun ShotFormContent(
                     null
                 }
             )
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(strings.ratingQuestion)
-                CoffeeRating(draft.rating, onChange = {
-                    onChange(draft.copy(rating = it))
-                }, enabled = !saving)
-            }
         }
 
         TasteProfileEditor(draft.taste, enabled = !saving) {
@@ -727,8 +782,11 @@ private fun MlSliderField(
                 Text(
                     "$actualMl ml",
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (actualMl > 0) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (actualMl > 0) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                 )
                 IconButton(onClick = {
                     pending = actualMl.toString()

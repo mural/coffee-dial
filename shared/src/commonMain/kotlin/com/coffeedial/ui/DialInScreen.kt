@@ -7,13 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.coffeedial.ui.CoffeeButton as Button
-import com.coffeedial.ui.CoffeeCard as Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import com.coffeedial.ui.CoffeeTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +28,9 @@ import com.coffeedial.domain.StrengthGoal
 import com.coffeedial.domain.TasteBasis
 import com.coffeedial.domain.dialInAdvice
 import com.coffeedial.domain.dialInLineage
+import com.coffeedial.ui.CoffeeButton as Button
+import com.coffeedial.ui.CoffeeCard as Card
+import com.coffeedial.ui.CoffeeTextButton as TextButton
 import kotlinx.serialization.json.Json
 
 private val ContextSaver = Saver<DialInContext, String>(

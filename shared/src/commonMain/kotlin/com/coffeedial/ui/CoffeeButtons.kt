@@ -11,7 +11,6 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 
 /** Consistent action hierarchy across screens, including dialog actions. */
@@ -25,7 +24,7 @@ internal fun CoffeeButton(
 ) {
     androidx.compose.material3.Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp),
+        modifier = modifier.heightIn(min = 54.dp),
         enabled = enabled,
         shape = RoundedCornerShape(14.dp),
         colors = colors
@@ -71,7 +70,7 @@ internal fun CoffeeTextButton(
         shape = RoundedCornerShape(10.dp)
     ) {
         ProvideTextStyle(
-            MaterialTheme.typography.labelLarge.copy(textDecoration = TextDecoration.Underline)
+            MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
         ) {
             content()
         }

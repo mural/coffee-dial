@@ -24,7 +24,11 @@ data class ProGrindSetting(val rotations: Int, val dial: Int, val clicks: Int) {
 
 /** Explicit prefixes keep the adjustment portable in the existing text field. */
 enum class GrindAdjustmentMode(val prefix: String) {
-    TURNS(""), CLICKS("Clicks: "), STEPLESS("Stepless: "), MACRO_MICRO("Macro/micro: "), FREE("");
+    TURNS(""),
+    CLICKS("Clicks: "),
+    STEPLESS("Stepless: "),
+    MACRO_MICRO("Macro/micro: "),
+    FREE("");
 
     fun value(grind: String): String = if (prefix.isNotEmpty() && grind.startsWith(prefix)) {
         grind.removePrefix(prefix)

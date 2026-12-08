@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import com.coffeedial.ui.CoffeeButton as Button
-import com.coffeedial.ui.CoffeeCard as Card
 import androidx.compose.material3.MaterialTheme
-import com.coffeedial.ui.CoffeeOutlinedButton as OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,6 +15,9 @@ import com.coffeedial.sync.RecordConflict
 import com.coffeedial.sync.SyncState
 import com.coffeedial.sync.conflictFields
 import com.coffeedial.sync.conflictTitle
+import com.coffeedial.ui.CoffeeButton as Button
+import com.coffeedial.ui.CoffeeCard as Card
+import com.coffeedial.ui.CoffeeOutlinedButton as OutlinedButton
 
 @Composable
 fun ConflictScreen(

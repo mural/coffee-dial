@@ -17,7 +17,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.coffeedial.ui.CoffeeTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,15 +30,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import kotlin.math.pow
 import com.coffeedial.domain.CupProfile
 import com.coffeedial.domain.MilkFoam
+import com.coffeedial.ui.CoffeeTextButton as TextButton
+import kotlin.math.pow
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 internal data class DrinkLayer(val label: String, val amount: Double)
@@ -278,7 +278,13 @@ internal fun DrinkCupChart(
                                     size = Size(w, foamHeight)
                                 )
                                 // Small staggered bubbles, clipped to the foam rather than the milk.
-                                clipRect(left = 0f, top = cursor, right = w, bottom = cursor + foamHeight) {
+                                clipRect(
+                                    left = 0f,
+                                    top = cursor,
+                                    right = w,
+                                    bottom =
+                                        cursor + foamHeight
+                                ) {
                                     val spacing = 7.dp.toPx()
                                     var row = 0
                                     var y = cursor + 3.dp.toPx()
@@ -287,7 +293,8 @@ internal fun DrinkCupChart(
                                         while (x < w) {
                                             drawCircle(
                                                 Color(0xFFAA8966).copy(alpha = 0.28f),
-                                                radius = 1.dp.toPx(), center = Offset(x, y),
+                                                radius = 1.dp.toPx(),
+                                                center = Offset(x, y),
                                                 style = Stroke(width = 0.6.dp.toPx())
                                             )
                                             x += spacing
@@ -372,7 +379,12 @@ internal fun DrinkCupChart(
             CupLegend(CupWater, strings.legendWater, "${water.pretty()} ml")
             CupLegend(CupMilk, strings.legendMilk, "${liquidMilkMl.pretty()} ml")
             if (foamRelation != null) {
-                CupLegend(Color(0xFFFFF4E5), strings.legendFoam, "≈ ${foamMl.pretty()} ml", outlined = true)
+                CupLegend(
+                    Color(0xFFFFF4E5),
+                    strings.legendFoam,
+                    "≈ ${foamMl.pretty()} ml",
+                    outlined = true
+                )
             }
         }
         Text(
@@ -399,12 +411,7 @@ internal fun DrinkCupChart(
 }
 
 @Composable
-private fun CupLegend(
-    color: Color,
-    label: String,
-    value: String,
-    outlined: Boolean = false
-) {
+private fun CupLegend(color: Color, label: String, value: String, outlined: Boolean = false) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(Modifier.size(12.dp)) {
             drawCircle(color)

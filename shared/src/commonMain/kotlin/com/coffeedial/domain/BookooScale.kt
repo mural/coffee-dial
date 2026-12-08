@@ -88,8 +88,10 @@ fun bleUuidMatches(actual: String, expected: String): Boolean {
     if (left == right) return true
     val short = when {
         right.length == 4 -> right
+
         right.length == 32 && right.startsWith("0000") && right.endsWith("00805f9b34fb") ->
             right.substring(4, 8)
+
         else -> return false
     }
     return left == short || (left.length == 32 && left.substring(4, 8) == short)
@@ -105,10 +107,9 @@ private fun gramsForField(grams: Double, max: Double): String? {
 private fun ByteArray.bookooChecksum(): Int =
     fold(0) { acc, byte -> acc xor (byte.toInt() and 0xFF) }
 
-private fun ByteArray.u24(at: Int): Long =
-    ((this[at].toInt() and 0xFF).toLong() shl 16) or
-        ((this[at + 1].toInt() and 0xFF).toLong() shl 8) or
-        (this[at + 2].toInt() and 0xFF).toLong()
+private fun ByteArray.u24(at: Int): Long = ((this[at].toInt() and 0xFF).toLong() shl 16) or
+    ((this[at + 1].toInt() and 0xFF).toLong() shl 8) or
+    (this[at + 2].toInt() and 0xFF).toLong()
 
 private fun ByteArray.u16(at: Int): Long =
     ((this[at].toInt() and 0xFF).toLong() shl 8) or (this[at + 1].toInt() and 0xFF).toLong()

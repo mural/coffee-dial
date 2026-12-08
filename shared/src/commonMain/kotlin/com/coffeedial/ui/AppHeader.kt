@@ -42,8 +42,18 @@ internal fun AppHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            strings.appName,
-            style = MaterialTheme.typography.headlineMedium,
+            when (screen) {
+                "new" -> strings.newShotTitle
+                "edit" -> strings.editShotTitle
+                else -> strings.appName
+            },
+            style = if (screen in
+                roots
+            ) {
+                MaterialTheme.typography.titleMedium
+            } else {
+                MaterialTheme.typography.titleLarge
+            },
             modifier = Modifier.padding(vertical = 16.dp)
         )
         Row(verticalAlignment = Alignment.CenterVertically) {

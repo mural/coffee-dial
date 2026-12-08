@@ -26,7 +26,9 @@ internal fun MilkFoamChoices(value: MilkFoam?, enabled: Boolean, onChange: (Milk
                 )
             }
             if (value != null) {
-                TextButton(onClick = { onChange(null) }, enabled = enabled) { Text(strings.actionRemove) }
+                TextButton(onClick = {
+                    onChange(null)
+                }, enabled = enabled) { Text(strings.actionRemove) }
             }
         }
         Text(

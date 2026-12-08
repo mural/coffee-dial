@@ -90,9 +90,16 @@ private class IosBookooBle :
     override fun centralManagerDidUpdateState(central: CBCentralManager) {
         if (!opened) return
         when (central.state) {
-            CBManagerStatePoweredOn -> if (peripheral == null && status != BookooLinkStatus.Live) scan(central)
+            CBManagerStatePoweredOn -> if (peripheral == null &&
+                status != BookooLinkStatus.Live
+            ) {
+                scan(central)
+            }
+
             CBManagerStateUnauthorized -> emit(BookooLinkStatus.Denied)
+
             CBManagerStatePoweredOff -> emit(BookooLinkStatus.Unavailable)
+
             else -> Unit
         }
     }
@@ -127,7 +134,10 @@ private class IosBookooBle :
             bleUuidMatches(it.UUID.UUIDString, BookooScale.SERVICE)
         } ?: return fail(BookooLinkStatus.Lost)
         peripheral.discoverCharacteristics(
-            listOf(CBUUID.UUIDWithString(BookooScale.WEIGHT), CBUUID.UUIDWithString(BookooScale.COMMAND)),
+            listOf(
+                CBUUID.UUIDWithString(BookooScale.WEIGHT),
+                CBUUID.UUIDWithString(BookooScale.COMMAND)
+            ),
             service
         )
     }
@@ -138,7 +148,9 @@ private class IosBookooBle :
         error: NSError?
     ) {
         val chars = didDiscoverCharacteristicsForService.characteristics.orEmpty().filterIsInstance<CBCharacteristic>()
-        val weightChar = chars.firstOrNull { bleUuidMatches(it.UUID.UUIDString, BookooScale.WEIGHT) }
+        val weightChar = chars.firstOrNull {
+            bleUuidMatches(it.UUID.UUIDString, BookooScale.WEIGHT)
+        }
         command = chars.firstOrNull { bleUuidMatches(it.UUID.UUIDString, BookooScale.COMMAND) }
         if (weightChar == null || command == null) return fail(BookooLinkStatus.Lost)
         peripheral.setNotifyValue(true, weightChar)
@@ -150,8 +162,15 @@ private class IosBookooBle :
         didUpdateValueForCharacteristic: CBCharacteristic,
         error: NSError?
     ) {
-        if (!bleUuidMatches(didUpdateValueForCharacteristic.UUID.UUIDString, BookooScale.WEIGHT)) return
-        val decoded = didUpdateValueForCharacteristic.value?.toBytes()?.decodeBookooWeight() ?: return
+        if (!bleUuidMatches(
+                didUpdateValueForCharacteristic.UUID.UUIDString,
+                BookooScale.WEIGHT
+            )
+        ) {
+            return
+        }
+        val decoded =
+            didUpdateValueForCharacteristic.value?.toBytes()?.decodeBookooWeight() ?: return
         lastPacket = monoMs()
         weight = decoded
         emit(BookooLinkStatus.Live)
@@ -180,10 +199,14 @@ private class IosBookooBle :
 
     private fun armWatch() {
         val token = ++packetWatch
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1_000_000_000L), dispatch_get_main_queue()) {
+        dispatch_after(
+            dispatch_time(DISPATCH_TIME_NOW, 1_000_000_000L),
+            dispatch_get_main_queue()
+        ) {
             if (token != packetWatch || !opened) return@dispatch_after
             val now = monoMs()
-            val stalled = status == BookooLinkStatus.Live && lastPacket != 0L && now - lastPacket > 3_000
+            val stalled =
+                status == BookooLinkStatus.Live && lastPacket != 0L && now - lastPacket > 3_000
             val hung = status == BookooLinkStatus.Connecting && now - phaseSince > 10_000
             if (stalled || hung) {
                 fail(BookooLinkStatus.Lost)

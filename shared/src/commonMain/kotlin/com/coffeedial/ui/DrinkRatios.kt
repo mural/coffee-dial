@@ -40,7 +40,9 @@ internal fun similarDrink(
 ): String {
     val name = when {
         water == 0.0 && milk == 0.0 -> "Sin agregados"
+
         water == 0.0 && milk in 0.25..0.5 -> "Macchiato"
+
         else -> {
             val candidate = drinkRatioTips.filter {
                 (it.water > 0) == (water > 0) && (it.milk > 0) == (milk > 0)

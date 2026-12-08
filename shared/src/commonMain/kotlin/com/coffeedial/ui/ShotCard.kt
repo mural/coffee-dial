@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import com.coffeedial.ui.CoffeeButton as Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +25,7 @@ import com.coffeedial.domain.Bean
 import com.coffeedial.domain.Shot
 import com.coffeedial.domain.TasteImpression
 import com.coffeedial.domain.TasteProfile
+import com.coffeedial.ui.CoffeeButton as Button
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.ui.tooling.preview.PreviewParameter
 import org.jetbrains.compose.ui.tooling.preview.PreviewParameterProvider
@@ -111,7 +111,12 @@ internal fun ShotCard(shot: Shot, onRepeat: (() -> Unit)? = null, onClick: () ->
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 ShotMetric(BeanIcon, strings.dose, "${shot.dose.pretty()} g", Modifier.weight(1f))
-                ShotMetric(CoffeeCup, strings.yield, "${shot.output.pretty()} g", Modifier.weight(1f))
+                ShotMetric(
+                    CoffeeCup,
+                    strings.yield,
+                    "${shot.output.pretty()} g",
+                    Modifier.weight(1f)
+                )
             }
             if (shot.milk != null || shot.extraWater != null) {
                 Row(
@@ -142,8 +147,18 @@ internal fun ShotCard(shot: Shot, onRepeat: (() -> Unit)? = null, onClick: () ->
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 val total = shot.output + (shot.milk ?: 0.0) + (shot.extraWater ?: 0.0)
-                ShotMetric(MugIcon, strings.totalLabel, "≈ ${total.pretty()} ml", Modifier.weight(1f))
-                ShotMetric(TimerIcon, strings.time, "${shot.seconds.pretty()} s", Modifier.weight(1f))
+                ShotMetric(
+                    MugIcon,
+                    strings.totalLabel,
+                    "≈ ${total.pretty()} ml",
+                    Modifier.weight(1f)
+                )
+                ShotMetric(
+                    TimerIcon,
+                    strings.time,
+                    "${shot.seconds.pretty()} s",
+                    Modifier.weight(1f)
+                )
             }
             shot.firstDrop?.takeIf { it > 0 }?.let { drop ->
                 val extraction = (shot.seconds - drop).coerceAtLeast(0.0)
@@ -155,7 +170,10 @@ internal fun ShotCard(shot: Shot, onRepeat: (() -> Unit)? = null, onClick: () ->
             }
 
             shot.milkFoam?.let {
-                Text(strings.foamLabelText(it.label(strings)), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    strings.foamLabelText(it.label(strings)),
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
             Text(
                 buildAnnotatedString {

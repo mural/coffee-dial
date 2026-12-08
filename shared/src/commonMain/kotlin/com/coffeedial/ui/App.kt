@@ -118,8 +118,13 @@ fun App(
     LaunchedEffect(resolvedLanguage) {
         applyWebShellLanguage(resolvedLanguage == AppLanguage.ENGLISH)
     }
+    LaunchedEffect(authState, screen) {
+        updateWebNotice(
+            authState is AuthState.LoggedIn || authState is AuthState.Authenticating ||
+                screen !in setOf("home", "account")
+        )
+    }
     LaunchedEffect(authState) {
-        updateWebNotice(authState is AuthState.LoggedIn || authState is AuthState.Authenticating)
         if (authState is AuthState.LoggedIn) syncEngine.performSync()
     }
     fun newShot() {

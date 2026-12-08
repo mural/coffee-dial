@@ -84,10 +84,7 @@ fun PrepareDrink.amounts(
  * Whole-gram dose. Other amounts scale from this number, so 32 g stays 32 g
  * instead of 18 g × 1.8 = 32.4 g.
  */
-fun PrepareDrink.amountsForDose(
-    doseGrams: Int,
-    foam: MilkFoam? = milkFoam
-): PreparedAmounts? {
+fun PrepareDrink.amountsForDose(doseGrams: Int, foam: MilkFoam? = milkFoam): PreparedAmounts? {
     if (doseGrams <= 0 || !extractionRatio.isFinite() || extractionRatio <= 0.0) return null
     val dose = doseGrams.toDouble()
     val output = round2(dose * extractionRatio)

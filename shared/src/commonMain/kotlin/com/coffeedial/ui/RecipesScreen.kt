@@ -103,7 +103,9 @@ fun RecipesScreen(
                 }, enabled = !saving) { Text(strings.actionDelete) }
             },
             dismissButton = {
-                TextButton(onClick = { deleting = null }, enabled = !saving) { Text(strings.actionCancel) }
+                TextButton(onClick = {
+                    deleting = null
+                }, enabled = !saving) { Text(strings.actionCancel) }
             }
         )
     }

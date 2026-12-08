@@ -9,7 +9,10 @@ import kotlin.test.assertTrue
 class BookooScaleTest {
     @Test
     fun commandsUseThePublishedXorChecksum() {
-        assertEquals(byteArrayOf(0x03, 0x0A, 0x01, 0, 0, 0x08).asList(), bookooCommand(BookooScale.TARE).asList())
+        assertEquals(
+            byteArrayOf(0x03, 0x0A, 0x01, 0, 0, 0x08).asList(),
+            bookooCommand(BookooScale.TARE).asList()
+        )
         assertEquals(
             byteArrayOf(0x03, 0x0A, 0x04, 0, 0, 0x0D).asList(),
             bookooCommand(BookooScale.START_TIMER).asList()

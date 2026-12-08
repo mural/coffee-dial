@@ -99,7 +99,11 @@ fun ShotTimerScreen(
                         fontFamily = FontFamily.Monospace
                     )
                     reading.flowText()?.let { Text(strings.scaleFlow(it)) }
-                    if (reading.batteryPercent in 0..100) Text(strings.scaleBattery(reading.batteryPercent))
+                    if (reading.batteryPercent in
+                        0..100
+                    ) {
+                        Text(strings.scaleBattery(reading.batteryPercent))
+                    }
                     Text(strings.scaleTimerHint)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         OutlinedButton(onClick = { link.tare() }) { Text(strings.scaleTare) }
@@ -116,7 +120,9 @@ fun ShotTimerScreen(
                         OutlinedButton(onClick = {
                             if (clock.running) link.stopTimer() else link.startTimer()
                         }) {
-                            Text(if (clock.running) strings.scaleStopTimer else strings.scaleStartTimer)
+                            Text(
+                                if (clock.running) strings.scaleStopTimer else strings.scaleStartTimer
+                            )
                         }
                         OutlinedButton(
                             enabled = reading.elapsedMillis > 0 || clock.running,

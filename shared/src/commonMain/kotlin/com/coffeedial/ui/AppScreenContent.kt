@@ -28,12 +28,12 @@ import com.coffeedial.domain.toDraft
 import com.coffeedial.sync.SyncEngine
 import com.coffeedial.sync.SyncState
 import com.coffeedial.ui.CoffeeTextButton as TextButton
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 @Composable
@@ -601,7 +601,12 @@ internal fun AppScreenContent(
             }
         }
 
-        "timer" -> ShotTimerScreen(timer, timerOrigin != "home") { seconds, firstDrop, dose, output ->
+        "timer" -> ShotTimerScreen(timer, timerOrigin != "home") {
+                seconds,
+                firstDrop,
+                dose,
+                output
+            ->
             onUpdateDraft(
                 draft.copy(
                     seconds = seconds,
@@ -682,7 +687,11 @@ internal fun AppScreenContent(
                             Json.encodeToString(
                                 shot.asRecipe(
                                     Uuid.random().toString(),
-                                    ("${shot.bean.name} · ${strings.knownDrinkName(shot.style ?: "Espresso")}").take(100)
+                                    (
+                                        "${shot.bean.name} · ${strings.knownDrinkName(
+                                            shot.style ?: "Espresso"
+                                        )}"
+                                        ).take(100)
                                 )
                             )
                         )

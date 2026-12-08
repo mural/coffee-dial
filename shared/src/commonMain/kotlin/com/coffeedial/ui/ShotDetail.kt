@@ -13,15 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.coffeedial.ui.CoffeeButton as Button
 import androidx.compose.material3.ButtonDefaults
-import com.coffeedial.ui.CoffeeCard as Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.coffeedial.ui.CoffeeOutlinedButton as OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.coffeedial.ui.CoffeeTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +43,10 @@ import com.coffeedial.domain.TasteBasis
 import com.coffeedial.domain.grindLevels
 import com.coffeedial.photos.BeanPhoto
 import com.coffeedial.photos.decodePhoto
+import com.coffeedial.ui.CoffeeButton as Button
+import com.coffeedial.ui.CoffeeCard as Card
+import com.coffeedial.ui.CoffeeOutlinedButton as OutlinedButton
+import com.coffeedial.ui.CoffeeTextButton as TextButton
 import kotlin.io.encoding.Base64
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -560,7 +560,11 @@ internal fun shotShareText(shot: Shot, strings: AppStrings = SpanishStrings): St
     append(" in ").append(shot.seconds.pretty()).append("s")
     shot.firstDrop?.takeIf {
         it > 0
-    }?.let { append(" (").append(strings.preinfusionText(it.pretty(), (shot.seconds - it).pretty())).append(")") }
+    }?.let {
+        append(
+            " ("
+        ).append(strings.preinfusionText(it.pretty(), (shot.seconds - it).pretty())).append(")")
+    }
     append("\n")
     append("⚙️ ").append(strings.grind).append(": ")
         .append(strings.grindLevelLabel(shot.grind))

@@ -6,10 +6,9 @@ enum class AppLanguage(val code: String) {
     ENGLISH("en");
 
     companion object {
-        fun fromStored(stored: String?): AppLanguage =
-            entries.firstOrNull {
-                it.name.equals(stored, ignoreCase = true) ||
-                    it.code.equals(stored, ignoreCase = true)
-            } ?: SYSTEM
+        fun fromStored(stored: String?): AppLanguage = entries.firstOrNull {
+            it.name.equals(stored, ignoreCase = true) ||
+                it.code.equals(stored, ignoreCase = true)
+        } ?: SYSTEM
     }
 }

@@ -4,7 +4,6 @@ import com.coffeedial.domain.prepareDrinks
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-
 class DrinkRatiosTest {
     @Test fun distinguishesMilkWaterAndPersonalMixtures() {
         assertEquals("Sin agregados", similarDrink(0.0, 0.0))

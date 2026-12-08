@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import com.coffeedial.ui.CoffeeButton as Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -32,6 +31,7 @@ import com.coffeedial.domain.amountsForDose
 import com.coffeedial.domain.cupProfileFor
 import com.coffeedial.domain.doseChoices
 import com.coffeedial.domain.prepareDrinks
+import com.coffeedial.ui.CoffeeButton as Button
 import kotlin.math.roundToInt
 
 @Composable

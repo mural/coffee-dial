@@ -1,18 +1,21 @@
 package com.coffeedial.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +23,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.coffeedial.domain.PreparedAmounts
 import com.coffeedial.domain.Shot
@@ -75,7 +80,22 @@ fun HomeScreen(
                     .padding(top = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                CircularProgressIndicator()
+                Column(
+                    Modifier.fillMaxWidth().semantics {
+                        contentDescription = strings.loadingHistory
+                    },
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    repeat(3) {
+                        Box(
+                            Modifier.fillMaxWidth().height(if (it == 0) 160.dp else 88.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    RoundedCornerShape(20.dp)
+                                )
+                        )
+                    }
+                }
             }
         }
 
@@ -111,10 +131,13 @@ fun HomeScreen(
                         },
                         style = MaterialTheme.typography.headlineSmall
                     )
-                    Text(
-                        strings.shotsSavedOnDevice(shots.size),
-                        modifier = Modifier.padding(vertical = 12.dp)
-                    )
+                    if (screen != "home") {
+                        Text(
+                            strings.shotsSavedOnDevice(shots.size),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    }
                     if (screen == "home" && !refreshError.isNullOrBlank()) {
                         Text(
                             strings.userMessage(refreshError),
@@ -131,45 +154,36 @@ fun HomeScreen(
                 }
                 if (screen == "home") {
                     item {
-                        CoffeeSection {
+                        CoffeeSection(title = strings.nextExtraction) {
                             Text(
-                                strings.nextExtraction,
-                                style = MaterialTheme.typography.titleLarge
-                            )
-                            Text(
-                                strings.logShotAndFlavor,
+                                if (shots.isEmpty()) {
+                                    strings.homeNoShotsYet
+                                } else {
+                                    strings.repeatOrNew
+                                },
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Button(onClick = onNewShot, modifier = Modifier.fillMaxWidth()) {
-                                Text(strings.logAShot)
+                            Button(onClick = onOpenTimer, modifier = Modifier.fillMaxWidth()) {
+                                Text(strings.homeBrewCoffee)
+                            }
+                            CoffeeOutlinedButton(
+                                onClick = onNewShot,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(strings.registerWithoutTimer)
                             }
                         }
                     }
                     item {
-                        CoffeeSection { PrepareCoffeeSection(onPrepare) }
-                    }
-                    item {
-                        CoffeeSection {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(strings.yourWay, style = MaterialTheme.typography.titleLarge)
-                            Text(
-                                strings.repeatOrNew,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                             CoffeeOutlinedButton(
                                 onClick = onRecipes,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(strings.myRecipesRepeat)
                             }
-                            CoffeeOutlinedButton(
-                                onClick = onOpenTimer,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(strings.startShotTimer)
-                            }
-                            TextButton(onClick = onNavigateToTips) {
-                                Text(strings.ratiosAndStyles)
-                            }
+                            TextButton(onClick = onNavigateToTips) { Text(strings.ratiosAndStyles) }
                         }
                     }
                     item {
@@ -177,7 +191,10 @@ fun HomeScreen(
                             Modifier.padding(top = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text(strings.homeRecentShots, style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                strings.homeRecentShots,
+                                style = MaterialTheme.typography.titleLarge
+                            )
                             TextButton(onClick = onNavigateToHistory) {
                                 Text(strings.viewHistoryCount(shots.size))
                             }
@@ -221,7 +238,7 @@ fun HomeScreen(
                     }
                 }
 
-                if (shots.isEmpty()) {
+                if (shots.isEmpty() && screen != "home") {
                     item {
                         Text(
                             strings.homeNoShotsYet
@@ -236,6 +253,9 @@ fun HomeScreen(
                     ShotCard(shot, onRepeat = onRepeatShot?.let { repeat -> { repeat(shot) } }) {
                         onSelectShot(shot)
                     }
+                }
+                if (screen == "home") {
+                    item { CoffeeSection { PrepareCoffeeSection(onPrepare) } }
                 }
             }
         }

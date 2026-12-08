@@ -72,10 +72,22 @@ fun TasteProfileEditor(value: TasteProfile?, enabled: Boolean, onChange: (TasteP
             TasteSlider(strings.body, strings.bodyLight, strings.bodyFull, profile.body, enabled) {
                 update(profile.copy(body = it))
             }
-            TasteSlider(strings.acidity, strings.levelLow, strings.levelHigh, profile.acidity, enabled) {
+            TasteSlider(
+                strings.acidity,
+                strings.levelLow,
+                strings.levelHigh,
+                profile.acidity,
+                enabled
+            ) {
                 update(profile.copy(acidity = it))
             }
-            TasteSlider(strings.bitterness, strings.levelLowMasculine, strings.levelHighMasculine, profile.bitterness, enabled) {
+            TasteSlider(
+                strings.bitterness,
+                strings.levelLowMasculine,
+                strings.levelHighMasculine,
+                profile.bitterness,
+                enabled
+            ) {
                 update(profile.copy(bitterness = it))
             }
             Text(
@@ -109,10 +121,14 @@ private fun TasteSlider(
                 style = MaterialTheme.typography.titleSmall
             )
             if (value == null) {
-                TextButton(enabled = enabled, onClick = { onChange(3) }) { Text(strings.actionRegister) }
+                TextButton(enabled = enabled, onClick = {
+                    onChange(3)
+                }) { Text(strings.actionRegister) }
             }
             if (value != null) {
-                TextButton(enabled = enabled, onClick = { onChange(null) }) { Text(strings.actionRemove) }
+                TextButton(enabled = enabled, onClick = {
+                    onChange(null)
+                }) { Text(strings.actionRemove) }
             }
         }
         Slider(

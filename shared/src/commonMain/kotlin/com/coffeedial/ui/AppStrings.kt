@@ -51,6 +51,11 @@ interface AppStrings : RemainingCopy {
     fun historyHeader(count: Int): String
     fun shotsSavedOnDevice(count: Int): String
     val homeSyncing: String
+    val loadingHistory: String
+    val registerWithoutTimer: String
+    val changeSelection: String
+    val showDetails: String
+    val hideDetails: String
     val homeBrewCoffee: String
     val homeViewRecipes: String
     val homeRecentShots: String
@@ -370,6 +375,11 @@ object SpanishStrings : AppStrings {
     override fun historyHeader(count: Int) = "Historial ($count)"
     override fun shotsSavedOnDevice(count: Int) = "$count shots · guardados en este dispositivo"
     override val homeSyncing = "Sincronizando con la nube…"
+    override val loadingHistory = "Cargando historial…"
+    override val registerWithoutTimer = "Registrar sin timer"
+    override val changeSelection = "Cambiar"
+    override val showDetails = "Mostrar detalles"
+    override val hideDetails = "Ocultar detalles"
     override val homeBrewCoffee = "Preparar café"
     override val homeViewRecipes = "Ver todas las recetas"
     override val homeRecentShots = "Últimos shots"
@@ -604,8 +614,7 @@ object SpanishStrings : AppStrings {
     override val syncingState = "Sincronizando con la nube…"
     override fun syncSuccessState(count: Int) =
         "Última sincronización exitosa ($count shots sincronizados)"
-    override fun syncErrorState(message: String) =
-        "Error al sincronizar: ${userMessage(message)}"
+    override fun syncErrorState(message: String) = "Error al sincronizar: ${userMessage(message)}"
     override fun syncConflictState(count: Int) =
         "Hay $count registros con cambios distintos. Elegí qué copia conservar. No se reemplazó ninguna."
     override val reviewConflictsButton = "Revisar conflictos"
@@ -635,15 +644,13 @@ object SpanishStrings : AppStrings {
     override fun exceedsCapacityText(capacityCm3: String) =
         "Supera los $capacityCm3 cm³ de la taza."
 
-    override fun cupCapacityText(capacityCm3: String) =
-        "Taza de $capacityCm3 cm³."
+    override fun cupCapacityText(capacityCm3: String) = "Taza de $capacityCm3 cm³."
 
     override val genericCupFill = "Vista genérica: el contenido llena la taza"
 
     override val prepareTitle = "Preparar un café"
 
-    override fun maxDoseNotice(grams: String) =
-        "La dosis máxima para este café es $grams g."
+    override fun maxDoseNotice(grams: String) = "La dosis máxima para este café es $grams g."
 
     override val logWithMeasurements = "Registrar con estas medidas"
 
@@ -672,32 +679,32 @@ object SpanishStrings : AppStrings {
     override val tipsSplitTitle = "La extracción y la bebida son dos estilos distintos."
     override val tipsSplitBody =
         "El ratio de extracción compara la dosis con el café de la taza. El " +
-        "agua y la leche se agregan después y no lo cambian."
+            "agua y la leche se agregan después y no lo cambian."
     override val extractionHeading = "Extracción"
     override val drinksHeading = "Bebidas"
     override val drinksIntro =
         "Las mismas de Preparar un café, en tamaño 1×. El 1 de café : agua : " +
-        "leche es el café de la taza, no la dosis."
+            "leche es el café de la taza, no la dosis."
     override val otherMixesHeading = "Otras mezclas"
     override val otherMixesBody =
         "Sirven para reconocer un shot. En la app el agua y la leche se " +
-        "anotan en ml; acá 1 ml equivale a 1 g sobre 36 g de café."
+            "anotan en ml; acá 1 ml equivale a 1 g sobre 36 g de café."
     override val macchiatoFootnote =
         "Macchiato también puede ir de 0,25 a 0,5 partes de leche. Latte " +
-        "macchiato es otra bebida. Agregar agua después de extraer no " +
-        "convierte un espresso en lungo."
+            "macchiato es otra bebida. Agregar agua después de extraer no " +
+            "convierte un espresso en lungo."
     override val timeHeading = "Tiempo de extracción"
     override val timeIntro =
         "Se mide desde que entra el agua hasta cortar el flujo. Es una pista, " +
-        "no una regla: el sabor manda."
+            "no una regla: el sabor manda."
     override val grainsHeading = "Granos"
     override val grainsIntro =
         "Variedad y origen cambian el aroma, la acidez y el cuerpo. Son " +
-        "puntos de partida, no una ficha del café que compraste."
+            "puntos de partida, no una ficha del café que compraste."
     override val shotTimerTitle = "Shot Timer"
     override val shotTimerHint =
         "Iniciá al activar la extracción y marcá cuándo aparece la primera " +
-        "gota."
+            "gota."
     override val extractionRunning = "Extracción en curso"
     override val markFirstDrop = "Marcar primera gota"
     override val removeMark = "Quitar marca"
@@ -707,7 +714,7 @@ object SpanishStrings : AppStrings {
     override val logShotWithTimes = "Registrar shot con estos tiempos"
     override val timerIncludesFirstDrop =
         "El total se mide desde el inicio e incluye el tiempo hasta la " +
-        "primera gota."
+            "primera gota."
     override val timerPause = "Pausar"
     override val timerStart = "Iniciar"
     override val timerResume = "Continuar"
@@ -716,10 +723,10 @@ object SpanishStrings : AppStrings {
     override val backupTitle = "Backup"
     override val backupIntro =
         "Guardá una copia de tus cafés y shots, o recuperalos desde un " +
-        "archivo."
+            "archivo."
     override val backupPrivacy =
         "El archivo incluye tus notas y no está cifrado. Elegí dónde " +
-        "guardarlo."
+            "guardarlo."
     override val exportBackup = "Exportar backup"
     override val importBackup = "Importar backup"
     override val reviewBeforeImport = "Revisá antes de importar"
@@ -729,7 +736,7 @@ object SpanishStrings : AppStrings {
     override val conflictsTitle = "Conflictos"
     override val conflictsBody =
         "Dos dispositivos cambiaron el mismo registro. Las dos copias siguen " +
-        "guardadas hasta que elijas una. La otra no se borra en silencio."
+            "guardadas hasta que elijas una. La otra no se borra en silencio."
     override val keepThisCopy = "Quedarme con esta copia"
     override val keepOtherCopy = "Quedarme con la otra"
     override val beanNameField = "Nombre del café"
@@ -797,11 +804,11 @@ object SpanishStrings : AppStrings {
     override val compareFromPump = "Para comparar tiempos, medí desde la activación de la bomba."
     override val tasteNotTime =
         "Compará el sabor con el intento anterior. El tiempo y el ratio no " +
-        "diagnostican por sí solos la extracción."
+            "diagnostican por sí solos la extracción."
     override val comparableRefs = "Tus referencias comparables"
     override val refsWillAppear =
         "Las recetas favoritas o equilibradas con puntaje alto serán " +
-        "referencias cuando coincidan café, equipo y contexto."
+            "referencias cuando coincidan café, equipo y contexto."
     override val evolution = "Evolución"
     override val previousAttemptGone = "El intento anterior ya no está disponible."
     override val viewAttempt = "Ver intento"
@@ -809,18 +816,18 @@ object SpanishStrings : AppStrings {
     override val referenceHeading = "Referencia"
     override val compareHint =
         "Elegí 2 o 3 shots. El primero será la referencia; los cambios " +
-        "aparecen resaltados."
+            "aparecen resaltados."
     override val differentCoffeesNote =
         "Son cafés distintos: las diferencias de sabor no dependen solo de " +
-        "los ajustes."
+            "los ajustes."
     override val descriptiveCompare =
         "Comparación descriptiva: tiempo y ratio no determinan por sí solos " +
-        "la calidad. Agua y leche también cambian el sabor."
+            "la calidad. Agua y leche también cambian el sabor."
     override val scrollTable = "Deslizá la tabla hacia los lados para ver todos los intentos."
     override val preferThis = "Prefiero este"
     override val preferThisNote =
         "“Prefiero este” lo guarda como favorito para futuras referencias del " +
-        "asistente; no modifica los demás favoritos."
+            "asistente; no modifica los demás favoritos."
     override val addShots = "Agregar shots"
     override val allCoffees = "Todos los cafés"
     override val favoritesOnly = "Solo favoritos"
@@ -829,7 +836,7 @@ object SpanishStrings : AppStrings {
     override val yourRecipe = "Tu receta"
     override val doseKeepsRatio =
         "Al cambiar dosis se conserva el ratio; al cambiar output se " +
-        "recalcula el ratio."
+            "recalcula el ratio."
     override val doseFieldG = "Dosis · g"
     override val extractionRatioField = "Ratio de extracción · 1:"
     override val outputFieldG = "Output · g"
@@ -838,7 +845,7 @@ object SpanishStrings : AppStrings {
     override val saveOrBrew = "Guardar o preparar"
     override val timeLoggedAgain =
         "El tiempo, la primera gota y el sabor se registran de nuevo al " +
-        "preparar."
+            "preparar."
     override val checkRecipeFields = "Revisá nombre, molienda y cantidades."
     override val recipeAmountHint = "Usá dosis de 0,1 a 100 g y output de 0,1 a 1000 g."
     override val grindKind = "Tipo de molienda"
@@ -883,7 +890,8 @@ object SpanishStrings : AppStrings {
     override fun scaleBattery(percent: Int) = "Batería $percent %"
     override fun scaleFlow(value: String) = "Flujo $value g/s"
     override val cupPhoto = "Foto de la taza"
-    override val grindModes = listOf("Vueltas / dial / clics", "Clics", "Sin clics · Stepless", "Macro + micro", "Libre")
+    override val grindModes =
+        listOf("Vueltas / dial / clics", "Clics", "Sin clics · Stepless", "Macro + micro", "Libre")
     override val grindModeHints = listOf(
         "Notación de tres partes, solo para molinos que la utilizan.",
         "Cantidad de clics desde tu referencia de calibración. Ej.: 18.",
@@ -894,13 +902,13 @@ object SpanishStrings : AppStrings {
     override val proGrindTitle = "Sistema de ajuste"
     override val proGrindHint =
         "Usá esta notación si tu molino la admite. Cada escala es propia del " +
-        "equipo; no convierte fino o grueso a clics."
+            "equipo; no convierte fino o grueso a clics."
     override val rotations = "Vueltas"
     override val dial = "Dial"
     override val clicks = "Clics"
     override val tapToApplyPro =
         "Tocá un control para aplicar el ajuste pro; tu valor actual todavía " +
-        "se conserva."
+            "se conserva."
     override val adminReadOnly = "Solo lectura · datos sincronizados en el servidor"
     override val adminSignIn = "Iniciá sesión con la cuenta administradora."
     override val allAccounts = "Todas las cuentas"
@@ -908,7 +916,7 @@ object SpanishStrings : AppStrings {
     override val noScoreYet = "sin datos"
     override val accountsAppearLater =
         "Las cuentas anteriores aparecen después de su próxima " +
-        "sincronización. Los cambios sin subir no están incluidos."
+            "sincronización. Los cambios sin subir no están incluidos."
     override val activity30Days = "Actividad · últimos 30 días (UTC)"
     override val noShotsInPeriod = "Sin shots en este período."
     override val topStyles = "Estilos más usados"
@@ -924,7 +932,7 @@ object SpanishStrings : AppStrings {
     override val sessionExpired = "La sesión venció. Volvé a iniciar sesión."
     override val adminQueryFailed =
         "No pudimos consultar el panel. Reintentá; tus datos no se " +
-        "modificaron."
+            "modificaron."
     override val couldNotSaveDefault = "No pudimos guardar el predeterminado. Intentá otra vez."
     override val couldNotSaveFavorite = "No pudimos guardar el favorito. Reintentá."
     override val conflictChanges = "Hay cambios en conflicto. Resolvelos en Cuenta."
@@ -979,7 +987,7 @@ object SpanishStrings : AppStrings {
     override val adviceEspressoOnly = "Por ahora, espresso"
     override val adviceEspressoOnlyBody =
         "Este asistente ajusta espresso. No aplica estas recetas a filtro o " +
-        "moka."
+            "moka."
     override val advicePickRoast = "Indicá el tueste"
     override val advicePickRoastBody = "Si no lo sabés, elegí Desconocido."
     override val advicePickGoal = "Elegí tu objetivo"
@@ -988,7 +996,7 @@ object SpanishStrings : AppStrings {
     override val adviceLogTaste = "Primero, registrá el sabor"
     override val adviceLogTasteBody =
         "Editá el shot y elegí cómo salió en Perfil de sabor. El tiempo y el " +
-        "ratio solos no alcanzan."
+            "ratio solos no alcanzan."
     override val adviceWhatTasted = "¿Qué probaste?"
     override val adviceWhatTastedBody =
         "Separá el sabor del espresso solo del de la bebida con agua o leche."
@@ -998,67 +1006,67 @@ object SpanishStrings : AppStrings {
     override val adviceRepeatCompare = "Repetí y compará"
     override val adviceAtLimit =
         "La receta ya está en el límite de este ajuste. Repetí y evaluá el " +
-        "sabor antes de cambiar otra variable."
+            "sabor antes de cambiar otra variable."
     override val adviceKeepDose = "Mantené dosis, molienda y temperatura; medí el nuevo tiempo."
     override val adviceGoalClash = "Revisá sabor y objetivo"
     override val adviceGoalClashBody =
         "La valoración y la intensidad buscada apuntan en direcciones " +
-        "opuestas. Confirmalas antes de cambiar la receta."
+            "opuestas. Confirmalas antes de cambiar la receta."
     override val adviceEspressoAlone = "Probá el espresso solo"
     override val adviceEspressoAloneBody =
         "El agua y la leche cambian la percepción. Repetí la receta y evaluá " +
-        "el espresso antes de agregarlos; no hay base para diagnosticar la " +
-        "extracción."
+            "el espresso antes de agregarlos; no hay base para diagnosticar la " +
+            "extracción."
     override val adviceAdditionLimit =
         "La cantidad agregada está en el límite admitido. Probá el espresso " +
-        "solo antes de modificar la extracción."
+            "solo antes de modificar la extracción."
     override val adviceOneAddition =
         "Para cambiar la intensidad de la bebida final, ajustá primero una " +
-        "sola adición. Conservá la receta del espresso."
+            "sola adición. Conservá la receta del espresso."
     override val adviceKeepRecipe = "Conservá la receta"
     override val adviceBalancedDrink =
         "La bebida te resultó equilibrada. Repetila para comprobar " +
-        "consistencia y marcala como favorita si la preferís."
+            "consistencia y marcala como favorita si la preferís."
     override val adviceCheckConsistency = "Revisá la consistencia"
     override val adviceHighAcidityBitter =
         "Acidez y amargor altos pueden tener varias causas. Repetí con " +
-        "distribución pareja del café antes de cambiar la receta; no podemos " +
-        "concluir subextracción o sobreextracción."
+            "distribución pareja del café antes de cambiar la receta; no podemos " +
+            "concluir subextracción o sobreextracción."
     override val adviceConfirmGrinder = "Confirmá el molinillo"
     override val adviceLongSour =
         "Con un yield largo y sabor ácido, conviene revisar distribución y " +
-        "molienda. Indicá tu molinillo antes de probar un ajuste."
+            "molienda. Indicá tu molinillo antes de probar un ajuste."
     override val adviceSlightlyFiner = "Probar un ajuste apenas más fino"
     override val adviceAlreadyLong =
         "Ya usás un yield largo. Si tu molinillo permite regularlo, cambiá un " +
-        "paso pequeño hacia fino y mantené dosis y yield. Registrá el ajuste " +
-        "real; no hay un número universal de clicks."
+            "paso pequeño hacia fino y mantené dosis y yield. Registrá el ajuste " +
+            "real; no hay un número universal de clicks."
     override val adviceMoreYieldSour =
         "Como el sabor fue demasiado ácido, probá un poco más de yield. " +
-        "También puede bajar la intensidad: priorizá evaluar el sabor en este " +
-        "intento."
+            "También puede bajar la intensidad: priorizá evaluar el sabor en este " +
+            "intento."
     override val adviceShortBitter =
         "Con un yield ya corto, revisá molienda y distribución. Indicá tu " +
-        "molinillo antes de intentar cambiarlo."
+            "molinillo antes de intentar cambiarlo."
     override val adviceSlightlyCoarser = "Probar un ajuste apenas más grueso"
     override val adviceAlreadyShort =
         "El yield ya es corto. Si podés regular la molienda, probá un paso " +
-        "pequeño hacia grueso manteniendo dosis y yield; compará el sabor."
+            "pequeño hacia grueso manteniendo dosis y yield; compará el sabor."
     override val adviceLessYieldBitter =
         "Probá un yield algo menor y compará el amargor. Esto puede aumentar " +
-        "la concentración; no demuestra sobreextracción."
+            "la concentración; no demuestra sobreextracción."
     override val adviceStrongerYield =
         "Para buscar más intensidad, probá menos yield con la misma dosis. " +
-        "Compará también si aparece acidez."
+            "Compará también si aparece acidez."
     override val advicePersonalMilder =
         "Tus recetas preferidas comparables sirven como referencia para un " +
-        "yield mayor."
+            "yield mayor."
     override val adviceMilderYield =
         "Para un espresso más suave, probá algo más de yield y compará si " +
-        "aumenta el amargor."
+            "aumenta el amargor."
     override val adviceKeepBalanced =
         "Lo registraste equilibrado y querés mantenerlo. Repetilo para " +
-        "comprobar consistencia y marcá tu preferido como favorito."
+            "comprobar consistencia y marcá tu preferido como favorito."
     override val shotDetailTitle = "Detalle del shot"
     override val compareWithOthers = "Comparar con otros intentos"
 
@@ -1074,7 +1082,7 @@ object SpanishStrings : AppStrings {
             "Más de 1:2.5 y hasta 1:3",
             "Un poco más de agua en la extracción. Más liviano."
         ),
-        GuideCard("Lungo", "Más de 1:3", "Más agua durante la extracción. No es un americano."),
+        GuideCard("Lungo", "Más de 1:3", "Más agua durante la extracción. No es un americano.")
     )
 
     override fun timeGuides() = listOf(
@@ -1126,7 +1134,7 @@ object SpanishStrings : AppStrings {
             "Probable sobreextracción",
             "Muy amargo, seco, áspero",
             "Molienda más gruesa"
-        ),
+        )
     )
 
     override fun grainGuides() = listOf(
@@ -1156,7 +1164,7 @@ object SpanishStrings : AppStrings {
             "Chocolate con leche, frutos rojos, caramelo y cuerpo redondo."
         ),
         GuideCard("Etiopía", "Origen", "Cítrico, jazmín, bergamota, té negro y acidez viva."),
-        GuideCard("Brasil", "Origen", "Cuerpo denso, acidez baja, avellana, cacao y nuez."),
+        GuideCard("Brasil", "Origen", "Cuerpo denso, acidez baja, avellana, cacao y nuez.")
     )
 
     override fun flowAndTaste(flow: String, taste: String) = "Flujo: $flow. Sabor: $taste."
@@ -1191,10 +1199,9 @@ object SpanishStrings : AppStrings {
         cups: Int,
         recipes: Int,
         defaults: Int
-    ) =
-        "$beans cafés · $shots shots · $machines máquinas · $grinders " +
-            "molinillos · $cups tazas · $recipes recetas nuevas · $defaults " +
-            "predeterminados"
+    ) = "$beans cafés · $shots shots · $machines máquinas · $grinders " +
+        "molinillos · $cups tazas · $recipes recetas nuevas · $defaults " +
+        "predeterminados"
 
     override fun backupDuplicates(count: Int) = "$count shots ya existentes."
 
@@ -1209,10 +1216,9 @@ object SpanishStrings : AppStrings {
         grinders: Int,
         cups: Int,
         recipes: Int
-    ) =
-        "Reemplazo completo: $beans cafés, $shots shots, $machines máquinas, " +
-            "$grinders molinillos, $cups tazas y $recipes recetas cargados desde " +
-            "el backup."
+    ) = "Reemplazo completo: $beans cafés, $shots shots, $machines máquinas, " +
+        "$grinders molinillos, $cups tazas y $recipes recetas cargados desde " +
+        "el backup."
 
     override fun thisDeviceValue(value: String) = "Este dispositivo: $value"
 
@@ -1324,134 +1330,211 @@ object SpanishStrings : AppStrings {
         return when {
             text.startsWith("i18n.invalid:") ->
                 "No se pudieron validar los datos ($tail). Se conservan sin cambios."
+
             text.startsWith("i18n.backup_version:") ->
                 "Esta versión de backup no es compatible ($tail)."
+
             text.startsWith("i18n.sync_status:") -> "No se pudo completar el sync ($tail)."
+
             text.startsWith("i18n.backup_invalid:") -> "El backup contiene datos inválidos: $tail"
+
             text.startsWith("i18n.conflict_count:") ->
                 "Hay cambios distintos en $tail registros. Elegí qué copia conservar."
+
             else -> when (text) {
                 "i18n.other_account" -> "Los datos locales pertenecen a otra cuenta."
+
                 "i18n.other_account_long" ->
                     "Los datos locales pertenecen a otra cuenta. Volvé a esa cuenta para " +
-                    "sincronizar, o exportá un backup antes de cambiar de cuenta."
+                        "sincronizar, o exportá un backup antes de cambiar de cuenta."
+
                 "i18n.sign_in" -> "Entrá a Cuenta para iniciar sesión y sincronizar."
+
                 "i18n.resolve_sign_in" -> "Entrá a Cuenta para resolver el conflicto."
+
                 "i18n.account_changed" ->
                     "La cuenta cambió. Volvé a sincronizar; no se reemplazaron tus datos " +
-                    "locales."
+                        "locales."
+
                 "i18n.incompatible" ->
                     "Actualizá Coffee Dial: el formato de sincronización no es " +
-                    "compatible."
+                        "compatible."
+
                 "i18n.upgrade_sync" -> "Actualizá Coffee Dial para sincronizar."
+
                 "i18n.resolve_failed" -> "No se pudo resolver el conflicto."
+
                 "i18n.offline" ->
                     "No se pudo conectar. Tus datos siguen guardados; probá nuevamente."
+
                 "i18n.sync_failed" -> "No se pudo sincronizar."
+
                 "i18n.response" -> "Respuesta de sync incompatible."
+
                 "i18n.missing_photo" ->
                     "Falta una foto local. Volvé a sincronizar antes de exportar."
+
                 "i18n.renew" ->
                     "Necesitamos renovar tu acceso. Entrá a Cuenta y continuá con tu " +
-                    "proveedor."
+                        "proveedor."
+
                 "i18n.forbidden" -> "Esta cuenta no tiene acceso a la sincronización."
+
                 "i18n.stale" ->
                     "Otro dispositivo guardó cambios. Volvé a sincronizar; tus datos se " +
-                    "conservan."
+                        "conservan."
+
                 "i18n.upgrade_app" ->
                     "Actualizá esta app: la nube contiene datos de una versión más nueva."
+
                 "i18n.too_big" ->
                     "El historial supera el límite de sync. Exportá un backup para " +
-                    "conservarlo."
+                        "conservarlo."
+
                 "i18n.rate" -> "Hubo demasiados intentos. Esperá un momento y volvé a sincronizar."
+
                 "i18n.unavailable" ->
                     "El servicio no está disponible ahora. Reintentá; no hace falta " +
-                    "cerrar sesión."
+                        "cerrar sesión."
+
                 "i18n.not_backup" -> "El archivo no es un backup de Coffee Dial."
+
                 "i18n.bad_version" -> "El backup no tiene una versión válida."
+
                 "i18n.newer_backup" ->
                     "Este backup es de una versión más nueva. Actualizá Coffee Dial."
+
                 "i18n.backup_damaged" -> "El backup está dañado o contiene campos no compatibles."
+
                 "i18n.backup_invalid" -> "El backup contiene datos inválidos."
+
                 "i18n.backup_photos" ->
                     "El backup no incluye todas las fotos. Sincronizá antes de exportar."
+
                 "i18n.backup_size" -> "El backup supera el límite de 10 MB."
+
                 "i18n.local_damaged" ->
                     "Los datos locales tienen un formato incompatible o dañado. No se " +
-                    "modificaron."
+                        "modificaron."
+
                 "i18n.other_tab" ->
                     "Los datos cambiaron en otra pestaña. Revisalos e intentá otra vez."
+
                 "i18n.sync_changed" ->
                     "Los datos cambiaron durante el sync. Tus cambios están guardados; " +
-                    "volvé a sincronizar."
+                        "volvé a sincronizar."
+
                 "i18n.tab_changed" -> "Otra pestaña cambió los datos. Volvé a sincronizar."
+
                 "i18n.shot_gone" -> "Este shot ya no existe."
+
                 "i18n.bean_gone" -> "El café ya no existe."
+
                 "i18n.cup_gone" -> "La taza ya no existe."
+
                 "i18n.grinder_gone" -> "El molinillo ya no existe."
+
                 "i18n.machine_gone" -> "La máquina ya no existe."
+
                 "i18n.history_changed" ->
                     "El historial cambió. Volvé a seleccionar el backup para revisarlo."
+
                 "i18n.saved_session_other" ->
                     "La sesión guardada pertenece a otra cuenta. Volvé a iniciar sesión."
+
                 "i18n.renew_google_keep" ->
                     "Volvé a continuar con Google para renovar el acceso. Tus datos se " +
-                    "conservan."
+                        "conservan."
+
                 "i18n.renew_provider_keep" ->
                     "Volvé a continuar con tu proveedor para renovar el acceso. Tus datos " +
-                    "se conservan."
+                        "se conservan."
+
                 "i18n.sign_in_expired" -> "El intento de acceso venció. Volvé a intentarlo."
+
                 "i18n.google_not_configured" ->
                     "Google todavía no está configurado para esta versión de Coffee Dial."
+
                 "i18n.could_not_sign_in_google" ->
                     "No se pudo iniciar sesión con Google. Revisá la conexión y la " +
-                    "configuración de acceso de la app."
+                        "configuración de acceso de la app."
+
                 "i18n.could_not_open_browser" ->
                     "No se pudo abrir el navegador. Instalá o habilitá uno e intentá " +
-                    "nuevamente."
+                        "nuevamente."
+
                 "i18n.could_not_complete_web" ->
                     "No se pudo completar el acceso web. Volvé a intentarlo."
+
                 "i18n.apple_android_later" ->
                     "Apple en Android estará disponible cuando configuremos el servicio " +
-                    "de acceso web. Podés seguir usando la app sin cuenta."
+                        "de acceso web. Podés seguir usando la app sin cuenta."
+
                 "i18n.could_not_renew_google" ->
                     "No se pudo renovar Google. Revisá la conexión y probá de nuevo."
+
                 "i18n.access_not_ready" -> "El acceso todavía no está disponible."
+
                 "i18n.provider_identity" -> "El proveedor no devolvió una identidad válida."
+
                 "i18n.could_not_verify_access" ->
                     "No se pudo verificar el acceso. Volvé a iniciar sesión."
+
                 "i18n.could_not_open_google" ->
                     "No se pudo abrir Google. Habilitá el almacenamiento del navegador."
+
                 "i18n.apple_web_unavailable" -> "Sign in con Apple no está configurado en Web"
+
                 "i18n.could_not_open_photos" -> "No se pudo abrir el selector de fotos."
+
                 "i18n.could_not_prepare_photo" -> "No se pudo preparar la foto. Elegí otra imagen."
+
                 "i18n.could_not_open_files" -> "No se pudo abrir el selector de archivos."
+
                 "i18n.could_not_save_file" -> "No se pudo guardar el archivo. Volvé a exportarlo."
+
                 "i18n.could_not_read_backup" ->
                     "No se pudo leer el archivo. Elegí un backup UTF-8 de hasta 10 MB."
+
                 "i18n.export_interrupted" -> "La exportación se interrumpió. Volvé a intentarlo."
+
                 "i18n.backup_exported" -> "Backup exportado."
+
                 "i18n.read_interrupted" ->
                     "La lectura se interrumpió. Volvé a seleccionar el archivo."
+
                 "i18n.backup_download_ready" -> "Backup preparado para descargar."
+
                 "i18n.could_not_download" -> "No se pudo descargar el backup."
+
                 "i18n.photo_invalid" -> "Foto inválida."
+
                 "i18n.photo_too_big" -> "La foto supera los 100 KB."
+
                 "i18n.photo_jpeg" -> "Foto JPEG inválida."
+
                 "i18n.photo_pick_limit" -> "Elegí una imagen de hasta 20 MB."
+
                 "i18n.could_not_read_photo" ->
                     "No se pudo leer la foto. Probá con JPEG o PNG."
+
                 "i18n.apple_not_configured" ->
                     "Apple todavía no está configurado para esta versión de " +
-                    "Coffee Dial."
+                        "Coffee Dial."
+
                 "i18n.apple_invalid_credential" ->
                     "Apple no devolvió una credencial válida."
+
                 "i18n.could_not_sign_in_apple" ->
                     "No se pudo iniciar sesión con Apple. Revisá la cuenta del " +
-                    "dispositivo y volvé a intentar."
+                        "dispositivo y volvé a intentar."
+
                 "i18n.sign_in_google" -> "Iniciá sesión con Google."
+
                 "i18n.sign_in_google_again" -> "Volvé a iniciar sesión con Google."
+
                 "i18n.account_changed_admin" -> "La cuenta cambió. Volvé a abrir Admin."
+
                 else -> text
             }
         }
@@ -1499,6 +1582,11 @@ object EnglishStrings : AppStrings {
     override fun historyHeader(count: Int) = "History ($count)"
     override fun shotsSavedOnDevice(count: Int) = "$count shots · saved on this device"
     override val homeSyncing = "Syncing with cloud…"
+    override val loadingHistory = "Loading history…"
+    override val registerWithoutTimer = "Log without timer"
+    override val changeSelection = "Change"
+    override val showDetails = "Show details"
+    override val hideDetails = "Hide details"
     override val homeBrewCoffee = "Brew coffee"
     override val homeViewRecipes = "View all recipes"
     override val homeRecentShots = "Recent shots"
@@ -1731,10 +1819,8 @@ object EnglishStrings : AppStrings {
         "Sync with Google without overwriting pending changes. Restore merges data; if there's a conflict, both copies are preserved."
     override val syncReadyState = "Status: Ready to sync"
     override val syncingState = "Syncing with cloud…"
-    override fun syncSuccessState(count: Int) =
-        "Last sync successful ($count shots synced)"
-    override fun syncErrorState(message: String) =
-        "Sync error: ${userMessage(message)}"
+    override fun syncSuccessState(count: Int) = "Last sync successful ($count shots synced)"
+    override fun syncErrorState(message: String) = "Sync error: ${userMessage(message)}"
     override fun syncConflictState(count: Int) =
         "There are $count entries with conflicting changes. Choose which copy to keep. None were overwritten."
     override val reviewConflictsButton = "Review conflicts"
@@ -1764,15 +1850,13 @@ object EnglishStrings : AppStrings {
     override fun exceedsCapacityText(capacityCm3: String) =
         "Exceeds cup capacity ($capacityCm3 cm³)."
 
-    override fun cupCapacityText(capacityCm3: String) =
-        "$capacityCm3 cm³ cup."
+    override fun cupCapacityText(capacityCm3: String) = "$capacityCm3 cm³ cup."
 
     override val genericCupFill = "Generic view: the drink fills the cup"
 
     override val prepareTitle = "Brew a coffee"
 
-    override fun maxDoseNotice(grams: String) =
-        "Maximum dose for this drink is $grams g."
+    override fun maxDoseNotice(grams: String) = "Maximum dose for this drink is $grams g."
 
     override val logWithMeasurements = "Log with these measurements"
 
@@ -1801,28 +1885,28 @@ object EnglishStrings : AppStrings {
     override val tipsSplitTitle = "Extraction and the drink are two different styles."
     override val tipsSplitBody =
         "The extraction ratio compares the dose with the coffee in the cup. " +
-        "Water and milk are added afterwards and do not change it."
+            "Water and milk are added afterwards and do not change it."
     override val extractionHeading = "Extraction"
     override val drinksHeading = "Drinks"
     override val drinksIntro =
         "The same drinks as Brew a coffee, at 1×. The 1 in coffee : water : " +
-        "milk is the coffee in the cup, not the dose."
+            "milk is the coffee in the cup, not the dose."
     override val otherMixesHeading = "Other mixes"
     override val otherMixesBody =
         "These help you recognize a shot. In the app, water and milk are " +
-        "logged in ml; here 1 ml equals 1 g on 36 g of coffee."
+            "logged in ml; here 1 ml equals 1 g on 36 g of coffee."
     override val macchiatoFootnote =
         "Macchiato can also be 0.25 to 0.5 parts milk. Latte macchiato is a " +
-        "different drink. Adding water after extraction does not turn an " +
-        "espresso into a lungo."
+            "different drink. Adding water after extraction does not turn an " +
+            "espresso into a lungo."
     override val timeHeading = "Extraction time"
     override val timeIntro =
         "Measured from when the water starts until you stop the flow. It is a " +
-        "clue, not a rule: taste decides."
+            "clue, not a rule: taste decides."
     override val grainsHeading = "Beans"
     override val grainsIntro =
         "Variety and origin change aroma, acidity, and body. They are " +
-        "starting points, not a spec sheet for the coffee you bought."
+            "starting points, not a spec sheet for the coffee you bought."
     override val shotTimerTitle = "Shot Timer"
     override val shotTimerHint =
         "Start when extraction begins and mark when the first drop appears."
@@ -1835,7 +1919,7 @@ object EnglishStrings : AppStrings {
     override val logShotWithTimes = "Log a shot with these times"
     override val timerIncludesFirstDrop =
         "Total time starts at the beginning and includes the time until the " +
-        "first drop."
+            "first drop."
     override val timerPause = "Pause"
     override val timerStart = "Start"
     override val timerResume = "Continue"
@@ -1845,7 +1929,7 @@ object EnglishStrings : AppStrings {
     override val backupIntro = "Save a copy of your coffees and shots, or restore them from a file."
     override val backupPrivacy =
         "The file includes your notes and is not encrypted. Choose where to " +
-        "keep it."
+            "keep it."
     override val exportBackup = "Export backup"
     override val importBackup = "Import backup"
     override val reviewBeforeImport = "Review before import"
@@ -1855,7 +1939,7 @@ object EnglishStrings : AppStrings {
     override val conflictsTitle = "Conflicts"
     override val conflictsBody =
         "Two devices changed the same record. Both copies stay saved until " +
-        "you pick one. The other is not deleted quietly."
+            "you pick one. The other is not deleted quietly."
     override val keepThisCopy = "Keep this copy"
     override val keepOtherCopy = "Keep the other copy"
     override val beanNameField = "Coffee name"
@@ -1923,11 +2007,11 @@ object EnglishStrings : AppStrings {
     override val compareFromPump = "To compare times, start when the pump turns on."
     override val tasteNotTime =
         "Compare the taste with the previous attempt. Time and ratio do not " +
-        "diagnose the extraction on their own."
+            "diagnose the extraction on their own."
     override val comparableRefs = "Your comparable references"
     override val refsWillAppear =
         "Favorite or high-scoring balanced recipes become references when the " +
-        "coffee, equipment, and context match."
+            "coffee, equipment, and context match."
     override val evolution = "History"
     override val previousAttemptGone = "The previous attempt is no longer available."
     override val viewAttempt = "View attempt"
@@ -1935,18 +2019,18 @@ object EnglishStrings : AppStrings {
     override val referenceHeading = "Reference"
     override val compareHint =
         "Pick 2 or 3 shots. The first one is the reference; changes are " +
-        "highlighted."
+            "highlighted."
     override val differentCoffeesNote =
         "These are different coffees: taste differences are not only from the " +
-        "settings."
+            "settings."
     override val descriptiveCompare =
         "Descriptive comparison: time and ratio do not decide quality on " +
-        "their own. Water and milk also change the taste."
+            "their own. Water and milk also change the taste."
     override val scrollTable = "Scroll the table sideways to see every attempt."
     override val preferThis = "I prefer this one"
     override val preferThisNote =
         "“I prefer this one” saves it as a favorite for later assistant " +
-        "references; it does not change your other favorites."
+            "references; it does not change your other favorites."
     override val addShots = "Add shots"
     override val allCoffees = "All coffees"
     override val favoritesOnly = "Favorites only"
@@ -1955,7 +2039,7 @@ object EnglishStrings : AppStrings {
     override val yourRecipe = "Your recipe"
     override val doseKeepsRatio =
         "Changing dose keeps the ratio; changing yield recalculates the " +
-        "ratio."
+            "ratio."
     override val doseFieldG = "Dose · g"
     override val extractionRatioField = "Extraction ratio · 1:"
     override val outputFieldG = "Yield · g"
@@ -1990,7 +2074,8 @@ object EnglishStrings : AppStrings {
     override val scaleDenied = "Bluetooth permission is needed to read the scale."
     override val scaleMissing = "No Bookoo found. Turn it on and bring it closer."
     override val scaleLost = "The connection dropped. You can still type the grams."
-    override val scaleOneConnection = "It accepts one connection. Close the other app if it does not appear."
+    override val scaleOneConnection =
+        "It accepts one connection. Close the other app if it does not appear."
     override val scaleWeight = "Weight"
     override val scaleTare = "Tare"
     override val useAsDose = "Use as dose"
@@ -2006,7 +2091,8 @@ object EnglishStrings : AppStrings {
     override fun scaleBattery(percent: Int) = "Battery $percent%"
     override fun scaleFlow(value: String) = "Flow $value g/s"
     override val cupPhoto = "Cup photo"
-    override val grindModes = listOf("Rotations / dial / clicks", "Clicks", "Stepless", "Macro + micro", "Free text")
+    override val grindModes =
+        listOf("Rotations / dial / clicks", "Clicks", "Stepless", "Macro + micro", "Free text")
     override val grindModeHints = listOf(
         "Three-part notation, only for grinders that use it.",
         "Number of clicks from your calibration reference. E.g. 18.",
@@ -2017,13 +2103,13 @@ object EnglishStrings : AppStrings {
     override val proGrindTitle = "Adjustment system"
     override val proGrindHint =
         "Use this notation if your grinder has it. Each scale belongs to that " +
-        "grinder; it does not convert fine or coarse into clicks."
+            "grinder; it does not convert fine or coarse into clicks."
     override val rotations = "Rotations"
     override val dial = "Dial"
     override val clicks = "Clicks"
     override val tapToApplyPro =
         "Tap a control to apply the pro setting; your current value is still " +
-        "kept."
+            "kept."
     override val adminReadOnly = "Read only · data synced on the server"
     override val adminSignIn = "Sign in with the admin account."
     override val allAccounts = "All accounts"
@@ -2031,7 +2117,7 @@ object EnglishStrings : AppStrings {
     override val noScoreYet = "no data"
     override val accountsAppearLater =
         "Older accounts appear after their next sync. Changes that were not " +
-        "uploaded are not included."
+            "uploaded are not included."
     override val activity30Days = "Activity · last 30 days (UTC)"
     override val noShotsInPeriod = "No shots in this period."
     override val topStyles = "Most used styles"
@@ -2101,7 +2187,7 @@ object EnglishStrings : AppStrings {
     override val adviceEspressoOnly = "Espresso for now"
     override val adviceEspressoOnlyBody =
         "This assistant dials in espresso. It does not apply these recipes to " +
-        "filter or moka."
+            "filter or moka."
     override val advicePickRoast = "Set the roast"
     override val advicePickRoastBody = "If you don't know, choose Unknown."
     override val advicePickGoal = "Choose your goal"
@@ -2110,7 +2196,7 @@ object EnglishStrings : AppStrings {
     override val adviceLogTaste = "First, log the taste"
     override val adviceLogTasteBody =
         "Edit the shot and pick how it tasted in Flavor profile. Time and " +
-        "ratio alone are not enough."
+            "ratio alone are not enough."
     override val adviceWhatTasted = "What did you taste?"
     override val adviceWhatTastedBody =
         "Separate the straight espresso from the drink with water or milk."
@@ -2120,66 +2206,66 @@ object EnglishStrings : AppStrings {
     override val adviceRepeatCompare = "Repeat and compare"
     override val adviceAtLimit =
         "This recipe is already at the limit of this adjustment. Repeat it " +
-        "and taste before changing another variable."
+            "and taste before changing another variable."
     override val adviceKeepDose = "Keep dose, grind, and temperature; time the new shot."
     override val adviceGoalClash = "Check taste and goal"
     override val adviceGoalClashBody =
         "The taste rating and the intensity you want point in opposite " +
-        "directions. Confirm them before changing the recipe."
+            "directions. Confirm them before changing the recipe."
     override val adviceEspressoAlone = "Taste the espresso on its own"
     override val adviceEspressoAloneBody =
         "Water and milk change how it tastes. Repeat the recipe and rate the " +
-        "espresso before adding them; there is no basis to judge the " +
-        "extraction."
+            "espresso before adding them; there is no basis to judge the " +
+            "extraction."
     override val adviceAdditionLimit =
         "The added amount is at the allowed limit. Taste the espresso on its " +
-        "own before changing the extraction."
+            "own before changing the extraction."
     override val adviceOneAddition =
         "To change the strength of the finished drink, adjust one addition " +
-        "first. Keep the espresso recipe."
+            "first. Keep the espresso recipe."
     override val adviceKeepRecipe = "Keep the recipe"
     override val adviceBalancedDrink =
         "The drink tasted balanced. Repeat it to check consistency and mark " +
-        "it as a favorite if you prefer it."
+            "it as a favorite if you prefer it."
     override val adviceCheckConsistency = "Check consistency"
     override val adviceHighAcidityBitter =
         "High acidity and bitterness can have several causes. Repeat with an " +
-        "even coffee bed before changing the recipe; we cannot call it under- " +
-        "or over-extracted."
+            "even coffee bed before changing the recipe; we cannot call it under- " +
+            "or over-extracted."
     override val adviceConfirmGrinder = "Confirm the grinder"
     override val adviceLongSour =
         "With a long yield and a sour taste, check distribution and grind. " +
-        "Name your grinder before trying an adjustment."
+            "Name your grinder before trying an adjustment."
     override val adviceSlightlyFiner = "Try a slightly finer setting"
     override val adviceAlreadyLong =
         "You are already using a long yield. If your grinder can be adjusted, " +
-        "take a small step finer and keep dose and yield. Log the real " +
-        "setting; there is no universal click count."
+            "take a small step finer and keep dose and yield. Log the real " +
+            "setting; there is no universal click count."
     override val adviceMoreYieldSour =
         "Because it tasted too sour, try a little more yield. That can also " +
-        "lower intensity: focus on tasting this attempt."
+            "lower intensity: focus on tasting this attempt."
     override val adviceShortBitter =
         "With an already short yield, check grind and distribution. Name your " +
-        "grinder before trying to change it."
+            "grinder before trying to change it."
     override val adviceSlightlyCoarser = "Try a slightly coarser setting"
     override val adviceAlreadyShort =
         "The yield is already short. If you can adjust the grind, try a small " +
-        "step coarser while keeping dose and yield; compare the taste."
+            "step coarser while keeping dose and yield; compare the taste."
     override val adviceLessYieldBitter =
         "Try a slightly lower yield and compare the bitterness. This can " +
-        "raise concentration; it does not prove over-extraction."
+            "raise concentration; it does not prove over-extraction."
     override val adviceStrongerYield =
         "For more intensity, try less yield with the same dose. Also check " +
-        "whether acidity shows up."
+            "whether acidity shows up."
     override val advicePersonalMilder =
         "Your preferred comparable recipes are a reference for a higher " +
-        "yield."
+            "yield."
     override val adviceMilderYield =
         "For a milder espresso, try a bit more yield and compare whether " +
-        "bitterness increases."
+            "bitterness increases."
     override val adviceKeepBalanced =
         "You logged it as balanced and want to keep it. Repeat it to check " +
-        "consistency and mark the one you prefer as a favorite."
+            "consistency and mark the one you prefer as a favorite."
     override val shotDetailTitle = "Shot detail"
     override val compareWithOthers = "Compare with other attempts"
 
@@ -2199,7 +2285,7 @@ object EnglishStrings : AppStrings {
             "Above 1:2.5 and up to 1:3",
             "A little more water in the extraction. Lighter."
         ),
-        GuideCard("Lungo", "Above 1:3", "More water during extraction. Not an americano."),
+        GuideCard("Lungo", "Above 1:3", "More water during extraction. Not an americano.")
     )
 
     override fun timeGuides() = listOf(
@@ -2251,7 +2337,7 @@ object EnglishStrings : AppStrings {
             "Likely overextracted",
             "Very bitter, dry, harsh",
             "Grind coarser"
-        ),
+        )
     )
 
     override fun grainGuides() = listOf(
@@ -2282,7 +2368,7 @@ object EnglishStrings : AppStrings {
             "Origin",
             "Citrus, jasmine, bergamot, black tea, and lively acidity."
         ),
-        GuideCard("Brazil", "Origin", "Dense body, low acidity, hazelnut, cocoa, and walnut."),
+        GuideCard("Brazil", "Origin", "Dense body, low acidity, hazelnut, cocoa, and walnut.")
     )
 
     override fun flowAndTaste(flow: String, taste: String) = "Flow: $flow. Taste: $taste."
@@ -2398,9 +2484,8 @@ object EnglishStrings : AppStrings {
         cups: Int,
         recipes: Int,
         defaults: Int
-    ) =
-        "$beans coffees · $shots shots · $machines machines · $grinders " +
-            "grinders · $cups cups · $recipes new recipes · $defaults defaults"
+    ) = "$beans coffees · $shots shots · $machines machines · $grinders " +
+        "grinders · $cups cups · $recipes new recipes · $defaults defaults"
 
     override fun backupDuplicates(count: Int) = "$count shots already saved."
 
@@ -2415,10 +2500,9 @@ object EnglishStrings : AppStrings {
         grinders: Int,
         cups: Int,
         recipes: Int
-    ) =
-        "Replace complete: $beans coffees, $shots shots, $machines machines, " +
-            "$grinders grinders, $cups cups, and $recipes recipes loaded from the " +
-            "backup."
+    ) = "Replace complete: $beans coffees, $shots shots, $machines machines, " +
+        "$grinders grinders, $cups cups, and $recipes recipes loaded from the " +
+        "backup."
 
     override fun thisDeviceValue(value: String) = "This device: $value"
 
@@ -2529,115 +2613,192 @@ object EnglishStrings : AppStrings {
         return when {
             text.startsWith("i18n.invalid:") ->
                 "Could not validate the data ($tail). It was kept unchanged."
+
             text.startsWith("i18n.backup_version:") ->
                 "This backup version is not supported ($tail)."
+
             text.startsWith("i18n.sync_status:") -> "Could not finish sync ($tail)."
+
             text.startsWith("i18n.backup_invalid:") -> "The backup contains invalid data: $tail"
+
             text.startsWith("i18n.conflict_count:") ->
                 "There are different changes in $tail records. Choose which copy to " +
-                "keep."
+                    "keep."
+
             else -> when (text) {
                 "i18n.other_account" -> "Local data belongs to another account."
+
                 "i18n.other_account_long" ->
                     "Local data belongs to another account. Sign back into that account " +
-                    "to sync, or export a backup before switching accounts."
+                        "to sync, or export a backup before switching accounts."
+
                 "i18n.sign_in" -> "Open Account to sign in and sync."
+
                 "i18n.resolve_sign_in" -> "Open Account to resolve the conflict."
+
                 "i18n.account_changed" ->
                     "The account changed. Sync again; your local data was not replaced."
+
                 "i18n.incompatible" -> "Update Coffee Dial: the sync format is not compatible."
+
                 "i18n.upgrade_sync" -> "Update Coffee Dial to sync."
+
                 "i18n.resolve_failed" -> "Could not resolve the conflict."
+
                 "i18n.offline" -> "Could not connect. Your data is still saved; try again."
+
                 "i18n.sync_failed" -> "Could not sync."
+
                 "i18n.response" -> "Incompatible sync response."
+
                 "i18n.missing_photo" -> "A local photo is missing. Sync again before exporting."
+
                 "i18n.renew" ->
                     "We need to renew your access. Open Account and continue with your " +
-                    "provider."
+                        "provider."
+
                 "i18n.forbidden" -> "This account cannot sync."
+
                 "i18n.stale" -> "Another device saved changes. Sync again; your data is kept."
+
                 "i18n.upgrade_app" -> "Update this app: the cloud has data from a newer version."
+
                 "i18n.too_big" -> "The log exceeds the sync limit. Export a backup to keep it."
+
                 "i18n.rate" -> "Too many attempts. Wait a moment and sync again."
+
                 "i18n.unavailable" ->
                     "The service is unavailable right now. Try again; you do not need to " +
-                    "sign out."
+                        "sign out."
+
                 "i18n.not_backup" -> "This file is not a Coffee Dial backup."
+
                 "i18n.bad_version" -> "The backup does not have a valid version."
+
                 "i18n.newer_backup" -> "This backup is from a newer version. Update Coffee Dial."
+
                 "i18n.backup_damaged" -> "The backup is damaged or has incompatible fields."
+
                 "i18n.backup_invalid" -> "The backup contains invalid data."
+
                 "i18n.backup_photos" ->
                     "The backup does not include every photo. Sync before exporting."
+
                 "i18n.backup_size" -> "The backup exceeds the 10 MB limit."
+
                 "i18n.local_damaged" ->
                     "Local data has an incompatible or damaged format. It was not " +
-                    "changed."
+                        "changed."
+
                 "i18n.other_tab" -> "Data changed in another tab. Review it and try again."
+
                 "i18n.sync_changed" ->
                     "Data changed during sync. Your changes are saved; sync again."
+
                 "i18n.tab_changed" -> "Another tab changed the data. Sync again."
+
                 "i18n.shot_gone" -> "This shot no longer exists."
+
                 "i18n.bean_gone" -> "The coffee no longer exists."
+
                 "i18n.cup_gone" -> "The cup no longer exists."
+
                 "i18n.grinder_gone" -> "The grinder no longer exists."
+
                 "i18n.machine_gone" -> "The machine no longer exists."
+
                 "i18n.history_changed" -> "The log changed. Select the backup again to review it."
+
                 "i18n.saved_session_other" ->
                     "The saved session belongs to another account. Sign in again."
+
                 "i18n.renew_google_keep" ->
                     "Continue with Google again to renew access. Your data is kept."
+
                 "i18n.renew_provider_keep" ->
                     "Continue with your provider again to renew access. Your data is " +
-                    "kept."
+                        "kept."
+
                 "i18n.sign_in_expired" -> "The sign-in attempt expired. Try again."
+
                 "i18n.google_not_configured" ->
                     "Google is not configured for this version of Coffee Dial yet."
+
                 "i18n.could_not_sign_in_google" ->
                     "Could not sign in with Google. Check the connection and the app's " +
-                    "sign-in setup."
+                        "sign-in setup."
+
                 "i18n.could_not_open_browser" ->
                     "Could not open the browser. Install or enable one and try again."
+
                 "i18n.could_not_complete_web" -> "Could not finish web sign-in. Try again."
+
                 "i18n.apple_android_later" ->
                     "Apple on Android will be available once web sign-in is set up. You " +
-                    "can keep using the app without an account."
+                        "can keep using the app without an account."
+
                 "i18n.could_not_renew_google" ->
                     "Could not renew Google. Check the connection and try again."
+
                 "i18n.access_not_ready" -> "Sign-in is not available yet."
+
                 "i18n.provider_identity" -> "The provider did not return a valid identity."
+
                 "i18n.could_not_verify_access" -> "Could not verify access. Sign in again."
+
                 "i18n.could_not_open_google" -> "Could not open Google. Enable browser storage."
+
                 "i18n.apple_web_unavailable" -> "Sign in with Apple is not set up on the web"
+
                 "i18n.could_not_open_photos" -> "Could not open the photo picker."
+
                 "i18n.could_not_prepare_photo" ->
                     "Could not prepare the photo. Choose another image."
+
                 "i18n.could_not_open_files" -> "Could not open the file picker."
+
                 "i18n.could_not_save_file" -> "Could not save the file. Export it again."
+
                 "i18n.could_not_read_backup" ->
                     "Could not read the file. Choose a UTF-8 backup up to 10 MB."
+
                 "i18n.export_interrupted" -> "The export was interrupted. Try again."
+
                 "i18n.backup_exported" -> "Backup exported."
+
                 "i18n.read_interrupted" -> "The read was interrupted. Select the file again."
+
                 "i18n.backup_download_ready" -> "Backup ready to download."
+
                 "i18n.could_not_download" -> "Could not download the backup."
+
                 "i18n.photo_invalid" -> "Invalid photo."
+
                 "i18n.photo_too_big" -> "The photo is over 100 KB."
+
                 "i18n.photo_jpeg" -> "Invalid JPEG photo."
+
                 "i18n.photo_pick_limit" -> "Choose an image up to 20 MB."
+
                 "i18n.could_not_read_photo" ->
                     "Could not read the photo. Try JPEG or PNG."
+
                 "i18n.apple_not_configured" ->
                     "Apple is not set up for this version of Coffee Dial yet."
+
                 "i18n.apple_invalid_credential" ->
                     "Apple did not return a valid credential."
+
                 "i18n.could_not_sign_in_apple" ->
                     "Could not sign in with Apple. Check the device account and " +
-                    "try again."
+                        "try again."
+
                 "i18n.sign_in_google" -> "Sign in with Google."
+
                 "i18n.sign_in_google_again" -> "Sign in with Google again."
+
                 "i18n.account_changed_admin" -> "The account changed. Open Admin again."
+
                 else -> text
             }
         }

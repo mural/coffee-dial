@@ -179,7 +179,15 @@ fun PillarScreen(title: String, description: String, actions: List<Pair<String, 
     ) {
         Text(title, style = MaterialTheme.typography.headlineLarge)
         Text(description)
-        CoffeeSection(if (title == strings.navShots) strings.yourRecords else strings.exploreResults) {
+        CoffeeSection(
+            if (title ==
+                strings.navShots
+            ) {
+                strings.yourRecords
+            } else {
+                strings.exploreResults
+            }
+        ) {
             actions.forEachIndexed { index, (label, action) ->
                 if (index == 0) {
                     Button(onClick = action, modifier = Modifier.fillMaxWidth()) { Text(label) }

@@ -35,12 +35,14 @@ fun installBookooPermission(request: ((Boolean) -> Unit) -> Unit) {
     bookooPermissionRequest = request
 }
 
-fun bookooRuntimePermissions(): Array<String> =
-    if (Build.VERSION.SDK_INT >= 31) {
-        arrayOf(android.Manifest.permission.BLUETOOTH_SCAN, android.Manifest.permission.BLUETOOTH_CONNECT)
-    } else {
-        arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION)
-    }
+fun bookooRuntimePermissions(): Array<String> = if (Build.VERSION.SDK_INT >= 31) {
+    arrayOf(
+        android.Manifest.permission.BLUETOOTH_SCAN,
+        android.Manifest.permission.BLUETOOTH_CONNECT
+    )
+} else {
+    arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION)
+}
 
 actual fun bookooLink(): BookooLink = AndroidBookooLink()
 
@@ -125,7 +127,9 @@ private class AndroidBookooLink : BookooLink {
             }
         }
         scanCallback = callback
-        val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
+        val settings = ScanSettings.Builder().setScanMode(
+            ScanSettings.SCAN_MODE_LOW_LATENCY
+        ).build()
         try {
             scanner.startScan(null, settings, callback)
             scanning = true
@@ -141,9 +145,15 @@ private class AndroidBookooLink : BookooLink {
         name = foundName
         emit(BookooLinkStatus.Connecting)
         val callback = object : BluetoothGattCallback() {
-            override fun onConnectionStateChange(gatt: BluetoothGatt, gattStatus: Int, newState: Int) {
+            override fun onConnectionStateChange(
+                gatt: BluetoothGatt,
+                gattStatus: Int,
+                newState: Int
+            ) {
                 if (token != session) return
-                if (newState == BluetoothProfile.STATE_CONNECTED && gattStatus == BluetoothGatt.GATT_SUCCESS) {
+                if (newState == BluetoothProfile.STATE_CONNECTED &&
+                    gattStatus == BluetoothGatt.GATT_SUCCESS
+                ) {
                     gatt.discoverServices()
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     emit(BookooLinkStatus.Lost)
@@ -202,14 +212,18 @@ private class AndroidBookooLink : BookooLink {
 
     @SuppressLint("MissingPermission")
     private fun enableWeight(gatt: BluetoothGatt): Boolean {
-        val service = gatt.services.orEmpty().firstOrNull { it.uuid.matches(BookooScale.SERVICE) } ?: return false
+        val service =
+            gatt.services.orEmpty().firstOrNull { it.uuid.matches(BookooScale.SERVICE) }
+                ?: return false
         val weightChar = service.characteristics.orEmpty()
             .firstOrNull { it.uuid.matches(BookooScale.WEIGHT) } ?: return false
-        command = service.characteristics.orEmpty().firstOrNull { it.uuid.matches(BookooScale.COMMAND) }
+        command =
+            service.characteristics.orEmpty().firstOrNull { it.uuid.matches(BookooScale.COMMAND) }
         val props = command?.properties ?: 0
         writeType = when {
             props and BluetoothGattCharacteristic.PROPERTY_WRITE != 0 ->
                 BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+
             else -> BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
         }
         if (!gatt.setCharacteristicNotification(weightChar, true)) return false
@@ -249,7 +263,13 @@ private class AndroidBookooLink : BookooLink {
             link.writeCharacteristic(target)
         }
         if (!started) return
-        if (writeType == BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE) drain() else writing = true
+        if (writeType ==
+            BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+        ) {
+            drain()
+        } else {
+            writing = true
+        }
     }
 
     @SuppressLint("MissingPermission")
@@ -295,10 +315,9 @@ private class AndroidBookooLink : BookooLink {
 
     private var scanCallback: ScanCallback? = null
 
-    private fun Context.permissionsGranted(): Boolean =
-        bookooRuntimePermissions().all {
-            checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
-        }
+    private fun Context.permissionsGranted(): Boolean = bookooRuntimePermissions().all {
+        checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
+    }
 
     private fun Context.bluetoothAdapter(): BluetoothAdapter? =
         (getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter

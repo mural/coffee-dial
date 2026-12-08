@@ -3,9 +3,9 @@ package com.coffeedial.domain
 import com.coffeedial.backup.BackupFormat
 import com.coffeedial.data.SnapshotRepository
 import com.coffeedial.data.SnapshotStore
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class ManualAmountTest {
     @Test
@@ -25,7 +25,9 @@ class ManualAmountTest {
         assertEquals(999.0, backup.shots.single().milk)
         assertEquals(257.0, backup.shots.single().extraWater)
         val recipe = repo.history.value.single().asRecipe("recipe", "Manual")
-        val restored = BackupFormat.decode(BackupFormat.encode(backup.copy(recipes = listOf(recipe))))
+        val restored = BackupFormat.decode(
+            BackupFormat.encode(backup.copy(recipes = listOf(recipe)))
+        )
         assertEquals(999.0, restored.recipes.single().milk)
     }
 }

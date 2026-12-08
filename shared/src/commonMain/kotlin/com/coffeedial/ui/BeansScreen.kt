@@ -308,7 +308,9 @@ fun BeansScreen(
                     submitted = true
                     if (draft.errors().isEmpty()) onSaveBean(editingId, draft) { closeEditor() }
                 }) { Text(strings.actionSave) }
-                TextButton(onClick = { closeEditor() }, enabled = !saving) { Text(strings.actionCancel) }
+                TextButton(onClick = {
+                    closeEditor()
+                }, enabled = !saving) { Text(strings.actionCancel) }
             }
         }
     }
@@ -325,7 +327,12 @@ fun BeansScreen(
 }
 
 @Composable
-internal fun BeanPhotoImage(photo: BeanPhoto?, side: Int, description: String? = null, onClick: () -> Unit) {
+internal fun BeanPhotoImage(
+    photo: BeanPhoto?,
+    side: Int,
+    description: String? = null,
+    onClick: () -> Unit
+) {
     val strings = LocalStrings.current
     val bitmap = remember(photo) {
         runCatching {
