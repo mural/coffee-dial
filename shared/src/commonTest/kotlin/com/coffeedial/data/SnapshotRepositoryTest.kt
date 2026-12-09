@@ -17,6 +17,22 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 
 class SnapshotRepositoryTest {
+    @Test fun tagsPersistAcrossReopenUpdateAndBackup() = runTest {
+        val store = Store()
+        val repo = SnapshotRepository.open(store)
+        repo.save(ShotDraft(tags = listOf(" Andrea ", "Desayuno")))
+        assertEquals(
+            listOf("Andrea", "Desayuno"),
+            SnapshotRepository.open(store).history.value.single().tags
+        )
+        val shot = repo.history.value.single()
+        repo.update(shot.id, ShotDraft())
+        assertEquals(
+            emptyList(),
+            BackupFormat.decode(repo.exportBackup()).shots.single().tags
+        )
+    }
+
     @Test fun foamPersistsAcrossReopenUpdateAndBackup() = runTest {
         val store = Store()
         val repo = SnapshotRepository.open(store)

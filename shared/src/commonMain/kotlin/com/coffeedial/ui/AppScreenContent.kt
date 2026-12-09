@@ -84,6 +84,8 @@ internal fun AppScreenContent(
     onFavorite: (Shot, DialInContext) -> Unit,
     onRetry: () -> Unit,
     onSelectStyle: (String?) -> Unit,
+    tagQuery: String = "",
+    onTagQuery: (String) -> Unit = {},
     onChooseDefault: (String, String?) -> Unit,
     selectedBeanId: String?,
     detailOrigin: String,
@@ -772,6 +774,8 @@ internal fun AppScreenContent(
                 loadError = loadError,
                 userName = userName,
                 onSelectStyle = onSelectStyle,
+                tagQuery = tagQuery,
+                onTagQuery = onTagQuery,
                 onOpenDialIn = {
                     onUpdateAssistantOrigin("home")
                     onUpdateSelectedId(shots.orEmpty().firstOrNull()?.id)

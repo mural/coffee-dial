@@ -21,7 +21,7 @@ fun Shot.toDraft(): ShotDraft = ShotDraft(
     extraWater = extraWater?.toString().orEmpty(), style = style.orEmpty(),
     cup = cup.orEmpty(), firstDrop = firstDrop?.toString().orEmpty(), taste = taste,
     dialIn = dialIn, machineId = machineId, cupId = cupId,
-    grinder = grinder.orEmpty(), grinderId = grinderId, milkFoam = milkFoam
+    grinder = grinder.orEmpty(), grinderId = grinderId, milkFoam = milkFoam, tags = tags
 )
 
 fun dialInAdvice(

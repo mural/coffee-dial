@@ -2,7 +2,7 @@
 export const emptyBackup = () => ({ format: 'coffee-dial-backup', schemaVersion: 1, exportedAt: new Date().toISOString(), beans: [], shots: [], machines: [], cups: [], grinders: [], recipes: [] });
 export const emptySync = () => ({ protocol: 2, revision: 0, backup: emptyBackup(), deleted: { beans: [], shots: [], machines: [], cups: [], grinders: [], recipes: [], brewDefaults: [] } });
 export function validateBackup(b) {
-  if (!b || b.format !== 'coffee-dial-backup' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(b.schemaVersion) || !Number.isFinite(Date.parse(b.exportedAt))) throw new Error('invalid_backup');
+  if (!b || b.format !== 'coffee-dial-backup' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].includes(b.schemaVersion) || !Number.isFinite(Date.parse(b.exportedAt))) throw new Error('invalid_backup');
   const text = (v, max = 10000) => typeof v === 'string' && v.length <= max;
   const id = v => text(v, 200) && v.trim().length > 0;
   const positive = v => typeof v === 'number' && Number.isFinite(v) && v > 0;
@@ -56,6 +56,20 @@ export function validateBackup(b) {
   if (b.grinders.some(x => (x.adjustmentMode != null && (b.schemaVersion < 16 || !['TURNS', 'CLICKS', 'STEPLESS', 'MACRO_MICRO', 'FREE'].includes(x.adjustmentMode))) || (x.calibration != null && (b.schemaVersion < 16 || typeof x.calibration !== 'string' || x.calibration.length > 1000)))) throw new Error('invalid_grinder_profile');
   if (b.cups.some(x => x.photo != null && (b.schemaVersion < 18 || typeof x.photo !== 'object' || !/^[a-f0-9-]{36}$/.test(x.photo.id) || x.photo.jpeg != null))) throw new Error('invalid_photo');
   if (b.scales.some(x => b.schemaVersion < 19 || !text(x.name, 200) || !x.name.trim() || (x.brandModel !== undefined && !text(x.brandModel, 200)) || (x.notes !== undefined && !text(x.notes, 2000)))) throw new Error('invalid_scale');
+  const tagsOk = shot => {
+    if (shot.tags == null) return true;
+    if (!Array.isArray(shot.tags) || shot.tags.length > 12) return false;
+    if (b.schemaVersion < 20 && shot.tags.length > 0) return false;
+    const seen = new Set();
+    for (const tag of shot.tags) {
+      if (typeof tag !== 'string' || !tag.trim() || tag !== tag.trim() || tag.length > 40 || /\s{2,}/.test(tag)) return false;
+      const key = tag.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+    }
+    return true;
+  };
+  if (b.shots.some(shot => !tagsOk(shot))) throw new Error('invalid_shot_tags');
   const grinderIds = new Set(b.grinders.map(x => x.id));
   if (b.schemaVersion < 12) delete b.brewDefaults;
   if (b.shots.some(x => (x.machineId != null || x.cupId != null) && b.schemaVersion < 9 ||

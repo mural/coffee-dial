@@ -2,6 +2,7 @@
 
 package com.coffeedial
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.coffeedial.auth.WasmAuthRepository
@@ -63,9 +64,12 @@ fun main() {
                 }
             val authRepository = WasmAuthRepository()
             ComposeViewport("app") {
+                LaunchedEffect(Unit) {
+                    // Keep the shell loading line until the first frame is composed.
+                    CoffeeBrowser.ready()
+                }
                 App(repository, files, authRepository, localWeb = false)
             }
-            CoffeeBrowser.ready()
         } catch (error: Exception) {
             println("Coffee Dial startup: ${error.stackTraceToString()}")
             CoffeeBrowser.failed()

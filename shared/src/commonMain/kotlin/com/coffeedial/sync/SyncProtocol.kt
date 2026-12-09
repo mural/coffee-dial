@@ -452,6 +452,7 @@ private val shotFields = listOf(
     FieldSource("Vínculo de molinillo") { it.grinderId },
     FieldSource("Primera gota") { it.firstDrop?.toString() },
     FieldSource("Notas") { it.notes },
+    FieldSource("Etiquetas") { it.tags.joinToString(", ").ifBlank { null } },
     FieldSource("Puntuación") { it.rating.toString() },
     FieldSource("Sabor") { it.taste?.let { taste -> taste.toString() } },
     FieldSource("Ajuste") { it.dialIn?.toString() }

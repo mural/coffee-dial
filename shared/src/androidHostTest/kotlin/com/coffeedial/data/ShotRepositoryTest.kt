@@ -14,6 +14,23 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 class ShotRepositoryTest {
+    @Test fun tagsPersistAcrossReopenUpdateAndBackup() = runBlocking {
+        JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
+            CoffeeDatabase.Schema.create(driver)
+            val repo = ShotRepository(driver)
+            repo.save(ShotDraft(tags = listOf(" Andrea ", "Desayuno", "andrea")))
+            val shot = ShotRepository(driver).history.first().single()
+            assertEquals(listOf("Andrea", "Desayuno"), shot.tags)
+            repo.update(shot.id, ShotDraft())
+            assertEquals(emptyList(), repo.history.first().single().tags)
+            repo.update(shot.id, ShotDraft(tags = listOf("Oficina")))
+            assertEquals(
+                listOf("Oficina"),
+                com.coffeedial.backup.BackupFormat.decode(repo.exportBackup()).shots.single().tags
+            )
+        }
+    }
+
     @Test fun foamPersistsAcrossReopenUpdateAndBackup() = runBlocking {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
             CoffeeDatabase.Schema.create(driver)

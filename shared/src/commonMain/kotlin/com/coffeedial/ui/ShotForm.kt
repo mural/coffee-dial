@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
@@ -27,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.coffeedial.domain.Bean
@@ -35,6 +37,7 @@ import com.coffeedial.domain.Grinder
 import com.coffeedial.domain.Machine
 import com.coffeedial.domain.ShotDraft
 import com.coffeedial.domain.decimal
+import com.coffeedial.domain.normalizeShotTags
 import com.coffeedial.domain.prepareDrinks
 import com.coffeedial.ui.CoffeeButton as Button
 import com.coffeedial.ui.CoffeeTextButton as TextButton
@@ -547,6 +550,7 @@ fun ShotFormContent(
                     null
                 }
             )
+            TagEditor(draft.tags, errors["tags"], !saving) { onChange(draft.copy(tags = it)) }
         }
 
         TasteProfileEditor(draft.taste, enabled = !saving) {
@@ -571,6 +575,55 @@ fun ShotFormContent(
             )
         }
     }
+}
+
+@Composable
+private fun TagEditor(
+    tags: List<String>,
+    error: String?,
+    enabled: Boolean,
+    onChange: (List<String>) -> Unit
+) {
+    val strings = LocalStrings.current
+    var pending by rememberSaveable { mutableStateOf("") }
+    fun commit(raw: String) {
+        val pieces = raw.split(',', '\n')
+        val finished = pieces.dropLast(1)
+        onChange(normalizeShotTags(tags + finished))
+        pending = pieces.last()
+    }
+    if (tags.isNotEmpty()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            tags.forEach { tag ->
+                FilterChip(
+                    selected = true,
+                    onClick = { onChange(tags.filterNot { it.equals(tag, ignoreCase = true) }) },
+                    enabled = enabled,
+                    label = { Text(tag) }
+                )
+            }
+        }
+    }
+    OutlinedTextField(
+        value = pending,
+        onValueChange = { value ->
+            if (value.contains(',') || value.contains('\n')) commit(value) else pending = value
+        },
+        label = { Text(strings.tags) },
+        placeholder = { Text(strings.tagsHint) },
+        enabled = enabled,
+        singleLine = true,
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = {
+            if (pending.isNotBlank()) {
+                onChange(normalizeShotTags(tags + pending))
+                pending = ""
+            }
+        }),
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @Composable

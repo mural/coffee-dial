@@ -88,7 +88,8 @@ data class BackupShotV1(
     val cupId: String? = null,
     val grinder: String? = null,
     val grinderId: String? = null,
-    val milkFoam: com.coffeedial.domain.MilkFoam? = null
+    val milkFoam: com.coffeedial.domain.MilkFoam? = null,
+    val tags: List<String> = emptyList()
 )
 
 class BackupException(message: String, cause: Throwable? = null) :
@@ -96,7 +97,7 @@ class BackupException(message: String, cause: Throwable? = null) :
 
 object BackupFormat {
     const val MAX_BYTES = 10 * 1024 * 1024
-    const val CURRENT_VERSION = 19
+    const val CURRENT_VERSION = 20
     const val FORMAT = "coffee-dial-backup"
     private val json = Json {
         prettyPrint = true
@@ -157,7 +158,8 @@ object BackupFormat {
                 throw BackupException("i18n.newer_backup")
             }
             val rawBackup = when (version) {
-                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 -> json.decodeFromJsonElement(
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+                20 -> json.decodeFromJsonElement(
                     BackupV1.serializer(),
                     root
                 )
@@ -378,6 +380,10 @@ object BackupFormat {
                     )
             )
             valid(it.notes.length <= 1_000_000 && it.rating in 1..5)
+            valid(
+                com.coffeedial.domain.shotTagsAreValid(it.tags) &&
+                    (backup.schemaVersion >= 20 || it.tags.isEmpty())
+            )
         }
     }
 }

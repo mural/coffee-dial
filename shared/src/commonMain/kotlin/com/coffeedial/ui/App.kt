@@ -48,6 +48,7 @@ import com.coffeedial.domain.Recipe
 import com.coffeedial.domain.Shot
 import com.coffeedial.domain.ShotDraft
 import com.coffeedial.domain.ShotTimer
+import com.coffeedial.domain.matchesTagSearch
 import com.coffeedial.domain.newShot
 import com.coffeedial.domain.toDraft
 import com.coffeedial.sync.SyncEngine
@@ -95,6 +96,7 @@ fun App(
     var loadError by remember { mutableStateOf(false) }
     var retry by remember { mutableIntStateOf(0) }
     var selectedStyle by rememberSaveable { mutableStateOf<String?>(null) }
+    var tagQuery by rememberSaveable { mutableStateOf("") }
     val styleOptions = shots.orEmpty().map { it.style.orEmpty().trim() }
         .distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
     LaunchedEffect(styleOptions) {
@@ -105,7 +107,8 @@ fun App(
         }
     }
     val filteredShots = shots.orEmpty().filter {
-        selectedStyle == null || it.style.orEmpty().trim().lowercase() == selectedStyle
+        (selectedStyle == null || it.style.orEmpty().trim().lowercase() == selectedStyle) &&
+            it.matchesTagSearch(tagQuery)
     }
     var saving by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<String?>(null) }
@@ -374,6 +377,8 @@ fun App(
                                 onFavorite = ::favorite,
                                 onRetry = { retry++ },
                                 onSelectStyle = { selectedStyle = it },
+                                tagQuery = tagQuery,
+                                onTagQuery = { tagQuery = it },
                                 onChooseDefault = ::chooseDefault,
                                 selectedBeanId = selectedBeanId,
                                 detailOrigin = detailOrigin,

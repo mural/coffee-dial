@@ -127,6 +127,11 @@ fun ShotDetail(
         shot.style?.takeIf { it.isNotBlank() }?.let { style ->
             item { ReadOnlyChip(strings.knownDrinkName(style)) }
         }
+        if (shot.tags.isNotEmpty()) {
+            item {
+                Text(shot.tags.joinToString(" · "), color = MaterialTheme.colorScheme.primary)
+            }
+        }
         item {
             DrinkCupChart(
                 shot.dose,

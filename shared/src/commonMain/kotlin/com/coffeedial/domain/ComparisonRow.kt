@@ -52,6 +52,7 @@ fun compareShots(shots: List<Shot>, strings: AppStrings = SpanishStrings): List<
         sensory(strings.body) { it.taste?.body },
         sensory(strings.acidity) { it.taste?.acidity },
         sensory(strings.bitterness) { it.taste?.bitterness },
-        row(strings.notes) { text(it.notes) }
+        row(strings.notes) { text(it.notes) },
+        row(strings.tags) { it.tags.joinToString(", ").ifBlank { strings.notRecorded } }
     )
 }

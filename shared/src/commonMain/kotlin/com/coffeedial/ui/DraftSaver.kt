@@ -19,7 +19,8 @@ internal val DraftSaver = Saver<ShotDraft, List<String>>(
             it.cupId.orEmpty(),
             it.grinder,
             it.grinderId.orEmpty(),
-            it.milkFoam?.name.orEmpty()
+            it.milkFoam?.name.orEmpty(),
+            Json.encodeToString(it.tags)
         )
     },
     restore = {
@@ -40,7 +41,10 @@ internal val DraftSaver = Saver<ShotDraft, List<String>>(
             grinderId = it.getOrNull(20)?.takeIf { value -> value.isNotEmpty() },
             milkFoam = it.getOrNull(21)?.takeIf { value ->
                 value.isNotEmpty()
-            }?.let(MilkFoam::valueOf)
+            }?.let(MilkFoam::valueOf),
+            tags = it.getOrNull(22)?.takeIf { value -> value.isNotEmpty() }?.let { value ->
+                Json.decodeFromString<List<String>>(value)
+            }.orEmpty()
         )
     }
 )

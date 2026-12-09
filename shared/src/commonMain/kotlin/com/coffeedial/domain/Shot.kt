@@ -150,7 +150,8 @@ data class Shot(
     val cupId: String? = null,
     val grinder: String? = null,
     val grinderId: String? = null,
-    val milkFoam: MilkFoam? = null
+    val milkFoam: MilkFoam? = null,
+    val tags: List<String> = emptyList()
 ) {
     val ratio: Double get() = output / dose
 }
@@ -177,7 +178,8 @@ data class ShotDraft(
     val cupId: String? = null,
     val grinder: String = "",
     val grinderId: String? = null,
-    val milkFoam: MilkFoam? = null
+    val milkFoam: MilkFoam? = null,
+    val tags: List<String> = emptyList()
 ) {
     fun errors(strings: AppStrings = SpanishStrings): Map<String, String> = buildMap {
         if (beanName.isBlank()) put("beanName", strings.errBeanName)
@@ -206,6 +208,7 @@ data class ShotDraft(
             put("extraWater", strings.errWater)
         }
         if (style.length > 100) put("style", strings.errStyleLength)
+        if (!shotTagsAreValid(normalizeShotTags(tags))) put("tags", strings.errTags)
         if (dialIn?.isValid() == false) put("dialIn", strings.errDialIn)
         if (taste?.isValid() == false) put("taste", strings.errTaste)
         if (rating !in 1..5) put("rating", strings.errRating)

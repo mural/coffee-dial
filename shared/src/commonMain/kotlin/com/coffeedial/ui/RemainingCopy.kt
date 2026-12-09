@@ -107,6 +107,10 @@ interface RemainingCopy {
     val addSavedCup: String
     val howItTasted: String
     val notesOptional: String
+    val tags: String
+    val tagsHint: String
+    val searchTags: String
+    val noShotsForTags: String
     val ratingQuestion: String
     val nextAttempt: String
     val checkMarkedFields: String
@@ -330,6 +334,7 @@ interface RemainingCopy {
     val errMilk: String
     val errWater: String
     val errStyleLength: String
+    val errTags: String
     val errDialIn: String
     val errTaste: String
     val errRating: String

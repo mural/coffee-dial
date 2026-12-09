@@ -169,6 +169,13 @@ internal fun ShotCard(shot: Shot, onRepeat: (() -> Unit)? = null, onClick: () ->
                 )
             }
 
+            if (shot.tags.isNotEmpty()) {
+                Text(
+                    shot.tags.joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             shot.milkFoam?.let {
                 Text(
                     strings.foamLabelText(it.label(strings)),

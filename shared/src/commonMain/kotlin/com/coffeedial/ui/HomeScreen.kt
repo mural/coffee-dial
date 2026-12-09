@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -42,6 +43,8 @@ fun HomeScreen(
     loadError: Boolean,
     userName: String? = null,
     onSelectStyle: (String?) -> Unit,
+    tagQuery: String = "",
+    onTagQuery: (String) -> Unit = {},
     onNewShot: () -> Unit,
     onRepeatShot: ((Shot) -> Unit)? = null,
     onOpenTimer: () -> Unit = {},
@@ -204,6 +207,16 @@ fun HomeScreen(
 
                 if (screen == "history" && shots.isNotEmpty()) {
                     item {
+                        OutlinedTextField(
+                            value = tagQuery,
+                            onValueChange = onTagQuery,
+                            label = { Text(strings.searchTags) },
+                            placeholder = { Text(strings.tagsHint) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    item {
                         Text(strings.styleLabel, style = MaterialTheme.typography.titleMedium)
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -233,7 +246,13 @@ fun HomeScreen(
                     }
                     if (filteredShots.isEmpty()) {
                         item {
-                            Text(strings.noShotsWithStyle)
+                            Text(
+                                if (tagQuery.isNotBlank()) {
+                                    strings.noShotsForTags
+                                } else {
+                                    strings.noShotsWithStyle
+                                }
+                            )
                         }
                     }
                 }

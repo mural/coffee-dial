@@ -31,7 +31,10 @@ import com.coffeedial.domain.Shot
 import com.coffeedial.domain.ShotDraft
 import com.coffeedial.domain.TasteProfile
 import com.coffeedial.domain.decimal
+import com.coffeedial.domain.decodeShotTags
+import com.coffeedial.domain.encodeShotTags
 import com.coffeedial.domain.fromTenPointScale
+import com.coffeedial.domain.normalizeShotTags
 import com.coffeedial.photos.BeanPhoto
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -86,7 +89,8 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 cupId = it.cup_id,
                 grinder = it.grinder,
                 grinderId = it.grinder_id,
-                milkFoam = it.milk_foam?.let(com.coffeedial.domain.MilkFoam::valueOf)
+                milkFoam = it.milk_foam?.let(com.coffeedial.domain.MilkFoam::valueOf),
+                tags = decodeShotTags(it.tags)
             )
         }
     }
@@ -292,7 +296,8 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 cup_id = linked.cupId,
                 grinder = linked.grinder,
                 grinder_id = linked.grinderId,
-                milk_foam = draft.milkFoam?.name
+                milk_foam = draft.milkFoam?.name,
+                tags = encodeShotTags(draft.tags)
             )
         }
     }
@@ -351,6 +356,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 linked.grinder,
                 linked.grinderId,
                 draft.milkFoam?.name,
+                encodeShotTags(draft.tags),
                 id
             )
         }
@@ -571,7 +577,8 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 cupId = it.cup_id,
                 grinder = it.grinder,
                 grinderId = it.grinder_id,
-                milkFoam = it.milk_foam?.let(com.coffeedial.domain.MilkFoam::valueOf)
+                milkFoam = it.milk_foam?.let(com.coffeedial.domain.MilkFoam::valueOf),
+                tags = decodeShotTags(it.tags)
             )
         },
         scales = queries.allScales().executeAsList().map {
@@ -871,7 +878,8 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
             cup_id = shot.cupId,
             grinder = shot.grinder,
             grinder_id = shot.grinderId,
-            milk_foam = shot.milkFoam?.name
+            milk_foam = shot.milkFoam?.name,
+            tags = encodeShotTags(shot.tags)
         )
     }
 }

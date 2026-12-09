@@ -228,6 +228,26 @@ test('cup photos require v18 and contain only a valid reference', async () => {
   await assert.rejects(updateSync(new Store(), request(0, b)), /invalid_photo/);
 });
 
+test('shot tags v20 persist, reject invalid text, and refuse a downgrade', async () => {
+  const storage = new Store();
+  const legacy = backup();
+  await updateSync(storage, request(0, legacy));
+  const value = { ...backup(), schemaVersion: 20 };
+  value.shots[0].tags = ['Andrea', 'Desayuno'];
+  const saved = await updateSync(storage, request(1, value));
+  assert.deepEqual(saved.backup.shots[0].tags, ['Andrea', 'Desayuno']);
+  const invalid = structuredClone(value);
+  invalid.shots[0].tags = ['x'.repeat(41)];
+  await assert.rejects(updateSync(storage, request(2, invalid)), /invalid_shot_tags/);
+  invalid.shots[0].tags = ['Andrea', 'andrea'];
+  await assert.rejects(updateSync(storage, request(2, invalid)), /invalid_shot_tags/);
+  const downgraded = structuredClone(value);
+  downgraded.schemaVersion = 19;
+  await assert.rejects(updateSync(storage, request(2, downgraded)), /invalid_shot_tags/);
+  delete downgraded.shots[0].tags;
+  await assert.rejects(updateSync(storage, request(2, downgraded)), /backup_upgrade_required/);
+});
+
 test('scales v19 validate, persist and keep deletion tombstones', async () => {
   const b = backup(); b.schemaVersion = 19;
   b.scales = [{id:'scale', name:'Themis Ultra', brandModel:'BOOKOO', notes:'Manual'}];

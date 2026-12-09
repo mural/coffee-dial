@@ -24,6 +24,7 @@ import com.coffeedial.domain.Recipe
 import com.coffeedial.domain.Shot
 import com.coffeedial.domain.ShotDraft
 import com.coffeedial.domain.decimal
+import com.coffeedial.domain.normalizeShotTags
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -147,7 +148,8 @@ class SnapshotRepository private constructor(
                     machineId = it.machineId,
                     cupId = it.cupId,
                     grinder = it.grinder,
-                    grinderId = it.grinderId, milkFoam = it.milkFoam
+                    grinderId = it.grinderId, milkFoam = it.milkFoam,
+                    tags = it.tags
                 )
             }
         machines.value =
@@ -266,7 +268,8 @@ class SnapshotRepository private constructor(
             grinder = draft.grinder.trim().ifBlank {
                 null
             },
-            grinderId = draft.grinderId, milkFoam = draft.milkFoam
+            grinderId = draft.grinderId, milkFoam = draft.milkFoam,
+            tags = normalizeShotTags(draft.tags)
         ).let { shot ->
             val linked = resolveEquipment(
                 shot.machineId,
