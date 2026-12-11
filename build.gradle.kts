@@ -6,6 +6,7 @@ plugins {
     id("com.android.application") version "9.3.1" apply false
     id("com.android.kotlin.multiplatform.library") version "9.3.1" apply false
     id("app.cash.sqldelight") version "2.4.0" apply false
+    id("org.jetbrains.kotlinx.kover") version "0.9.8" apply false
 }
 
 val ktlint by configurations.creating {

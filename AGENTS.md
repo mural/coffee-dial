@@ -74,12 +74,14 @@ Checks según lo que cambió:
 ./gradlew :shared:testAndroidHostTest
 ./gradlew :shared:verifySqlDelightMigration
 ./gradlew :shared:iosSimulatorArm64Test
+./gradlew :shared:koverHtmlReport
 ./gradlew :androidApp:lintDebug
 npm test --prefix web
+npm run test:e2e --prefix web
 npm ci --prefix auth-service && npm test --prefix auth-service && npm run check --prefix auth-service
 ```
 
-`:shared:testAndroidHostTest` usa SQLite en la JVM, sin emulador. Los tests de `web/` cubren el adaptador con fake-indexeddb; no reemplazan abrir el navegador. `npm run check` hace el dry-run de Wrangler y no publica.
+`:shared:testAndroidHostTest` usa SQLite en la JVM, sin emulador. `:shared:iosSimulatorArm64Test` corre también los tests de UI Compose compartida (`ShotFormTest`, `AppFlowTest`, `ScreenFlowTest`). `:shared:koverHtmlReport` genera el reporte de cobertura JVM en `shared/build/reports/kover/html/index.html`. Los tests unitarios de `web/` cubren el adaptador con fake-indexeddb; `npm run test:e2e --prefix web` corre el smoke test Playwright contra el dist Wasm (`./gradlew :shared:wasmJsBrowserDistribution`). `npm run check` hace el dry-run de Wrangler y no publica. Para correr la suite local en un paso: `./scripts/verify.sh` (`./scripts/verify.sh --e2e` incluye Wasm + Playwright).
 
 Publicar, solo si se pidió: primero `npm run deploy` en `auth-service`, después el Worker de `web/wrangler.jsonc`, y entonces las apps nativas. Comprobar que `/health` responde ready y que `/api/sync` sin Bearer responde 401, también si el request trae un email. No escribir datos reales como prueba.
 
