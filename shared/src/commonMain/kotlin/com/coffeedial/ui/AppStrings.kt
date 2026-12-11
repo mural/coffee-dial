@@ -158,6 +158,9 @@ interface AppStrings : RemainingCopy {
 
     val newShotTitle: String
     val editShotTitle: String
+    val shotModeSimple: String
+    val shotModePro: String
+    val shotModeSimpleHint: String
     val saveShotLabel: String
     val manageBeans: String
     val manageMachines: String
@@ -479,6 +482,10 @@ object SpanishStrings : AppStrings {
 
     override val newShotTitle = "Nuevo shot"
     override val editShotTitle = "Editar shot"
+    override val shotModeSimple = "Simple"
+    override val shotModePro = "Pro"
+    override val shotModeSimpleHint =
+        "Registro rápido: elegí tu café y ajustá dosis, salida, tiempo y bebida. Podés pasar a Pro cuando quieras sin perder valores."
     override val saveShotLabel = "Guardar shot"
     override val manageBeans = "Gestionar cafés"
     override val manageMachines = "Gestionar máquinas"
@@ -1691,6 +1698,10 @@ object EnglishStrings : AppStrings {
 
     override val newShotTitle = "New shot"
     override val editShotTitle = "Edit shot"
+    override val shotModeSimple = "Simple"
+    override val shotModePro = "Pro"
+    override val shotModeSimpleHint =
+        "Quick log: pick your beans and dial dose, yield, time, and drink. Switch to Pro anytime without losing values."
     override val saveShotLabel = "Save shot"
     override val manageBeans = "Manage beans"
     override val manageMachines = "Manage machines"

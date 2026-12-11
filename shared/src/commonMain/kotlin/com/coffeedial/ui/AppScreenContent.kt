@@ -92,7 +92,9 @@ internal fun AppScreenContent(
     beanEditId: String?,
     onUpdateSelectedBeanId: (String?) -> Unit,
     onUpdateDetailOrigin: (String) -> Unit,
-    onUpdateBeanEditId: (String?) -> Unit
+    onUpdateBeanEditId: (String?) -> Unit,
+    simpleShotMode: Boolean = true,
+    onUpdateSimpleShotMode: (Boolean) -> Unit = {}
 ) {
     val strings = LocalStrings.current
     fun saveBean(beanId: String?, draft: BeanDraft, onSaved: () -> Unit = {}) {
@@ -634,6 +636,8 @@ internal fun AppScreenContent(
             saving = saving,
             saveError = saveError,
             isEditing = screen == "edit",
+            simpleMode = simpleShotMode,
+            onSimpleModeChange = onUpdateSimpleShotMode,
             history = shots.orEmpty(),
             onOpenTimer = {
                 onUpdateTimerOrigin(screen)

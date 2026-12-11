@@ -83,6 +83,7 @@ fun App(
     var detailOrigin by rememberSaveable { mutableStateOf("history") }
     var beanEditId by rememberSaveable { mutableStateOf<String?>(null) }
     var draft by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(ShotDraft()) }
+    var simpleShotMode by rememberSaveable { mutableStateOf(true) }
     var shots by remember { mutableStateOf<List<Shot>?>(null) }
     var brewDefaults by remember { mutableStateOf<List<BrewDefault>>(emptyList()) }
     var machines by remember { mutableStateOf<List<Machine>>(emptyList()) }
@@ -385,7 +386,9 @@ fun App(
                                 beanEditId = beanEditId,
                                 onUpdateSelectedBeanId = { selectedBeanId = it },
                                 onUpdateDetailOrigin = { detailOrigin = it },
-                                onUpdateBeanEditId = { beanEditId = it }
+                                onUpdateBeanEditId = { beanEditId = it },
+                                simpleShotMode = simpleShotMode,
+                                onUpdateSimpleShotMode = { simpleShotMode = it }
                             )
                         }
                     }
