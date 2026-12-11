@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { brewHistory, findRecipes, listCoffees, loadBackup } from "./backup.js";
+import { brewHistory, findRecipes, listCoffees } from "./backup.js";
+import { loadDiary } from "./diary.js";
 
 const readOnly = {
   readOnlyHint: true,
@@ -12,10 +13,10 @@ const readOnly = {
 function answer(read) {
   return async (args) => {
     try {
-      const diary = loadBackup(process.env.COFFEE_DIAL_BACKUP);
+      const diary = await loadDiary();
       return { content: [{ type: "text", text: JSON.stringify(read(diary, args)) }] };
     } catch (error) {
-      const message = error instanceof Error ? error.message : "No pude leer la exportación.";
+      const message = error instanceof Error ? error.message : "No pude leer el diario.";
       return { isError: true, content: [{ type: "text", text: message }] };
     }
   };
@@ -29,7 +30,7 @@ export function createServer() {
     {
       title: "Cafés",
       description:
-        "Lista los cafés de una exportación local de Coffee Dial. Devuelve nombre, tostador, origen, proceso y cuántas extracciones tiene cada uno. No incluye fotos ni el historial.",
+        "Lista los cafés de la copia sincronizada de Coffee Dial. Devuelve nombre, tostador, origen, proceso y cuántas extracciones tiene cada uno. No incluye fotos ni el historial. La respuesta trae la revisión de esa copia.",
       inputSchema: {
         includeArchived: z
           .boolean()
@@ -46,7 +47,7 @@ export function createServer() {
     {
       title: "Extracciones",
       description:
-        "Devuelve extracciones de la exportación, de la más nueva a la más vieja. Se puede filtrar por café (nombre, tostador, origen, proceso o id) y por fecha. Cada una trae dosis, salida, relación, tiempo, molienda, puntaje, notas, etiquetas y perfil. Las horas están en UTC. Los datos son los del archivo exportado, no los del teléfono en vivo.",
+        "Devuelve extracciones de la copia sincronizada, de la más nueva a la más vieja. Se puede filtrar por café (nombre, tostador, origen, proceso o id) y por fecha. Cada una trae dosis, salida, relación, tiempo, molienda, puntaje, notas, etiquetas y perfil. Las horas están en UTC. Si el teléfono todavía no sincronizó, esa extracción no está.",
       inputSchema: {
         coffee: z
           .string()
@@ -80,7 +81,7 @@ export function createServer() {
     {
       title: "Receta",
       description:
-        "Busca recetas guardadas en la exportación por nombre, café, tostador o id. Una receta es la configuración para preparar: no tiene el tiempo ni la evaluación de una extracción.",
+        "Busca recetas guardadas en la copia sincronizada por nombre, café, tostador o id. Una receta es la configuración para preparar: no tiene el tiempo ni la evaluación de una extracción.",
       inputSchema: {
         query: z
           .string()

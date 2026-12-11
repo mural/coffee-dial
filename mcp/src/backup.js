@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 export const FORMAT = "coffee-dial-backup";
 export const MIN_SCHEMA = 1;
 export const MAX_SCHEMA = 20;
@@ -8,23 +6,8 @@ const DEFAULT_LIMIT = 5;
 const MAX_LIMIT = 30;
 const MAX_NOTE = 1000;
 
-export function loadBackup(path) {
-  if (!path) {
-    throw new Error(
-      "Falta COFFEE_DIAL_BACKUP. Indicá la ruta de una exportación JSON hecha desde Cuenta.",
-    );
-  }
-  let text;
-  try {
-    text = readFileSync(path, "utf8");
-  } catch {
-    throw new Error(`No pude leer la exportación en ${path}.`);
-  }
-  return parseBackup(text);
-}
-
 export function parseBackup(text) {
-  if (typeof text !== "string" || Buffer.byteLength(text) > MAX_BYTES) {
+  if (typeof text !== "string" || byteLength(text) > MAX_BYTES) {
     throw new Error("La exportación supera el máximo de 10 MB.");
   }
   let root;
@@ -48,11 +31,33 @@ export function parseBackup(text) {
     source: FORMAT,
     exportedAt: typeof root.exportedAt === "string" ? root.exportedAt : null,
     schemaVersion,
+    revision: null,
     beans,
     shots,
     recipes,
     byId,
   };
+}
+
+export function parseSyncDocument(text) {
+  if (typeof text !== "string" || byteLength(text) > MAX_BYTES) {
+    throw new Error("La copia sincronizada supera el máximo de 10 MB.");
+  }
+  let root;
+  try {
+    root = JSON.parse(text, (key, value) => (key === "jpeg" ? undefined : value));
+  } catch {
+    throw new Error("La copia sincronizada no es JSON.");
+  }
+  const backup = root?.backup;
+  if (!backup || backup.format !== FORMAT) {
+    throw new Error("La respuesta de sync no trae un backup de Coffee Dial.");
+  }
+  if (typeof root.revision !== "number" || !Number.isFinite(root.revision)) {
+    throw new Error("La respuesta de sync no trae revisión.");
+  }
+  const diary = parseBackup(JSON.stringify(backup));
+  return { ...diary, source: "coffee-dial-sync", revision: root.revision };
 }
 
 export function listCoffees(diary, { includeArchived = false } = {}) {
@@ -113,6 +118,7 @@ function envelope(diary, body) {
     source: diary.source,
     exportedAt: diary.exportedAt,
     schemaVersion: diary.schemaVersion,
+    revision: diary.revision ?? null,
     ...body,
   };
 }
@@ -266,6 +272,10 @@ function parseBound(value, endOfDay) {
 function millisToIso(value) {
   if (typeof value !== "number" || !Number.isFinite(value)) return null;
   return new Date(value).toISOString();
+}
+
+function byteLength(text) {
+  return new TextEncoder().encode(text).byteLength;
 }
 
 function fold(value) {

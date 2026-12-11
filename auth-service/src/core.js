@@ -79,7 +79,16 @@ export class Session {
   }
   async init(input) {
     if (!validProof(input.challenge) || !validProof(input.appState) || !validProof(input.browserHash)) throw new AuthError('invalid');
-    const record = { ...input, expires: this.now() + TTL, status: 'pending', nonce: random(), googleVerifier: random() };
+    let oauth = null;
+    if (input.oauth != null) {
+      const source = input.oauth;
+      if (input.platform !== 'mcp' || !source || typeof source.redirectUri !== 'string' || source.redirectUri.length > 500 ||
+          !validProof(source.codeChallenge) || !validProof(source.clientId) || typeof source.resource !== 'string' || source.resource.length > 300 ||
+          (source.state != null && (typeof source.state !== 'string' || source.state.length > 512)) ||
+          (source.scope != null && source.scope !== 'mcp:read' && source.scope !== 'mcp:recipes' && source.scope !== 'mcp:shots')) throw new AuthError('invalid');
+      oauth = { clientId: source.clientId, redirectUri: source.redirectUri, codeChallenge: source.codeChallenge, state: source.state ?? null, resource: source.resource, scope: source.scope || 'mcp:shots' };
+    }
+    const record = { challenge: input.challenge, appState: input.appState, browserHash: input.browserHash, platform: input.platform, returnTo: input.returnTo, ...(oauth ? { oauth } : {}), expires: this.now() + TTL, status: 'pending', nonce: random(), googleVerifier: random() };
     await this.storage.transaction(async tx => {
       if (await tx.get('session')) throw new AuthError('duplicate');
       await tx.put('session', record);
@@ -94,15 +103,21 @@ export class Session {
       await tx.put('session', { ...r, status: 'verifying' });
       return r;
     });
-    if (input.error) { await this.storage.deleteAll(); return { appState: record.appState, platform: record.platform, returnTo: record.returnTo, error: 'cancelled' }; }
+    const oauth = record.oauth ? { ...record.oauth } : null;
+    if (input.error) { await this.storage.deleteAll(); return { appState: record.appState, platform: record.platform, returnTo: record.returnTo, error: 'cancelled', ...(oauth ? { oauth } : {}) }; }
     try {
       if (typeof input.code !== 'string' || input.code.length > 4096) throw new AuthError('code');
       const user = await this.exchange(input.code, record, this.env);
       const ticket = random();
       await this.storage.put('session', { appState: record.appState, challenge: record.challenge,
         status: 'ready', ticketHash: await hash(ticket), expires: Math.min(record.expires, this.now() + 60_000), user });
-      return { appState: record.appState, platform: record.platform, returnTo: record.returnTo, ticket };
-    } catch { await this.storage.deleteAll(); return { appState: record.appState, platform: record.platform, returnTo: record.returnTo, error: 'failed' }; }
+      return { appState: record.appState, platform: record.platform, returnTo: record.returnTo, ticket, ...(oauth ? { oauth: { ...oauth, user } } : {}) };
+    } catch { await this.storage.deleteAll(); return { appState: record.appState, platform: record.platform, returnTo: record.returnTo, error: 'failed', ...(oauth ? { oauth } : {}) }; }
+  }
+  async pending(input) {
+    const record = await this.storage.get('session');
+    if (!record || record.expires < this.now() || record.status !== 'pending' || record.browserHash !== input.browserHash || !record.oauth) throw new AuthError('invalid');
+    return { nonce: record.nonce, googleChallenge: await hash(record.googleVerifier) };
   }
   async consume(input) {
     if (!validProof(input.verifier) || !validProof(input.ticket) || !validProof(input.appState)) throw new AuthError('invalid');

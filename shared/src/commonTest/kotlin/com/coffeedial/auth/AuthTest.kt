@@ -39,4 +39,10 @@ class AuthTest {
         repo.signOut()
         assertEquals(AuthState.LoggedOut, repo.state.value)
     }
+
+    @Test fun revokeSyncCredentialSkipsNonSessionTokens() = runTest {
+        revokeSyncCredential(null)
+        revokeSyncCredential("")
+        revokeSyncCredential("eyJ.google.id.token")
+    }
 }

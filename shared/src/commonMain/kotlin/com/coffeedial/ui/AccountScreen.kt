@@ -12,17 +12,22 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.coffeedial.auth.AuthProvider
 import com.coffeedial.auth.AuthRepository
+import com.coffeedial.domain.AssistantLinks
 import com.coffeedial.auth.AuthState
 import com.coffeedial.auth.InMemoryAuthRepository
 import com.coffeedial.auth.User
@@ -248,6 +253,9 @@ fun AccountScreen(
                                 strings.cloudSyncDesc,
                                 style = MaterialTheme.typography.bodyMedium
                             )
+                            if (AssistantLinks.connects(user.email)) {
+                                AssistantConnectSection()
+                            }
 
                             when (val sync = syncState) {
                                 is SyncState.Idle -> {
@@ -360,6 +368,45 @@ fun AccountScreen(
         }
         item { AppearanceChoices(themeMode, onThemeMode) }
         item { LanguageChoices(appLanguage, onAppLanguage) }
+    }
+}
+
+@Composable
+private fun AssistantConnectSection() {
+    val strings = LocalStrings.current
+    val uriHandler = LocalUriHandler.current
+    val clipboard = LocalClipboardManager.current
+    var copied by remember { mutableStateOf(false) }
+    Text(strings.connectAssistantTitle, style = MaterialTheme.typography.titleMedium)
+    Text(strings.connectAssistantDesc, style = MaterialTheme.typography.bodyMedium)
+    OutlinedButton(
+        onClick = { uriHandler.openUri(AssistantLinks.claude()) },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(strings.connectClaude)
+    }
+    OutlinedButton(
+        onClick = { uriHandler.openUri(AssistantLinks.cursor()) },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(strings.connectCursor)
+    }
+    OutlinedButton(
+        onClick = {
+            clipboard.setText(AnnotatedString(AssistantLinks.SERVER_URL))
+            copied = true
+            uriHandler.openUri(AssistantLinks.chatGpt())
+        },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(strings.connectChatGpt)
+    }
+    if (copied) {
+        Text(
+            strings.connectChatGptCopied,
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.bodySmall
+        )
     }
 }
 

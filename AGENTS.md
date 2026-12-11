@@ -117,7 +117,7 @@ Versiones de backup ya aceptadas: 1 base; 2 agua extra y estilo; 3 tazas; 4 arch
 
 Un campo nuevo que viaje entre dispositivos sube `CURRENT_VERSION` y el arreglo de versiones del servidor en el mismo cambio. Los backups viejos siguen decodificando. Lo que no venía en el archivo queda null. No se inventan valores. Codificar o validar ese campo con una versión anterior es un error. El servidor tiene que conocer la versión nueva antes de que un cliente la escriba. Si no, publicar primero `coffee-dial-auth`.
 
-El protocolo sigue en 2 mientras el merge y el compare-and-swap no cambien. Un campo opcional no es un protocolo nuevo. Los clientes viejos que omiten defaults de protocolo siguen siendo aceptados. La autorización es la credencial de Coffee Dial o el ID token de Google verificado en el servidor. Un email, `X-User-Email` o un perfil guardado en el dispositivo no autorizan. Apple no abre `/api/sync`.
+El protocolo sigue en 2 mientras el merge y el compare-and-swap no cambien. Un campo opcional no es un protocolo nuevo. Los clientes viejos que omiten defaults de protocolo siguen siendo aceptados. La autorización es la credencial de Coffee Dial o el ID token de Google o Apple verificado en el servidor. Un email, `X-User-Email` o un perfil guardado en el dispositivo no autorizan. La copia en la nube es la del email verificado: Google y Apple con ese email comparten el mismo diario. Apple sin email en el token no abre `/api/sync`.
 
 Las fotos se suben a R2 antes de publicar la referencia. El JSON de sync lleva el id, no el JPEG. El backup manual sí puede llevar el JPEG en base64. Una falla de red deja el cambio local pendiente. El checkpoint y los datos se confirman juntos. 409 vuelve a leer y a combinar. No hay «último escritor gana».
 

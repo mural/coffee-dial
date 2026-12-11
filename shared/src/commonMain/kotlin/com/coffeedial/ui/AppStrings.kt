@@ -304,6 +304,12 @@ interface AppStrings : RemainingCopy {
     val reviewConflictsButton: String
     val importAndOverwriteCloudButton: String
     val overwriteCloudButton: String
+    val connectAssistantTitle: String
+    val connectAssistantDesc: String
+    val connectClaude: String
+    val connectCursor: String
+    val connectChatGpt: String
+    val connectChatGptCopied: String
 
     // Drink Cup Chart
     val inTheCup: String
@@ -627,6 +633,15 @@ object SpanishStrings : AppStrings {
     override val reviewConflictsButton = "Revisar conflictos"
     override val importAndOverwriteCloudButton = "Importar y sobreescribir desde la nube"
     override val overwriteCloudButton = "Sobreescribir datos en la nube"
+    override val connectAssistantTitle = "Conectar un asistente"
+    override val connectAssistantDesc =
+        "El asistente lee el diario de este email y puede guardar recetas y extracciones. " +
+            "Al conectar, entrá con el mismo email."
+    override val connectClaude = "Conectar Claude"
+    override val connectCursor = "Conectar Cursor"
+    override val connectChatGpt = "Conectar ChatGPT"
+    override val connectChatGptCopied =
+        "La dirección quedó copiada. En ChatGPT, pegala al crear el servidor."
 
     override val inTheCup = "En la taza"
     override val coffeeWaterMilkRatio = "Café : agua : leche"
@@ -1842,6 +1857,15 @@ object EnglishStrings : AppStrings {
     override val reviewConflictsButton = "Review conflicts"
     override val importAndOverwriteCloudButton = "Import & overwrite from cloud"
     override val overwriteCloudButton = "Overwrite cloud data"
+    override val connectAssistantTitle = "Connect an assistant"
+    override val connectAssistantDesc =
+        "The assistant reads this email's diary and can save recipes and shots. " +
+            "When connecting, sign in with the same email."
+    override val connectClaude = "Connect Claude"
+    override val connectCursor = "Connect Cursor"
+    override val connectChatGpt = "Connect ChatGPT"
+    override val connectChatGptCopied =
+        "The address was copied. In ChatGPT, paste it when creating the server."
 
     override val inTheCup = "In the cup"
     override val coffeeWaterMilkRatio = "Coffee : water : milk"

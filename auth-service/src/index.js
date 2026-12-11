@@ -6,11 +6,14 @@ import { emptyBackup, emptySync, updateSync, seedLegacy } from './sync.js';
 import { loginDestination, callbackDestination } from './returns.js';
 import { DurableObject } from 'cloudflare:workers';
 import { Session, random, hash, validProof, verifySyncToken } from './core.js';
+import { handleMcp } from './mcp.js';
+import { authorizationServerMetadata, bearerChallenge, buildAuthorization, canonicalRedirect, completeMcpLogin, consentPage, googleAuthorizationUrl, handleRegister, handleToken, protectedResourceMetadata, redirectTarget, storedProfile, takeStored } from './oauth.js';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, Accept, Mcp-Protocol-Version',
+  'Access-Control-Expose-Headers': 'WWW-Authenticate'
 };
 
 const headers = {
@@ -21,7 +24,7 @@ const headers = {
   'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 };
 
-const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
+const json = (value, status = 200, extra = {}) => new Response(JSON.stringify(value), { status, headers: { ...headers, 'Content-Type': 'application/json', ...extra } });
 const html = (body, status = 200, extra = {}, lang = 'es') => new Response(`<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Coffee Dial</title><body><h1>Coffee Dial</h1>${body}</body></html>`, { status, headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8', ...extra } });
 const pageCopy = request => {
   const first = (request.headers.get('Accept-Language') || '').split(',')[0].trim().toLowerCase();
@@ -33,7 +36,14 @@ const pageCopy = request => {
     confirmed: 'Access confirmed.',
     incomplete: 'Sign-in was not completed.',
     back: 'Back to Coffee Dial',
-    expired: 'This attempt expired or is not valid. Go back to Coffee Dial and sign in again.'
+    expired: 'This attempt expired or is not valid. Go back to Coffee Dial and sign in again.',
+    assistant: 'An assistant',
+    continueGoogle: 'Continue with Google',
+    consent: (name, target, scope) => scope === 'mcp:read'
+      ? `${name} wants to read your synced Coffee Dial diary. It can only read it. Access returns to ${target}.`
+      : scope === 'mcp:recipes'
+        ? `${name} wants to read your synced Coffee Dial diary and save recipes. Shots and coffees stay as they are. Access returns to ${target}.`
+        : `${name} wants to read your synced Coffee Dial diary and save recipes and shots. Coffees and equipment stay as they are. Access returns to ${target}.`
   } : {
     lang: 'es',
     home: 'Servicio de acceso de Coffee Dial. Iniciá sesión desde la app.',
@@ -41,7 +51,14 @@ const pageCopy = request => {
     confirmed: 'Acceso confirmado.',
     incomplete: 'No se completó el acceso.',
     back: 'Volver a Coffee Dial',
-    expired: 'Este intento venció o no es válido. Volvé a Coffee Dial e iniciá sesión nuevamente.'
+    expired: 'Este intento venció o no es válido. Volvé a Coffee Dial e iniciá sesión nuevamente.',
+    assistant: 'Un asistente',
+    continueGoogle: 'Continuar con Google',
+    consent: (name, target, scope) => scope === 'mcp:read'
+      ? `${name} quiere leer tu diario sincronizado de Coffee Dial. Solo puede leerlo. El acceso vuelve a ${target}.`
+      : scope === 'mcp:recipes'
+        ? `${name} quiere leer tu diario sincronizado de Coffee Dial y guardar recetas. Las extracciones y los cafés quedan como están. El acceso vuelve a ${target}.`
+        : `${name} quiere leer tu diario sincronizado de Coffee Dial y guardar recetas y extracciones. Los cafés y el equipo quedan como están. El acceso vuelve a ${target}.`
   };
 };
 const cookieName = state => `__Host-coffee-${state}`;
@@ -94,13 +111,46 @@ export class LoginAttempt extends DurableObject {
     if (method === 'init') return json(await new Session(this.ctx.storage, this.env).init(body));
     if (method === 'callback') return json(await new Session(this.ctx.storage, this.env).callback(body));
     if (method === 'consume') return json(await new Session(this.ctx.storage, this.env).consume(body));
-    if (method === 'access_create') { await createAccess(this.ctx.storage, body.user); return json({ ok: true }); }
+    if (method === 'access_create') { await createAccess(this.ctx.storage, body.user, Date.now(), body.scope ?? null, body.refreshId ?? null); return json({ ok: true }); }
     if (method === 'access_read') return json(await readAccess(this.ctx.storage));
-    if (method === 'access_revoke') { await this.ctx.storage.deleteAll(); return json({ ok: true }); }
+    if (method === 'access_revoke') {
+      const access = await this.ctx.storage.get('access');
+      await this.ctx.storage.deleteAll();
+      return json({ ok: true, refreshId: access?.refreshId || null });
+    }
     if (method === 'sync_read') return json(await this.ctx.storage.get('sync_v2') || emptySync());
     if (method === 'sync_write') return json(await updateSync(this.ctx.storage, body));
     if (method === 'sync_seed') return json(await seedLegacy(this.ctx.storage, body.backup));
     if (method === 'legacy_read') return json({ data: await this.ctx.storage.get('user_sync_data') || await this.ctx.storage.get('backup_v1') || null });
+    if (method === 'oauth_pending') return json(await new Session(this.ctx.storage, this.env).pending(body));
+    if (method === 'oauth_forget') { await this.ctx.storage.deleteAll(); return json({ ok: true }); }
+    if (method === 'oauth_client_get') return json(await this.ctx.storage.get('oauth_client') || null);
+    if (method === 'oauth_client_put') {
+      const uris = Array.isArray(body.redirectUris) ? body.redirectUris.map(canonicalRedirect) : [];
+      const clientName = typeof body.clientName === 'string' && body.clientName.length <= 80 ? body.clientName : 'MCP';
+      if (!validProof(body.clientId) || uris.length < 1 || uris.length > 4 || uris.some(uri => !uri) || new Set(uris).size !== uris.length) return json({ error: 'invalid' }, 400);
+      await this.ctx.storage.put('oauth_client', { clientId: body.clientId, clientName, redirectUris: uris });
+      return json({ ok: true });
+    }
+    if (method === 'oauth_code_put') {
+      const redirectUri = canonicalRedirect(body?.redirectUri);
+      const user = storedProfile(body?.user);
+      const scope = body.scope == null ? 'mcp:read' : body.scope;
+      if (!validProof(body?.codeChallenge) || !validProof(body?.clientId) || !redirectUri || typeof body?.resource !== 'string' || body.resource.length > 300 || !user || !Number.isFinite(body?.expires) || (scope !== 'mcp:read' && scope !== 'mcp:recipes' && scope !== 'mcp:shots')) return json({ error: 'invalid' }, 400);
+      await this.ctx.storage.put('oauth_code', { clientId: body.clientId, redirectUri, codeChallenge: body.codeChallenge, resource: body.resource, user, scope, expires: body.expires });
+      await this.ctx.storage.setAlarm(body.expires);
+      return json({ ok: true });
+    }
+    if (method === 'oauth_code_take') return json(await takeStored(this.ctx.storage, 'oauth_code', body, Date.now()));
+    if (method === 'oauth_refresh_put') {
+      const user = storedProfile(body?.user);
+      const scope = body.scope == null ? 'mcp:read' : body.scope;
+      if (!validProof(body?.clientId) || typeof body?.resource !== 'string' || !user || !Number.isFinite(body?.expires) || (scope !== 'mcp:read' && scope !== 'mcp:recipes' && scope !== 'mcp:shots')) return json({ error: 'invalid' }, 400);
+      await this.ctx.storage.put('oauth_refresh', { clientId: body.clientId, resource: body.resource, user, scope, expires: body.expires });
+      await this.ctx.storage.setAlarm(body.expires);
+      return json({ ok: true });
+    }
+    if (method === 'oauth_refresh_take') return json(await takeStored(this.ctx.storage, 'oauth_refresh', body, Date.now()));
     return json({ error: 'invalid_method' }, 400);
     } catch (error) {
       const failure = serviceError(error);
@@ -113,6 +163,10 @@ export class LoginAttempt extends DurableObject {
       const access = await tx.get('access');
       if (access && access.expires <= Date.now()) await tx.delete('access');
       else if (access) await tx.setAlarm(access.expires);
+      for (const key of ['oauth_code', 'oauth_refresh']) {
+        const record = await tx.get(key);
+        if (record?.expires <= Date.now()) await tx.delete(key);
+      }
     });
   }
 }
@@ -125,25 +179,71 @@ export default {
 
     const url = new URL(request.url);
     if (url.origin !== env.PUBLIC_ORIGIN) return json({ error: 'wrong_origin' }, 400);
+    if (url.pathname === '/.well-known/oauth-protected-resource' || url.pathname === '/.well-known/oauth-protected-resource/mcp') {
+      if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
+      return json(protectedResourceMetadata(env.PUBLIC_ORIGIN));
+    }
+    if (url.pathname === '/.well-known/oauth-authorization-server' || url.pathname === '/.well-known/oauth-authorization-server/mcp') {
+      if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
+      return json(authorizationServerMetadata(env.PUBLIC_ORIGIN));
+    }
+    if (url.pathname === '/oauth/register' || url.pathname === '/oauth/token') {
+      if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+      const ip = request.headers.get('CF-Connecting-IP') || 'local';
+      if (!(await env.RATE_LIMITER.limit({ key: ip })).success) return json({ error: 'too_many_requests' }, 429);
+      try {
+        const result = url.pathname === '/oauth/register' ? await handleRegister(request, env, call) : await handleToken(request, env, call);
+        return json(result.body, result.status);
+      } catch { return json({ error: 'server_error' }, 500); }
+    }
     if (url.pathname === '/health' && request.method === 'GET') return json({ status: env.GOOGLE_CLIENT_SECRET ? 'ready' : 'not_configured' });
     if (url.pathname === '/' && request.method === 'GET') {
       const copy = pageCopy(request);
       return html(`<p>${copy.home}</p>`, 200, {}, copy.lang);
     }
-    if (url.pathname === '/api/session' || url.pathname === '/api/sync' || url.pathname === '/api/logout' || url.pathname.startsWith('/api/admin/') || url.pathname.startsWith('/api/photos/')) {
+    if (url.pathname === '/mcp' || url.pathname === '/api/session' || url.pathname === '/api/sync' || url.pathname === '/api/logout' || url.pathname.startsWith('/api/admin/') || url.pathname.startsWith('/api/photos/')) {
+      const unauthorized = () => json({ error: 'unauthorized' }, 401, url.pathname === '/mcp' ? { 'WWW-Authenticate': bearerChallenge(env.PUBLIC_ORIGIN) } : {});
       const bearer = request.headers.get('Authorization') || '';
-      if (!bearer.startsWith('Bearer ') || bearer.length > 16384) return json({ error: 'unauthorized' }, 401);
+      if (!bearer.startsWith('Bearer ') || bearer.length > 16384) return unauthorized();
       const token = bearer.slice(7);
       let user;
       try {
         user = token.startsWith('cd.') && validProof(token.slice(3))
           ? await call(env, `access_${await hash(token)}`, 'access_read', {})
           : await verifySyncToken(token, env);
-        if (!user || typeof user.email !== 'string') return json({ error: 'unauthorized' }, 401);
+        if (!user || typeof user.email !== 'string') return unauthorized();
       } catch (error) {
         const unavailable = error instanceof ServiceError && error.status >= 500 ||
           error?.code === 'ERR_JWKS_TIMEOUT' || error instanceof TypeError;
-        return json({ error: unavailable ? 'provider_unavailable' : 'unauthorized' }, unavailable ? 503 : 401);
+        if (unavailable) return json({ error: 'provider_unavailable' }, 503);
+        return unauthorized();
+      }
+      const assistant = user.scope === 'mcp:read' || user.scope === 'mcp:recipes' || user.scope === 'mcp:shots';
+      if (user.scope != null && !assistant) return unauthorized();
+      if (assistant && url.pathname !== '/mcp' && !(url.pathname === '/api/logout' && request.method === 'POST')) {
+        return json({ error: 'insufficient_scope' }, 403);
+      }
+      if (url.pathname === '/mcp') {
+        const normalizedEmail = user.email.trim().toLowerCase();
+        const emailHash = await hash(normalizedEmail);
+        const account = `sync_v2_email_${emailHash}`;
+        try {
+          return await handleMcp(request, () => call(env, account, 'sync_read', {}), {
+            json,
+            accepted: () => new Response(null, { status: 202, headers }),
+          }, {
+            canSave: user.scope === 'mcp:recipes' || user.scope === 'mcp:shots',
+            canSaveShots: user.scope === 'mcp:shots',
+            write: async (backup, baseRevision) => {
+              const result = await call(env, account, 'sync_write', { protocol: 2, baseRevision, backup });
+              if (!result.conflict) await recordAdmin(env, user, result);
+              return result;
+            },
+          });
+        } catch (error) {
+          const failure = serviceError(error);
+          return json({ error: failure.message }, failure.status);
+        }
       }
       if (url.pathname.startsWith('/api/photos/')) {
         return photoRequest(request, env, user, url.pathname.slice('/api/photos/'.length), json, boundedJson);
@@ -160,7 +260,10 @@ export default {
         return json({ ...user, syncToken });
       }
       if (url.pathname === '/api/logout' && request.method === 'POST') {
-        if (token.startsWith('cd.')) await call(env, `access_${await hash(token)}`, 'access_revoke', {});
+        if (token.startsWith('cd.')) {
+          const revoked = await call(env, `access_${await hash(token)}`, 'access_revoke', {});
+          if (revoked.refreshId) await call(env, `oauth_refresh_${revoked.refreshId}`, 'oauth_forget', {});
+        }
         return json({ ok: true });
       }
       if (url.pathname.startsWith('/api/admin/')) {
@@ -262,16 +365,35 @@ export default {
     try {
       const ip = request.headers.get('CF-Connecting-IP') || 'local';
       if (!(await env.RATE_LIMITER.limit({ key: ip })).success) return json({ error: 'too_many_requests' }, 429);
+      if (url.pathname === '/oauth/authorize' && request.method === 'GET') {
+        const clientId = url.searchParams.get('client_id') || '';
+        if (!validProof(clientId)) return json({ error: 'invalid_request' }, 400);
+        const client = await call(env, `oauth_client_${clientId}`, 'oauth_client_get', {});
+        const built = buildAuthorization(url, env.PUBLIC_ORIGIN, client);
+        if (built.error) return json({ error: built.error }, 400);
+        const state = random(), browser = random();
+        await call(env, state, 'init', {
+          challenge: random(), appState: random(), browserHash: await hash(browser), platform: 'mcp', returnTo: built.redirectUri, oauth: built.oauth,
+        });
+        const copy = pageCopy(request);
+        return html(consentPage(copy, client.clientName, redirectTarget(built.redirectUri), state, built.oauth.scope), 200, { 'Set-Cookie': cookie(state, browser, 300) }, copy.lang);
+      }
+      if (url.pathname === '/oauth/continue' && request.method === 'GET') {
+        const state = url.searchParams.get('state');
+        if (!validProof(state)) throw new Error('state');
+        const browser = (request.headers.get('Cookie') || '').split(';').map(v => v.trim()).find(v => v.startsWith(`${cookieName(state)}=`))?.split('=')[1];
+        if (!validProof(browser)) throw new Error('cookie');
+        const pending = await call(env, state, 'oauth_pending', { browserHash: await hash(browser) });
+        const google = googleAuthorizationUrl(env, state, pending.nonce, pending.googleChallenge);
+        return new Response(null, { status: 302, headers: { ...headers, Location: google.toString() } });
+      }
       if (url.pathname === '/google/start' && request.method === 'GET') {
         const challenge = url.searchParams.get('challenge'), appState = url.searchParams.get('state');
         if (!validProof(challenge) || !validProof(appState)) return json({ error: 'invalid' }, 400);
         const destination = loginDestination(url, request.headers.get('User-Agent') || '');
         const state = random(), browser = random();
         const result = await call(env, state, 'init', { challenge, appState, browserHash: await hash(browser), ...destination });
-        const google = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-        google.search = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: `${env.PUBLIC_ORIGIN}/google/callback`,
-          response_type: 'code', scope: 'openid email profile', state, nonce: result.nonce,
-          code_challenge: result.googleChallenge, code_challenge_method: 'S256', prompt: 'select_account' }).toString();
+        const google = googleAuthorizationUrl(env, state, result.nonce, result.googleChallenge);
         return new Response(null, { status: 302, headers: { ...headers, Location: google.toString(), 'Set-Cookie': cookie(state, browser, 300) } });
       }
       if (url.pathname === '/google/callback' && request.method === 'GET') {
@@ -280,6 +402,14 @@ export default {
         const browser = (request.headers.get('Cookie') || '').split(';').map(v => v.trim()).find(v => v.startsWith(`${cookieName(state)}=`))?.split('=')[1];
         if (!validProof(browser)) throw new Error('cookie');
         const result = await call(env, state, 'callback', { browserHash: await hash(browser), code: url.searchParams.get('code'), error: url.searchParams.get('error') });
+        if (result.oauth) {
+          const done = await completeMcpLogin(result, {
+            issueCode: async (code, record) => call(env, `oauth_code_${await hash(code)}`, 'oauth_code_put', record),
+            forget: () => call(env, state, 'oauth_forget', {}),
+          });
+          if (!done.redirect) throw new Error('oauth');
+          return new Response(null, { status: 302, headers: { ...headers, Location: done.redirect, 'Set-Cookie': cookie(state, '', 0) } });
+        }
         const destination = callbackDestination(result, state);
         const extra = { 'Set-Cookie': cookie(state, '', 0) };
         if (destination.platform === 'web') {

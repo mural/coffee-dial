@@ -100,7 +100,7 @@ El esquema instalado ya tiene migraciones hasta la versión 21 de SQLDelight. La
 
 ## Alcance
 
-Esta es una base de desarrollo, no una publicación en tiendas. Branding e identificadores son provisionales. Desinstalar la app elimina la base local; Android tiene el backup automático deshabilitado. Exportar un backup sigue siendo la copia que no depende de la cuenta. Apple no sincroniza, y la web no arranca offline. La app arranca vacía.
+Esta es una base de desarrollo, no una publicación en tiendas. Branding e identificadores son provisionales. Desinstalar la app elimina la base local; Android tiene el backup automático deshabilitado. Exportar un backup sigue siendo la copia que no depende de la cuenta. La nube sigue el email de la cuenta, con Google o con Apple. La web no arranca offline. La app arranca vacía.
 
 ## Fuentes oficiales
 

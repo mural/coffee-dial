@@ -1,10 +1,22 @@
 # Coffee Dial MCP
 
-Servidor local de solo lectura. Lee una exportación `coffee-dial-backup` y responde tres consultas. No abre la base del teléfono, no entra a la cuenta y no escribe.
+Servidor de solo lectura. Cada consulta lee la copia que el teléfono ya sincronizó y responde con la revisión de esa copia. No abre la base del teléfono y no escribe.
 
-La exportación se hace en la app, en Cuenta → Backup → Exportar backup. Guardá el JSON fuera de este repositorio: puede tener notas. Cada respuesta incluye `exportedAt`. Si el archivo es viejo, el historial también lo es.
+Cursor se conecta a `https://auth-coffee.muralooo.win/mcp`. La primera vez pide entrar con Google. La sesión que recibe puede leer el diario de esa cuenta. Sincronizar y cambiar datos sigue siendo de la app.
 
-## Herramientas
+```json
+{
+  "mcpServers": {
+    "coffee-dial": {
+      "url": "https://auth-coffee.muralooo.win/mcp"
+    }
+  }
+}
+```
+
+Si Cursor no muestra las herramientas, volvé a cargar la ventana y entrá desde Customize → MCPs.
+
+El proceso local sigue disponible para las pruebas. `npm run login --prefix mcp` guarda una sesión en `~/.coffee-dial/session`, con permiso solo para tu usuario. No la subas a git.
 
 | Herramienta | Qué devuelve |
 |---|---|
@@ -12,29 +24,6 @@ La exportación se hace en la app, en Cuenta → Backup → Exportar backup. Gua
 | `get_brew_history` | Extracciones, de la más nueva a la más vieja. Filtro por café y fecha. Sin filtro, las cinco más nuevas. Máximo 30. |
 | `get_recipe` | Receta guardada: dosis, salida, molienda y equipo. Sin tiempo ni evaluación. |
 
-Las fotos no salen del proceso. Un esquema distinto de 1–20 se rechaza.
+Las fotos no salen. Un esquema distinto de 1–20 se rechaza. `COFFEE_DIAL_BACKUP` sigue sirviendo para leer un archivo en las pruebas.
 
-## Uso
-
-```sh
-npm install --prefix mcp
-COFFEE_DIAL_BACKUP=/ruta/coffee-dial-backup.json npm start --prefix mcp
-```
-
-En el cliente MCP, el proceso es `node` con el argumento `mcp/src/index.js` y la variable `COFFEE_DIAL_BACKUP`. Reemplazar el archivo y volver a preguntar alcanza: cada consulta lo lee de nuevo.
-
-```json
-{
-  "mcpServers": {
-    "coffee-dial": {
-      "command": "node",
-      "args": ["/ruta/absoluta/coffee-dial/mcp/src/index.js"],
-      "env": {
-        "COFFEE_DIAL_BACKUP": "/ruta/absoluta/coffee-dial-backup.json"
-      }
-    }
-  }
-}
-```
-
-`npm test --prefix mcp` cubre el lector. No usa datos reales.
+`npm test --prefix mcp` no usa datos reales.

@@ -21,3 +21,6 @@ iosApp/Auth.local.xcconfig
 **/node_modules/
 **/.wrangler/
 **/.dev.vars*
+
+# Local MCP session. The sync token never belongs in git.
+.coffee-dial/
