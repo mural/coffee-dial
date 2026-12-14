@@ -306,6 +306,8 @@ interface AppStrings : RemainingCopy {
     val overwriteCloudButton: String
     val connectAssistantTitle: String
     val connectAssistantDesc: String
+    val connectServer: String
+    val connectServerCopied: String
     val connectClaude: String
     val connectCursor: String
     val connectChatGpt: String
@@ -636,7 +638,9 @@ object SpanishStrings : AppStrings {
     override val connectAssistantTitle = "Conectar un asistente"
     override val connectAssistantDesc =
         "El asistente lee el diario de este email y puede guardar recetas y extracciones. " +
-            "Al conectar, entrá con el mismo email."
+            "Copiá la dirección para cualquiera que acepte un servidor. Al conectar, entrá con el mismo email."
+    override val connectServer = "Copiar dirección"
+    override val connectServerCopied = "Dirección copiada. Pegala al crear el servidor."
     override val connectClaude = "Conectar Claude"
     override val connectCursor = "Conectar Cursor"
     override val connectChatGpt = "Conectar ChatGPT"
@@ -1860,7 +1864,9 @@ object EnglishStrings : AppStrings {
     override val connectAssistantTitle = "Connect an assistant"
     override val connectAssistantDesc =
         "The assistant reads this email's diary and can save recipes and shots. " +
-            "When connecting, sign in with the same email."
+            "Copy the address for any assistant that accepts a server. When connecting, sign in with the same email."
+    override val connectServer = "Copy address"
+    override val connectServerCopied = "Address copied. Paste it when creating the server."
     override val connectClaude = "Connect Claude"
     override val connectCursor = "Connect Cursor"
     override val connectChatGpt = "Connect ChatGPT"

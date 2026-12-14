@@ -2,7 +2,10 @@ package com.coffeedial.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -284,116 +287,155 @@ fun App(
             }
         }
         val bottomSpace = with(LocalDensity.current) { navigationHeight.toDp() } + 12.dp
+        val showRootNavigation = screen in roots
         Scaffold { padding ->
-            Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+            BoxWithConstraints(
+                Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())
+            ) {
+                val useSideRail = maxWidth >= 840.dp
                 CompositionLocalProvider(
                     LocalStrings provides strings,
-                    LocalNavigationSpace provides if (screen in roots) bottomSpace else 0.dp
+                    LocalNavigationSpace provides if (showRootNavigation && !useSideRail) {
+                        bottomSpace
+                    } else {
+                        0.dp
+                    }
                 ) {
-                    OptionalPullRefresh(
-                        enabled = screen == "home",
-                        isRefreshing = refreshing,
-                        onRefresh = ::refreshHome
-                    ) {
-                        Column(
-                            Modifier.widthIn(max = 960.dp).fillMaxSize()
-                                .padding(horizontal = 20.dp)
-                                .padding(
-                                    bottom = if (screen in roots) {
-                                        0.dp
-                                    } else {
-                                        padding.calculateBottomPadding()
-                                    }
-                                )
-                                .imePadding().then(
-                                    if (screen in roots) {
-                                        Modifier.nestedScroll(headerScroll)
-                                    } else {
-                                        Modifier
-                                    }
-                                )
+                    val mainContent: @Composable (Modifier) -> Unit = { containerModifier ->
+                        OptionalPullRefresh(
+                            enabled = screen == "home",
+                            isRefreshing = refreshing,
+                            onRefresh = ::refreshHome
                         ) {
-                            AppHeader(
-                                screen = screen,
-                                roots = roots,
-                                saving = saving,
-                                busy = backupFiles.busy,
-                                headerOffset = headerOffset,
-                                onHeightMeasured = { headerHeight = it },
-                                onGoBack = ::goBack
-                            )
-                            AppScreenContent(
-                                screen = screen,
-                                shots = shots,
-                                filteredShots = filteredShots,
-                                selectedStyle = selectedStyle,
-                                styleOptions = styleOptions,
-                                loadError = loadError,
-                                refreshError = refreshError,
-                                saving = saving,
-                                saveError = saveError,
-                                draft = draft,
-                                machines = machines,
-                                beansList = beansList,
-                                cupsList = cupsList,
-                                grinders = grinders,
-                                recipes = recipes,
-                                brewDefaults = brewDefaults,
-                                selectedId = selectedId,
-                                recipeInitial = recipeInitial,
-                                comparisonInitial = comparisonInitial,
-                                timer = timer,
-                                timerOrigin = timerOrigin,
-                                assistantOrigin = assistantOrigin,
-                                themeMode = themeMode,
-                                appLanguage = appLanguage,
-                                authState = authState,
-                                syncState = syncState,
-                                repository = repository,
-                                backupFiles = backupFiles,
-                                authRepository = authRepository,
-                                syncEngine = syncEngine,
-                                scope = scope,
-                                onNavigate = {
-                                    screen = it
-                                    if (it in roots) pillar = it
-                                },
-                                onUpdateDraft = { draft = it },
-                                onUpdateSelectedId = { selectedId = it },
-                                onUpdateRecipeInitial = { recipeInitial = it },
-                                onUpdateComparisonInitial = { comparisonInitial = it },
-                                onUpdateAssistantOrigin = { assistantOrigin = it },
-                                onUpdateTimerOrigin = { timerOrigin = it },
-                                onUpdateThemeMode = {
-                                    themeMode = it
-                                    writeThemeMode(it)
-                                },
-                                onUpdateAppLanguage = {
-                                    appLanguage = it
-                                    writeAppLanguage(it)
-                                },
-                                onUpdateSaveError = { saveError = it },
-                                onUpdateSaving = { saving = it },
-                                onNewShot = ::newShot,
-                                onFavorite = ::favorite,
-                                onRetry = { retry++ },
-                                onSelectStyle = { selectedStyle = it },
-                                tagQuery = tagQuery,
-                                onTagQuery = { tagQuery = it },
-                                onChooseDefault = ::chooseDefault,
-                                selectedBeanId = selectedBeanId,
-                                detailOrigin = detailOrigin,
-                                beanEditId = beanEditId,
-                                onUpdateSelectedBeanId = { selectedBeanId = it },
-                                onUpdateDetailOrigin = { detailOrigin = it },
-                                onUpdateBeanEditId = { beanEditId = it },
-                                simpleShotMode = simpleShotMode,
-                                onUpdateSimpleShotMode = { simpleShotMode = it }
-                            )
+                            Column(
+                                containerModifier
+                                    .padding(horizontal = 20.dp)
+                                    .padding(
+                                        bottom = if (showRootNavigation) {
+                                            0.dp
+                                        } else {
+                                            padding.calculateBottomPadding()
+                                        }
+                                    )
+                                    .imePadding().then(
+                                        if (showRootNavigation) {
+                                            Modifier.nestedScroll(headerScroll)
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
+                            ) {
+                                AppHeader(
+                                    screen = screen,
+                                    roots = roots,
+                                    saving = saving,
+                                    busy = backupFiles.busy,
+                                    headerOffset = headerOffset,
+                                    onHeightMeasured = { headerHeight = it },
+                                    onGoBack = ::goBack
+                                )
+                                AppScreenContent(
+                                    screen = screen,
+                                    shots = shots,
+                                    filteredShots = filteredShots,
+                                    selectedStyle = selectedStyle,
+                                    styleOptions = styleOptions,
+                                    loadError = loadError,
+                                    refreshError = refreshError,
+                                    saving = saving,
+                                    saveError = saveError,
+                                    draft = draft,
+                                    machines = machines,
+                                    beansList = beansList,
+                                    cupsList = cupsList,
+                                    grinders = grinders,
+                                    recipes = recipes,
+                                    brewDefaults = brewDefaults,
+                                    selectedId = selectedId,
+                                    recipeInitial = recipeInitial,
+                                    comparisonInitial = comparisonInitial,
+                                    timer = timer,
+                                    timerOrigin = timerOrigin,
+                                    assistantOrigin = assistantOrigin,
+                                    themeMode = themeMode,
+                                    appLanguage = appLanguage,
+                                    authState = authState,
+                                    syncState = syncState,
+                                    repository = repository,
+                                    backupFiles = backupFiles,
+                                    authRepository = authRepository,
+                                    syncEngine = syncEngine,
+                                    scope = scope,
+                                    onNavigate = {
+                                        screen = it
+                                        if (it in roots) pillar = it
+                                    },
+                                    onUpdateDraft = { draft = it },
+                                    onUpdateSelectedId = { selectedId = it },
+                                    onUpdateRecipeInitial = { recipeInitial = it },
+                                    onUpdateComparisonInitial = { comparisonInitial = it },
+                                    onUpdateAssistantOrigin = { assistantOrigin = it },
+                                    onUpdateTimerOrigin = { timerOrigin = it },
+                                    onUpdateThemeMode = {
+                                        themeMode = it
+                                        writeThemeMode(it)
+                                    },
+                                    onUpdateAppLanguage = {
+                                        appLanguage = it
+                                        writeAppLanguage(it)
+                                    },
+                                    onUpdateSaveError = { saveError = it },
+                                    onUpdateSaving = { saving = it },
+                                    onNewShot = ::newShot,
+                                    onFavorite = ::favorite,
+                                    onRetry = { retry++ },
+                                    onSelectStyle = { selectedStyle = it },
+                                    tagQuery = tagQuery,
+                                    onTagQuery = { tagQuery = it },
+                                    onChooseDefault = ::chooseDefault,
+                                    selectedBeanId = selectedBeanId,
+                                    detailOrigin = detailOrigin,
+                                    beanEditId = beanEditId,
+                                    onUpdateSelectedBeanId = { selectedBeanId = it },
+                                    onUpdateDetailOrigin = { detailOrigin = it },
+                                    onUpdateBeanEditId = { beanEditId = it },
+                                    simpleShotMode = simpleShotMode,
+                                    onUpdateSimpleShotMode = { simpleShotMode = it }
+                                )
+                            }
                         }
                     }
+                    if (useSideRail) {
+                        Row(
+                            Modifier.widthIn(max = 1160.dp).fillMaxSize().align(Alignment.TopCenter)
+                        ) {
+                            Box(
+                                Modifier.weight(1f).fillMaxHeight(),
+                                contentAlignment = Alignment.TopCenter
+                            ) {
+                                mainContent(Modifier.widthIn(max = 960.dp).fillMaxSize())
+                            }
+                            if (showRootNavigation) {
+                                PillarSideNavigation(
+                                    selected = pillar,
+                                    enabled = !saving && !backupFiles.busy,
+                                    modifier = Modifier.padding(
+                                        top = 20.dp,
+                                        end = 20.dp,
+                                        bottom = 20.dp
+                                    )
+                                ) {
+                                    pillar = it
+                                    screen = it
+                                    saveError = null
+                                }
+                            }
+                        }
+                    } else {
+                        mainContent(Modifier.widthIn(max = 960.dp).fillMaxSize())
+                    }
                 }
-                if (screen in roots) {
+                if (showRootNavigation && !useSideRail) {
                     Box(
                         Modifier.align(Alignment.BottomCenter).onSizeChanged {
                             navigationHeight = it.height

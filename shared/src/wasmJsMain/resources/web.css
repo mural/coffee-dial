@@ -3,4 +3,4 @@ html,body { margin:0; height:100%; overflow:hidden; background:var(--page-bg); c
 body { display:flex; flex-direction:column; }
 .notice { padding:10px 20px; text-align:center; font-size:13px; line-height:1.45; background:var(--notice-bg); }
 #loading { padding:20px; text-align:center; }
-#app, canvas { flex:1; min-height:0; width:100%; max-width:960px; margin:auto; position:relative; user-select:text !important; -webkit-user-select:text !important; }
+#app, canvas { flex:1; min-height:0; width:100%; margin:auto; position:relative; user-select:text !important; -webkit-user-select:text !important; }

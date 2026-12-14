@@ -376,9 +376,18 @@ private fun AssistantConnectSection() {
     val strings = LocalStrings.current
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboardManager.current
-    var copied by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf<String?>(null) }
     Text(strings.connectAssistantTitle, style = MaterialTheme.typography.titleMedium)
     Text(strings.connectAssistantDesc, style = MaterialTheme.typography.bodyMedium)
+    Button(
+        onClick = {
+            clipboard.setText(AnnotatedString(AssistantLinks.SERVER_URL))
+            notice = strings.connectServerCopied
+        },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(strings.connectServer)
+    }
     OutlinedButton(
         onClick = { uriHandler.openUri(AssistantLinks.claude()) },
         modifier = Modifier.fillMaxWidth()
@@ -394,16 +403,16 @@ private fun AssistantConnectSection() {
     OutlinedButton(
         onClick = {
             clipboard.setText(AnnotatedString(AssistantLinks.SERVER_URL))
-            copied = true
+            notice = strings.connectChatGptCopied
             uriHandler.openUri(AssistantLinks.chatGpt())
         },
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(strings.connectChatGpt)
     }
-    if (copied) {
+    notice?.let { message ->
         Text(
-            strings.connectChatGptCopied,
+            message,
             color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.bodySmall
         )
