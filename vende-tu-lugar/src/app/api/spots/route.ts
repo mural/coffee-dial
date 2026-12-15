@@ -6,7 +6,12 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const viewer = await requireViewer(request);
   if (viewer instanceof Response) return viewer;
-  return json({ spots: await listOpen(viewer) });
+  try {
+    return json({ spots: await listOpen(viewer) });
+  } catch (error) {
+    console.error(error);
+    return fail("No se pudieron leer los lugares.", 500);
+  }
 }
 
 export async function POST(request: Request) {

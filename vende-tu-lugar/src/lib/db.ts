@@ -56,12 +56,23 @@ async function d1Database(): Promise<D1DatabaseLike | null> {
 }
 
 async function startD1(db: D1DatabaseLike): Promise<D1DatabaseLike> {
-  await db.exec(D1_SCHEMA);
+  for (const statement of sqlStatements(D1_SCHEMA)) {
+    await db.prepare(statement).run();
+  }
   const existing = await db.prepare("select count(*) as n from spots").all<{ n: number }>();
   if ((existing.results?.[0]?.n ?? 0) === 0) {
-    await db.exec(D1_SEED);
+    for (const statement of sqlStatements(D1_SEED)) {
+      await db.prepare(statement).run();
+    }
   }
   return db;
+}
+
+function sqlStatements(sqlText: string): string[] {
+  return sqlText
+    .split(";")
+    .map((statement) => statement.trim())
+    .filter((statement) => statement.length > 0);
 }
 
 const D1_SCHEMA = `
