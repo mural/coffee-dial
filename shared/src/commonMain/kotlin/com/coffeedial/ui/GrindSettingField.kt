@@ -4,12 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,14 +18,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.coffeedial.domain.BASIC_GRIND_SYSTEM
 import com.coffeedial.domain.GrindAdjustmentMode
 import com.coffeedial.domain.ProGrindSetting
-import com.coffeedial.domain.grindLevels
+import com.coffeedial.domain.activeGrindSystemName
+import com.coffeedial.domain.basicGrindLevels
 import com.coffeedial.ui.CoffeeTextButton as TextButton
-import kotlin.math.roundToInt
 
 @Composable
 fun GrindSettingField(
@@ -36,92 +34,63 @@ fun GrindSettingField(
     saving: Boolean,
     profileMode: String? = null,
     grinderKey: String? = null,
+    showTitle: Boolean = true,
     onChange: (String) -> Unit
 ) {
     val strings = LocalStrings.current
-    val selected = grindLevels.indexOfFirst { canonical ->
-        val trimmed = grind.trim()
-        canonical.equals(trimmed, ignoreCase = true) ||
-            strings.grindLevelLabel(canonical).equals(trimmed, ignoreCase = true)
-    }
+    val initial = activeGrindSystemName(grind, profileMode)
+    var systemName by rememberSaveable(grinderKey, initial) { mutableStateOf(initial) }
+    val system = GrindAdjustmentMode.entries.find { it.name == systemName }
     val parsed = ProGrindSetting.parse(grind)
-    val detectedMode = GrindAdjustmentMode.detect(grind)
-    val initialMode = if (detectedMode !=
-        GrindAdjustmentMode.FREE
-    ) {
-        detectedMode
-    } else {
-        GrindAdjustmentMode.entries.find {
-            it.name ==
-                profileMode
-        }
-            ?: detectedMode
-    }
-    var modeName by rememberSaveable(grinderKey, initialMode.name) {
-        mutableStateOf(initialMode.name)
-    }
-    val mode = GrindAdjustmentMode.valueOf(modeName)
-    var expanded by rememberSaveable(grinderKey) {
-        mutableStateOf(initialMode != GrindAdjustmentMode.FREE)
-    }
     val enabled = !saving
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(strings.grind, style = MaterialTheme.typography.titleMedium)
+        if (showTitle) {
+            Text(strings.grind, style = MaterialTheme.typography.titleMedium)
+        }
+        Text(strings.proGrindTitle, style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Fino", "Medio", "Grueso").forEach { level ->
-                val label = strings.grindLevelLabel(level)
+            FilterChip(
+                selected = system == null,
+                onClick = {
+                    systemName = BASIC_GRIND_SYSTEM
+                    if (basicGrindLevels.none { it.equals(grind.trim(), ignoreCase = true) }) {
+                        onChange("Medio")
+                    }
+                },
+                enabled = enabled,
+                label = { Text(strings.grindBasic) }
+            )
+            GrindAdjustmentMode.entries.forEach { option ->
                 FilterChip(
-                    selected = level.equals(grind.trim(), ignoreCase = true) ||
-                        label.equals(grind.trim(), ignoreCase = true),
-                    onClick = { onChange(level) },
+                    selected = system == option,
+                    onClick = { systemName = option.name },
                     enabled = enabled,
-                    label = { Text(label) }
+                    label = { Text(strings.grindModes[option.ordinal]) }
                 )
             }
         }
-        // A custom numeric adjustment has no universal equivalent on this scale.
-        if (selected >= 0) {
-            val levelLabel = strings.grindLevelLabel(grindLevels[selected])
-            Text(levelLabel, color = MaterialTheme.colorScheme.primary)
-            Slider(
-                value = selected.toFloat(),
-                onValueChange = {
-                    onChange(grindLevels[it.roundToInt().coerceIn(grindLevels.indices)])
-                },
-                valueRange = 0f..grindLevels.lastIndex.toFloat(),
-                steps = grindLevels.size - 2,
-                enabled = enabled,
-                modifier = Modifier.fillMaxWidth().semantics {
-                    contentDescription = strings.grindKind
-                    stateDescription = levelLabel
-                }
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(strings.veryFine, style = MaterialTheme.typography.labelSmall)
-                Text(strings.veryCoarse, style = MaterialTheme.typography.labelSmall)
-            }
-        }
-        Field(strings.millAdjustment, grind, error, saving) { onChange(it) }
-        Text(strings.grindHint, style = MaterialTheme.typography.bodySmall)
-        TextButton(onClick = { expanded = !expanded }, enabled = enabled) {
-            Text(if (expanded) strings.hideProGrind else strings.showProGrind)
-        }
-        if (expanded) {
-            val pro = parsed ?: ProGrindSetting(0, 0, 0)
-            Text(strings.proGrindTitle, style = MaterialTheme.typography.titleSmall)
-            Text(strings.proGrindHint, style = MaterialTheme.typography.bodySmall)
+        if (system == null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GrindAdjustmentMode.entries.forEach { option ->
+                basicGrindLevels.forEach { level ->
+                    val label = strings.grindLevelLabel(level)
                     FilterChip(
-                        selected = mode == option,
-                        onClick = { modeName = option.name },
+                        selected = level.equals(grind.trim(), ignoreCase = true) ||
+                            label.equals(grind.trim(), ignoreCase = true),
+                        onClick = { onChange(level) },
                         enabled = enabled,
-                        label = { Text(strings.grindModes[option.ordinal]) }
+                        label = { Text(label) }
                     )
                 }
             }
-            Text(strings.grindModeHints[mode.ordinal], style = MaterialTheme.typography.bodySmall)
-            if (mode == GrindAdjustmentMode.TURNS) {
+            Field(strings.millAdjustment, grind, error, saving) { onChange(it) }
+            Text(strings.grindHint, style = MaterialTheme.typography.bodySmall)
+        } else {
+            Text(
+                strings.grindModeHints[system.ordinal],
+                style = MaterialTheme.typography.bodySmall
+            )
+            if (system == GrindAdjustmentMode.TURNS) {
+                val pro = parsed ?: ProGrindSetting(0, 0, 0)
                 GrindTuner(strings.rotations, pro.rotations, enabled) {
                     onChange(pro.copy(rotations = it).notation())
                 }
@@ -131,18 +100,20 @@ fun GrindSettingField(
                 GrindTuner(strings.clicks, pro.clicks, enabled) {
                     onChange(pro.copy(clicks = it).notation())
                 }
-            } else if (mode != GrindAdjustmentMode.FREE) {
-                Field(strings.grindModes[mode.ordinal], mode.value(grind), error, saving) {
-                    onChange(mode.notation(it))
+            } else if (system != GrindAdjustmentMode.FREE) {
+                Field(strings.grindModes[system.ordinal], system.value(grind), error, saving) {
+                    onChange(system.notation(it))
                 }
+            } else {
+                Field(strings.millAdjustment, grind, error, saving) { onChange(it) }
             }
             Text(
-                if (GrindAdjustmentMode.detect(grind) != mode ||
-                    (mode == GrindAdjustmentMode.TURNS && parsed == null)
+                if (GrindAdjustmentMode.detect(grind) == system &&
+                    (system != GrindAdjustmentMode.TURNS || parsed != null)
                 ) {
-                    strings.tapToApplyPro
-                } else {
                     strings.savedAdjustment(grind)
+                } else {
+                    strings.tapToApplyPro
                 },
                 style = MaterialTheme.typography.bodySmall
             )

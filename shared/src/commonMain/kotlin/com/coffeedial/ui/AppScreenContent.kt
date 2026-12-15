@@ -23,6 +23,7 @@ import com.coffeedial.domain.ShotTimer
 import com.coffeedial.domain.ThemeMode
 import com.coffeedial.domain.asRecipe
 import com.coffeedial.domain.newShot
+import com.coffeedial.domain.withStartingGrind
 import com.coffeedial.domain.repeatDraft
 import com.coffeedial.domain.toDraft
 import com.coffeedial.sync.SyncEngine
@@ -355,7 +356,13 @@ internal fun AppScreenContent(
                     saveError = saveError,
                     onPrepareBean = {
                         onUpdateDraft(
-                            brewDefaults.newShot(beansList, machines, grinders, cupsList).copy(
+                            brewDefaults.newShot(
+                                beansList,
+                                machines,
+                                grinders,
+                                cupsList,
+                                shots.orEmpty()
+                            ).copy(
                                 beanName = bean.name,
                                 roaster = bean.roaster,
                                 seconds = "",
@@ -363,7 +370,7 @@ internal fun AppScreenContent(
                                 notes = "",
                                 taste = null,
                                 dialIn = null
-                            )
+                            ).withStartingGrind(beansList, grinders, shots.orEmpty())
                         )
                         onUpdateSelectedId(null)
                         timer.reset()
@@ -805,7 +812,8 @@ internal fun AppScreenContent(
                             beansList,
                             machines,
                             grinders,
-                            cupsList
+                            cupsList,
+                            shots.orEmpty()
                         ).copy(
                             dose = prepared.dose.pretty(),
                             output = prepared.output.pretty(),

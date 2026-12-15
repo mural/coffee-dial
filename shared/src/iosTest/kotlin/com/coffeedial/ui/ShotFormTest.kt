@@ -79,8 +79,19 @@ class ShotFormTest {
         onNodeWithText("28 s").performScrollTo().assertIsDisplayed()
         onNodeWithText(EnglishStrings.addedWater).performScrollTo().assertIsDisplayed()
         onNodeWithText(EnglishStrings.milk).performScrollTo().assertIsDisplayed()
+        onNodeWithText("Medium").performScrollTo().assertIsDisplayed()
+        onNodeWithText(EnglishStrings.changeSelection).performScrollTo().assertIsDisplayed()
+        onNodeWithText("17 g").performScrollTo().assertIsDisplayed()
+        onNodeWithText("19 g").performScrollTo().assertIsDisplayed()
+        onNodeWithText("35 g").performScrollTo().assertIsDisplayed()
+        onNodeWithText("45 g").performScrollTo().assertIsDisplayed()
+        onNodeWithText("25 s").performScrollTo().assertIsDisplayed()
+        onNodeWithText("30 s").performScrollTo().assertIsDisplayed()
+        onNodeWithText(EnglishStrings.howItTasted).performScrollTo().assertIsDisplayed()
+        onNodeWithText(EnglishStrings.tags).performScrollTo().assertIsDisplayed()
+        onNodeWithText(EnglishStrings.more).performScrollTo().assertIsDisplayed()
+        onNodeWithText(EnglishStrings.notesOptional).assertDoesNotExist()
         onNodeWithText(EnglishStrings.equipmentAndGrind).assertDoesNotExist()
-        onNodeWithText(EnglishStrings.howItTasted).assertDoesNotExist()
 
         onNodeWithText(EnglishStrings.shotModePro).performScrollTo().performClick()
 
@@ -106,7 +117,8 @@ class ShotFormTest {
                         mutableStateOf(
                             ShotDraft(
                                 beanName = "Huila",
-                                grind = ""
+                                grind = "Medio",
+                                temperature = "0"
                             )
                         )
                     }
@@ -142,7 +154,92 @@ class ShotFormTest {
 
         assertFalse(saved)
         assertFalse(currentSimpleMode)
+        onNodeWithText(EnglishStrings.errTemperature).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun blankGrindStaysVisibleInSimpleMode() = runComposeUiTest {
+        var currentSimpleMode = true
+
+        setContent {
+            MaterialTheme(colorScheme = coffeeLightColorScheme()) {
+                CompositionLocalProvider(LocalStrings provides EnglishStrings) {
+                    var draft by remember {
+                        mutableStateOf(ShotDraft(beanName = "Huila", grind = ""))
+                    }
+                    var simpleMode by remember { mutableStateOf(true) }
+                    currentSimpleMode = simpleMode
+
+                    ShotForm(
+                        draft = draft,
+                        machines = emptyList(),
+                        beans = emptyList(),
+                        cups = emptyList(),
+                        grinders = emptyList(),
+                        onChange = { draft = it },
+                        saving = false,
+                        saveError = null,
+                        simpleMode = simpleMode,
+                        onSimpleModeChange = {
+                            simpleMode = it
+                            currentSimpleMode = it
+                        },
+                        onNavigateToMachines = {},
+                        onNavigateToBeans = {},
+                        onNavigateToCups = {},
+                        onNavigateToGrinders = {},
+                        onSave = {}
+                    )
+                }
+            }
+        }
+
+        onNodeWithText(EnglishStrings.saveShotLabel).performClick()
+
+        assertTrue(currentSimpleMode)
         onNodeWithText(EnglishStrings.errGrind).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun quickAmountsReplaceDoseYieldAndTime() = runComposeUiTest {
+        var latestDraft = ShotDraft()
+
+        setContent {
+            MaterialTheme(colorScheme = coffeeLightColorScheme()) {
+                CompositionLocalProvider(LocalStrings provides EnglishStrings) {
+                    var draft by remember { mutableStateOf(ShotDraft(beanName = "Huila")) }
+                    latestDraft = draft
+
+                    ShotForm(
+                        draft = draft,
+                        machines = emptyList(),
+                        beans = emptyList(),
+                        cups = emptyList(),
+                        grinders = emptyList(),
+                        onChange = {
+                            draft = it
+                            latestDraft = it
+                        },
+                        saving = false,
+                        saveError = null,
+                        simpleMode = true,
+                        onNavigateToMachines = {},
+                        onNavigateToBeans = {},
+                        onNavigateToCups = {},
+                        onNavigateToGrinders = {},
+                        onSave = {}
+                    )
+                }
+            }
+        }
+
+        onNodeWithText("17 g").performScrollTo().performClick()
+        onNodeWithText("40 g").performScrollTo().performClick()
+        onNodeWithText("30 s").performScrollTo().performClick()
+
+        assertEquals("17", latestDraft.dose)
+        assertEquals("40", latestDraft.output)
+        assertEquals("30", latestDraft.seconds)
     }
 
     @Test

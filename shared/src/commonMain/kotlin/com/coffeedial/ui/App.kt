@@ -135,7 +135,13 @@ fun App(
         if (authState is AuthState.LoggedIn) syncEngine.performSync()
     }
     fun newShot() {
-        draft = brewDefaults.newShot(beansList, machines, grinders, cupsList)
+        draft = brewDefaults.newShot(
+            beansList,
+            machines,
+            grinders,
+            cupsList,
+            shots.orEmpty()
+        )
         selectedId = null
         timer.reset()
         saveError = null

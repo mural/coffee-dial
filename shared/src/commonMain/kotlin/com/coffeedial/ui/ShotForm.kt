@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -53,6 +52,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 private val simpleVisibleErrorKeys = setOf(
     "beanName",
+    "grind",
     "dose",
     "output",
     "seconds",
@@ -273,6 +273,19 @@ fun ShotFormContent(
             }
         }
 
+        if (simpleMode) {
+            SimpleGrindSection(
+                draft = draft,
+                beans = beans,
+                grinders = grinders,
+                history = history,
+                isEditing = isEditing,
+                error = errors["grind"],
+                saving = saving,
+                onChange = onChange
+            )
+        }
+
         CoffeeSection(strings.extractionSection, strings.extractionHint) {
             if (simpleMode) {
                 DoseSliderField(draft.dose, errors["dose"], saving) {
@@ -309,7 +322,7 @@ fun ShotFormContent(
                 Field("${strings.time} · s", draft.seconds, errors["seconds"], saving, true) {
                     onChange(draft.copy(seconds = it))
                 }
-                var showSliders by rememberSaveable { mutableStateOf(false) }
+                var showSliders by rememberSaveable { mutableStateOf(true) }
                 TextButton(onClick = { showSliders = !showSliders }) {
                     Text(if (showSliders) strings.hideDetails else strings.showDetails)
                 }
@@ -568,7 +581,13 @@ fun ShotFormContent(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                MlSliderField(strings.addedWater, draft.extraWater, errors["extraWater"], saving) {
+                MlSliderField(
+                    strings.addedWater,
+                    draft.extraWater,
+                    errors["extraWater"],
+                    saving,
+                    listOf(40, 80)
+                ) {
                     onChange(draft.copy(extraWater = it))
                 }
                 if (!simpleMode) {
@@ -579,7 +598,7 @@ fun ShotFormContent(
                 }
             }
 
-            MlSliderField(strings.milk, draft.milk, errors["milk"], saving) {
+            MlSliderField(strings.milk, draft.milk, errors["milk"], saving, listOf(80, 120, 160)) {
                 onChange(draft.copy(milk = it))
             }
             if (!simpleMode) {
@@ -614,28 +633,7 @@ fun ShotFormContent(
                         onChange(draft.copy(rating = it))
                     }, enabled = !saving)
                 }
-                OutlinedTextField(
-                    value = draft.notes,
-                    onValueChange = { onChange(draft.copy(notes = it)) },
-                    label = {
-                        Text(strings.notesOptional)
-                    },
-                    enabled = !saving,
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 2,
-                    trailingIcon = if (draft.notes.isNotEmpty() && !saving) {
-                        {
-                            IconButton(onClick = {
-                                onChange(draft.copy(notes = ""))
-                            }) {
-                                ClearIcon(strings.notes)
-                            }
-                        }
-                    } else {
-                        null
-                    }
-                )
-                TagEditor(draft.tags, errors["tags"], !saving) { onChange(draft.copy(tags = it)) }
+                ShotNotes(draft, errors["tags"], saving, onChange)
             }
 
             TasteProfileEditor(draft.taste, enabled = !saving) {
@@ -647,6 +645,8 @@ fun ShotFormContent(
                     onChange(draft.copy(dialIn = it))
                 }
             }
+        } else {
+            SimpleTasteSection(draft, errors["tags"], saving, onChange)
         }
 
         if (showSaveButton) {
@@ -669,6 +669,138 @@ fun ShotFormContent(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
             )
         }
+    }
+}
+
+@Composable
+private fun SimpleGrindSection(
+    draft: ShotDraft,
+    beans: List<Bean>,
+    grinders: List<Grinder>,
+    history: List<com.coffeedial.domain.Shot>,
+    isEditing: Boolean,
+    error: String?,
+    saving: Boolean,
+    onChange: (ShotDraft) -> Unit
+) {
+    val strings = LocalStrings.current
+    var changing by rememberSaveable { mutableStateOf(false) }
+    val grinderProfile = grinders.find { it.id == draft.grinderId }
+    val shown = strings.grindLevelLabel(draft.grind)
+    CoffeeSection(strings.grind) {
+        if (draft.grind.isNotBlank() && !changing && error == null) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    shown,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { changing = true }, enabled = !saving) {
+                    Text(strings.changeSelection)
+                }
+            }
+        } else {
+            GrindSettingField(
+                draft.grind,
+                error,
+                saving,
+                grinderProfile?.adjustmentMode,
+                draft.grinderId,
+                showTitle = false
+            ) {
+                onChange(draft.copy(grind = it))
+            }
+            val remembered = com.coffeedial.domain.rememberedGrind(draft, beans, history)
+            if (!isEditing && remembered != null && remembered != draft.grind) {
+                TextButton(onClick = {
+                    onChange(draft.copy(grind = remembered))
+                }, enabled = !saving) {
+                    Text("${strings.useLastGrind}: $remembered")
+                }
+            }
+            if (draft.grind.isNotBlank()) {
+                TextButton(onClick = { changing = false }, enabled = !saving) {
+                    Text(strings.actionConfirm)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SimpleTasteSection(
+    draft: ShotDraft,
+    tagsError: String?,
+    saving: Boolean,
+    onChange: (ShotDraft) -> Unit
+) {
+    val strings = LocalStrings.current
+    var more by rememberSaveable { mutableStateOf(false) }
+    CoffeeSection(strings.howItTasted) {
+        CoffeeRating(draft.rating, onChange = {
+            onChange(draft.copy(rating = it))
+        }, enabled = !saving)
+        TagEditor(draft.tags, tagsError, !saving) { onChange(draft.copy(tags = it)) }
+        TextButton(onClick = { more = !more }, enabled = !saving) {
+            Text(if (more) strings.less else strings.more)
+        }
+        if (more) {
+            ShotNotes(draft, tagsError, saving, onChange, includeTags = false)
+        }
+    }
+    if (more) {
+        TasteProfileEditor(draft.taste, enabled = !saving) {
+            onChange(draft.copy(taste = it))
+        }
+    }
+}
+
+@Composable
+private fun ShotNotes(
+    draft: ShotDraft,
+    tagsError: String?,
+    saving: Boolean,
+    onChange: (ShotDraft) -> Unit,
+    includeTags: Boolean = true
+) {
+    val strings = LocalStrings.current
+    OutlinedTextField(
+        value = draft.notes,
+        onValueChange = { onChange(draft.copy(notes = it)) },
+        label = { Text(strings.notesOptional) },
+        enabled = !saving,
+        modifier = Modifier.fillMaxWidth(),
+        minLines = 2,
+        trailingIcon = if (draft.notes.isNotEmpty() && !saving) {
+            {
+                IconButton(onClick = { onChange(draft.copy(notes = "")) }) {
+                    ClearIcon(strings.notes)
+                }
+            }
+        } else {
+            null
+        }
+    )
+    if (includeTags) {
+        TagEditor(draft.tags, tagsError, !saving) { onChange(draft.copy(tags = it)) }
+    }
+}
+
+@Composable
+private fun AmountChips(
+    amounts: List<Int>,
+    current: Int?,
+    unit: String,
+    saving: Boolean,
+    onChange: (String) -> Unit
+) {
+    amounts.forEach { amount ->
+        FilterChip(
+            selected = current == amount,
+            onClick = { onChange(amount.toString()) },
+            enabled = !saving,
+            label = { Text("$amount $unit") }
+        )
     }
 }
 
@@ -842,20 +974,7 @@ private fun DoseSliderField(
         saving = saving,
         onChange = onChange,
         quickChips = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = current == 18,
-                    onClick = { onChange("18") },
-                    enabled = !saving,
-                    label = { Text("18 g") }
-                )
-                FilterChip(
-                    selected = current == 36,
-                    onClick = { onChange("36") },
-                    enabled = !saving,
-                    label = { Text("36 g") }
-                )
-            }
+            AmountChips(listOf(17, 18, 19), current, "g", saving, onChange)
         }
     )
 }
@@ -868,6 +987,7 @@ private fun OutputSliderField(
     onChange: (String) -> Unit
 ) {
     val strings = LocalStrings.current
+    val current = output.decimal()?.roundToInt()
     DecimalSliderField(
         label = strings.outputField,
         unit = "g",
@@ -880,7 +1000,10 @@ private fun OutputSliderField(
         maxLabel = "100 g",
         error = error,
         saving = saving,
-        onChange = onChange
+        onChange = onChange,
+        quickChips = {
+            AmountChips(listOf(35, 40, 45), current, "g", saving, onChange)
+        }
     )
 }
 
@@ -890,6 +1013,7 @@ private fun MlSliderField(
     value: String,
     error: String?,
     saving: Boolean,
+    quickAmounts: List<Int> = emptyList(),
     onChange: (String) -> Unit
 ) {
     val strings = LocalStrings.current
@@ -965,22 +1089,15 @@ private fun MlSliderField(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                "0 ml",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                "250 ml",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        SliderRangeRow(
+            minLabel = "0 ml",
+            maxLabel = "250 ml",
+            chips = if (quickAmounts.isEmpty()) {
+                null
+            } else {
+                { AmountChips(quickAmounts, actualMl, "ml", saving, onChange) }
+            }
+        )
 
         if (error != null) {
             Text(
@@ -1015,12 +1132,7 @@ private fun TimeSliderField(
         saving = saving,
         onChange = onChange,
         quickChips = {
-            FilterChip(
-                selected = current == 20,
-                onClick = { onChange("20") },
-                enabled = !saving,
-                label = { Text("20 s") }
-            )
+            AmountChips(listOf(20, 25, 30), current, "s", saving, onChange)
         }
     )
 }
@@ -1039,7 +1151,7 @@ private fun DecimalSliderField(
     error: String?,
     saving: Boolean,
     onChange: (String) -> Unit,
-    quickChips: (@Composable RowScope.() -> Unit)? = null
+    quickChips: (@Composable () -> Unit)? = null
 ) {
     val strings = LocalStrings.current
     val parsed = value.decimal()
@@ -1112,23 +1224,7 @@ private fun DecimalSliderField(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                minLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            quickChips?.invoke(this)
-            Text(
-                maxLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        SliderRangeRow(minLabel, maxLabel, quickChips)
 
         if (error != null) {
             Text(
@@ -1137,6 +1233,32 @@ private fun DecimalSliderField(
                 style = MaterialTheme.typography.bodySmall
             )
         }
+    }
+}
+
+@Composable
+private fun SliderRangeRow(
+    minLabel: String,
+    maxLabel: String,
+    chips: (@Composable () -> Unit)?
+) {
+    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val labelStyle = MaterialTheme.typography.labelSmall
+    if (chips == null) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(minLabel, style = labelStyle, color = labelColor)
+            Text(maxLabel, style = labelStyle, color = labelColor)
+        }
+        return
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(minLabel, style = labelStyle, color = labelColor)
+        FlowRow(
+            Modifier.weight(1f).padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) { chips() }
+        Text(maxLabel, style = labelStyle, color = labelColor)
     }
 }
 

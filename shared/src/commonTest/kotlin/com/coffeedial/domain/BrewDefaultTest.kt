@@ -40,6 +40,45 @@ class BrewDefaultTest {
     }
 
     @Test
+    fun steplessGrinderStartsFromItsLatestDetailedSetting() {
+        val bean = Bean("b", "Brasil", "Tostador")
+        val other = Bean("o", "Otro", "Tostador")
+        val grinder = Grinder("g", "Niche", "Eléctrico", adjustmentMode = "STEPLESS")
+        val shots = listOf(
+            sampleShot("old", bean, 1, "Stepless: 12", "g"),
+            sampleShot("latest", bean, 2, "13,5", "g"),
+            sampleShot("other-bean", other, 3, "Stepless: 20", "g")
+        )
+        val draft = listOf(BrewDefault("beans", "b"), BrewDefault("grinders", "g")).newShot(
+            listOf(bean, other),
+            emptyList(),
+            listOf(grinder),
+            emptyList(),
+            shots
+        )
+        assertEquals("Stepless: 13,5", draft.grind)
+        assertEquals(
+            "",
+            listOf(BrewDefault("grinders", "g")).newShot(
+                emptyList(),
+                emptyList(),
+                listOf(grinder),
+                emptyList()
+            ).grind
+        )
+        assertEquals(
+            "Medio",
+            listOf(BrewDefault("grinders", "g")).newShot(
+                emptyList(),
+                emptyList(),
+                listOf(Grinder("g", "Manual", "Manual")),
+                emptyList(),
+                shots
+            ).grind
+        )
+    }
+
+    @Test
     fun oldBackupsHaveNoDefaultsAndNewOnesRejectInvalidOrMislabeledData() {
         val old = BackupFormat.create(emptyList(), emptyList()).copy(schemaVersion = 11)
         assertTrue(BackupFormat.decode(BackupFormat.encode(old)).brewDefaults.isEmpty())
@@ -88,4 +127,26 @@ class BrewDefaultTest {
             mergeSync(local, unset, SyncDocument(backup = local)).backup.brewDefaults
         )
     }
+
+    private fun sampleShot(
+        id: String,
+        bean: Bean,
+        at: Long,
+        grind: String,
+        grinderId: String
+    ) = Shot(
+        id = id,
+        bean = bean,
+        createdAt = at,
+        dose = 18.0,
+        output = 36.0,
+        seconds = 25.0,
+        grind = grind,
+        temperature = null,
+        milk = null,
+        machine = null,
+        notes = "",
+        rating = 3,
+        grinderId = grinderId
+    )
 }

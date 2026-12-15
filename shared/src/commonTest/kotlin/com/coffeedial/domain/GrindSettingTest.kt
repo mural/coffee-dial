@@ -22,6 +22,17 @@ class GrindSettingTest {
     }
 
     @Test
+    fun basicStaysActiveUnlessTheValueOrTheGrinderNamesAnotherSystem() {
+        assertEquals(BASIC_GRIND_SYSTEM, activeGrindSystemName("Medio", null))
+        assertEquals(BASIC_GRIND_SYSTEM, activeGrindSystemName("Medio", "STEPLESS"))
+        assertEquals(BASIC_GRIND_SYSTEM, activeGrindSystemName("", "FREE"))
+        assertEquals("STEPLESS", activeGrindSystemName("Stepless: 13,5", null))
+        assertEquals("STEPLESS", activeGrindSystemName("13,5", "STEPLESS"))
+        assertEquals("STEPLESS", activeGrindSystemName("", "STEPLESS"))
+        assertEquals("TURNS", activeGrindSystemName("1.4.2", "STEPLESS"))
+    }
+
+    @Test
     fun explicitModesPreserveReferencesWithoutGuessingLegacyDecimals() {
         assertEquals(GrindAdjustmentMode.FREE, GrindAdjustmentMode.detect("2.3"))
         assertEquals(GrindAdjustmentMode.TURNS, GrindAdjustmentMode.detect("1.4.2"))

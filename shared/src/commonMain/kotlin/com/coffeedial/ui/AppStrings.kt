@@ -56,6 +56,8 @@ interface AppStrings : RemainingCopy {
     val changeSelection: String
     val showDetails: String
     val hideDetails: String
+    val more: String
+    val less: String
     val homeBrewCoffee: String
     val homeViewRecipes: String
     val homeRecentShots: String
@@ -135,6 +137,16 @@ interface AppStrings : RemainingCopy {
     val averageRatio: String
     val shotBreakdownTitle: String
     val topCoffees: String
+    val averageFlow: String
+    val activityLast14Days: String
+    val shotsThisWeek: String
+    val streakLabel: String
+    fun daysCount(count: Int): String
+    val ratingTrendTitle: String
+    fun ratingTrendSubtitle(count: Int): String
+    val sweetSpotTitle: String
+    val sweetSpotEmpty: String
+    val stylesBreakdownTitle: String
 
     val trackPillarDesc: String
     val improvePillarDesc: String
@@ -391,6 +403,8 @@ object SpanishStrings : AppStrings {
     override val changeSelection = "Cambiar"
     override val showDetails = "Mostrar detalles"
     override val hideDetails = "Ocultar detalles"
+    override val more = "Más"
+    override val less = "Menos"
     override val homeBrewCoffee = "Preparar café"
     override val homeViewRecipes = "Ver todas las recetas"
     override val homeRecentShots = "Últimos shots"
@@ -468,6 +482,16 @@ object SpanishStrings : AppStrings {
     override val averageRatio = "Ratio medio por shot"
     override val shotBreakdownTitle = "Cómo salieron tus shots"
     override val topCoffees = "Cafés más usados"
+    override val averageFlow = "Flujo promedio"
+    override val activityLast14Days = "Actividad · últimos 14 días"
+    override val shotsThisWeek = "Últimos 7 días"
+    override val streakLabel = "Racha"
+    override fun daysCount(count: Int) = "$count d"
+    override val ratingTrendTitle = "Tendencia de puntuación"
+    override fun ratingTrendSubtitle(count: Int) = "Últimos $count shots"
+    override val sweetSpotTitle = "Tu punto dulce (4–5 ★)"
+    override val sweetSpotEmpty = "Todavía no hay shots de 4 o 5 estrellas."
+    override val stylesBreakdownTitle = "Estilos preparados"
     override val trackPillarDesc = "Tu café, tu equipo y cada extracción."
     override val improvePillarDesc = "Compará resultados y encontrá tu próxima receta."
     override val compareAttempts = "Comparar intentos y favoritos"
@@ -883,6 +907,7 @@ object SpanishStrings : AppStrings {
     override val veryCoarse = "Muy grueso"
     override val millAdjustment = "Ajuste del molino"
     override val grindHint = "Elegí un nivel o anotá el ajuste real: 18 clics, 2.3, 1.4.2…"
+    override val grindBasic = "Básico"
     override val hideProGrind = "Ocultar ajustes pro"
     override val showProGrind = "Mostrar ajustes pro"
     override val grinderCalibration = "Referencia de calibración (opcional)"
@@ -1618,6 +1643,8 @@ object EnglishStrings : AppStrings {
     override val changeSelection = "Change"
     override val showDetails = "Show details"
     override val hideDetails = "Hide details"
+    override val more = "More"
+    override val less = "Less"
     override val homeBrewCoffee = "Brew coffee"
     override val homeViewRecipes = "View all recipes"
     override val homeRecentShots = "Recent shots"
@@ -1695,6 +1722,16 @@ object EnglishStrings : AppStrings {
     override val averageRatio = "Average ratio per shot"
     override val shotBreakdownTitle = "Shot rating breakdown"
     override val topCoffees = "Top coffees used"
+    override val averageFlow = "Average flow"
+    override val activityLast14Days = "Activity · last 14 days"
+    override val shotsThisWeek = "Last 7 days"
+    override val streakLabel = "Streak"
+    override fun daysCount(count: Int) = "${count}d"
+    override val ratingTrendTitle = "Rating trend"
+    override fun ratingTrendSubtitle(count: Int) = "Last $count shots"
+    override val sweetSpotTitle = "Your sweet spot (4–5 ★)"
+    override val sweetSpotEmpty = "No 4 or 5 star shots yet."
+    override val stylesBreakdownTitle = "Drinks brewed"
     override val trackPillarDesc = "Your coffee, equipment, and extractions."
     override val improvePillarDesc = "Compare results and find your next recipe."
     override val compareAttempts = "Compare attempts & favorites"
@@ -2104,6 +2141,7 @@ object EnglishStrings : AppStrings {
     override val veryCoarse = "Very coarse"
     override val millAdjustment = "Mill adjustment"
     override val grindHint = "Pick a level or write the real setting: 18 clicks, 2.3, 1.4.2…"
+    override val grindBasic = "Basic"
     override val hideProGrind = "Hide pro grind settings"
     override val showProGrind = "Show pro grind settings"
     override val grinderCalibration = "Calibration reference (optional)"

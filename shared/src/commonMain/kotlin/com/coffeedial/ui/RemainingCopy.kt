@@ -204,6 +204,7 @@ interface RemainingCopy {
     val veryCoarse: String
     val millAdjustment: String
     val grindHint: String
+    val grindBasic: String
     val hideProGrind: String
     val showProGrind: String
     val grinderCalibration: String
