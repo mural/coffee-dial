@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+:root {
+  --asphalt: #1b1914;
+  --asphalt-2: #26231c;
+  --paper: #f6f0e4;
+  --paper-2: #efe6d4;
+  --ink: #1c1915;
+  --muted: #6d6558;
+  --meter: #e2a31a;
+  --meter-ink: #3a2a05;
+  --line: #d9cdb6;
+  --good: #1f7a4d;
+  --bad: #9d2f2f;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--asphalt);
+  color: var(--paper);
+  font-family: var(--font-geist-sans), "Segoe UI", sans-serif;
+}
+
+a { color: inherit; }
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+.shell {
+  width: min(760px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 18px 0 48px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--meter);
+  color: var(--meter-ink);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.brand strong { display: block; font-size: 1.05rem; }
+.brand > span > span { display: block; color: #cbbfa8; font-size: 0.78rem; }
+.brand .mark {
+  display: grid;
+  place-items: center;
+  color: var(--meter-ink);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nav a, .btn, .chip {
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.nav a {
+  padding: 8px 12px;
+  background: var(--asphalt-2);
+  color: var(--paper);
+  font-size: 0.92rem;
+}
+
+.hero {
+  background: linear-gradient(160deg, #2c281f, #1b1914 70%);
+  border: 1px solid #3a3428;
+  border-radius: 24px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.hero p { margin: 0; color: #d9cdb6; max-width: 42rem; }
+
+.filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+
+.chip {
+  border: 1px solid #4a4336;
+  background: transparent;
+  color: var(--paper);
+  padding: 7px 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--meter);
+  color: var(--meter-ink);
+  border-color: var(--meter);
+}
+
+.card {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.card h2 { margin: 0; font-size: 1.2rem; }
+.meta { color: var(--muted); margin: 4px 0 10px; }
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: end;
+}
+
+.price {
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 14px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn.secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.btn.meter {
+  background: var(--meter);
+  color: var(--meter-ink);
+}
+
+.btn:disabled { opacity: 0.55; cursor: wait; }
+
+.panel {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 24px;
+  padding: 18px;
+}
+
+label { display: block; font-weight: 650; margin: 12px 0 6px; }
+input, select, textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #fffaf1;
+  border-radius: 12px;
+  padding: 11px 12px;
+  color: var(--ink);
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.note { color: var(--muted); font-size: 0.92rem; }
+.error { color: var(--bad); margin-top: 10px; }
+.ok { color: var(--good); }
+.code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 2.4rem;
+  letter-spacing: 0.18em;
+  margin: 8px 0;
+}
+
+.sample {
+  display: inline-block;
+  background: #efe2b8;
+  color: #5c4810;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+footer.legal {
+  margin-top: 28px;
+  color: #b7ab96;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .top { align-items: flex-start; flex-direction: column; }
+}
