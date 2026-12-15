@@ -1,0 +1,24 @@
+{
+  "name": "vende-tu-lugar",
+  "main": ".cloudflare/output/v1/workers/default/bundle/index.js",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": ".cloudflare/output/v1/workers/default/assets",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": true
+  },
+  "vars": {
+    "PUBLIC_GUESTS": "1"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vende-tu-lugar",
+      "database_id": "86627045-3823-49e8-8f2a-d26d460d5f12"
+    }
+  ]
+}
