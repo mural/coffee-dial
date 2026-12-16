@@ -24,3 +24,7 @@ iosApp/Auth.local.xcconfig
 
 # Local MCP session. The sync token never belongs in git.
 .coffee-dial/
+
+# App web de prueba publicada aparte del diario
+vende-tu-lugar/.next/
+vende-tu-lugar/.pglite/
