@@ -187,4 +187,61 @@ class ScreenFlowTest {
 
         assertEquals("32", savedDraft?.externalDoseGrams)
     }
+
+    @Test
+    fun analysisScreenShowsChartsSweetSpotAndStyles() = runComposeUiTest {
+        val bean = Bean(id = "b1", name = "Huila", roaster = "Local")
+        val shots = listOf(
+            Shot(
+                id = "s1",
+                bean = bean,
+                createdAt = 1_700_000_000_000L,
+                dose = 18.0,
+                output = 36.0,
+                seconds = 30.0,
+                grind = "12",
+                temperature = null,
+                milk = null,
+                machine = null,
+                notes = "",
+                rating = 5,
+                style = "Espresso"
+            ),
+            Shot(
+                id = "s2",
+                bean = bean,
+                createdAt = 1_700_003_600_000L,
+                dose = 18.0,
+                output = 36.0,
+                seconds = 30.0,
+                grind = "12",
+                temperature = null,
+                milk = 120.0,
+                machine = null,
+                notes = "",
+                rating = 4,
+                style = "Latte"
+            )
+        )
+
+        setContent {
+            MaterialTheme(colorScheme = coffeeLightColorScheme()) {
+                CompositionLocalProvider(LocalStrings provides EnglishStrings) {
+                    AnalysisScreen(shots = shots)
+                }
+            }
+        }
+
+        onNodeWithText(EnglishStrings.coffeeInNumbers).assertIsDisplayed()
+        onNodeWithText("1.2 g/s").assertIsDisplayed()
+        onNode(hasScrollToNodeAction())
+            .performScrollToNode(hasText(EnglishStrings.ratingTrendTitle))
+        onNodeWithText(EnglishStrings.ratingTrendTitle).assertIsDisplayed()
+        onNode(hasScrollToNodeAction())
+            .performScrollToNode(hasText(EnglishStrings.sweetSpotTitle))
+        onNodeWithText(EnglishStrings.sweetSpotTitle).assertIsDisplayed()
+        onNode(hasScrollToNodeAction())
+            .performScrollToNode(hasText(EnglishStrings.stylesBreakdownTitle))
+        onNodeWithText(EnglishStrings.stylesBreakdownTitle).assertIsDisplayed()
+    }
 }
