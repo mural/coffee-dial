@@ -640,7 +640,14 @@ internal fun AppScreenContent(
             }
         }
 
-        "timer" -> ShotTimerScreen(timer, timerOrigin != "home") {
+        "timer" -> ShotTimerScreen(
+            timer = timer,
+            fromForm = timerOrigin != "home",
+            beanName = draft.beanName,
+            style = draft.style,
+            dose = draft.dose,
+            output = draft.output
+        ) {
                 seconds,
                 firstDrop,
                 dose,

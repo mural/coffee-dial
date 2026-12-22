@@ -128,7 +128,8 @@ class ScreenFlowTest {
             }
         }
 
-        onNodeWithText(EnglishStrings.firstDropAt("7.2")).performScrollTo().assertIsDisplayed()
+        onNodeWithText(EnglishStrings.firstDropLabel).performScrollTo().assertIsDisplayed()
+        onNodeWithText("7.2 s").performScrollTo().assertIsDisplayed()
         onNodeWithText(EnglishStrings.useTheseTimes).performScrollTo().performClick()
 
         assertEquals(listOf("27.4", "7.2", null, null), used)

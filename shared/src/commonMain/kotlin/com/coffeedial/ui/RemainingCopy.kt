@@ -44,6 +44,18 @@ interface RemainingCopy {
     val timerStart: String
     val timerResume: String
     val timerReset: String
+    val inCup: String
+    val firstDropLabel: String
+    val flowTimeLabel: String
+    val currentFlowLabel: String
+    val phoneClock: String
+    val stopExtraction: String
+    val scaleSection: String
+    val startClockTop: String
+    val stopClockTop: String
+    val clockBottom: String
+    fun extractionTarget(output: String, ratio: String): String
+    fun scaleConnected(name: String): String
     val additionsHeading: String
     fun firstDropAt(seconds: String): String
 

@@ -45,6 +45,7 @@ internal fun AppHeader(
             when (screen) {
                 "new" -> strings.newShotTitle
                 "edit" -> strings.editShotTitle
+                "timer" -> strings.extractionHeading
                 else -> strings.appName
             },
             color = MaterialTheme.colorScheme.primary,
