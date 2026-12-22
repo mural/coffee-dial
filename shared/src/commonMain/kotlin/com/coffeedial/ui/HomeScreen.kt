@@ -75,6 +75,7 @@ fun HomeScreen(
     onRetry: () -> Unit,
     refreshError: String? = null,
     onPrepare: (PreparedAmounts) -> Unit = {},
+    defaultDoseGrams: Int? = null,
     modifier: Modifier = Modifier
 ) {
     val strings = LocalStrings.current
@@ -245,7 +246,7 @@ fun HomeScreen(
                     }
                 }
                 if (screen == "home") {
-                    item { PrepareCoffeeSection(onPrepare) }
+                    item { PrepareCoffeeSection(onPrepare, defaultDoseGrams) }
                 }
             }
         }

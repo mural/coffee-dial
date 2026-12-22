@@ -87,7 +87,7 @@ Publicar, solo si se pidió: primero `npm run deploy` en `auth-service`, despué
 
 ## Migraciones SQLDelight
 
-El esquema actual está en `Coffee.sq`. `CoffeeDatabase.Schema.version` es **25**. Las bases ya instaladas están en esa versión. La próxima migración es `shared/src/commonMain/sqldelight/com/coffeedial/database/25.sqm`.
+El esquema actual está en `Coffee.sq`. `CoffeeDatabase.Schema.version` es **26**. Las bases ya instaladas están en esa versión. La próxima migración es `shared/src/commonMain/sqldelight/com/coffeedial/database/26.sqm`.
 
 `databases/1.db` es la baseline. Cada `N.sqm` corre cuando `user_version <= N` y la versión nueva es mayor: `12.sqm` lleva una base 12 a la 13. No editar un `.sqm` ni la baseline que ya haya salido en una app. No reescribir el historial de migraciones para “ordenar” el archivo.
 
@@ -109,11 +109,11 @@ SQLite, el backup JSON y el protocolo de sync se versionan por separado. El deta
 
 | Capa | Vigente | Regla |
 |---|---|---|
-| SQLite | 25 | Arriba |
-| Backup JSON | 20, `BackupFormat.CURRENT_VERSION` | Manual y sync usan el mismo formato `coffee-dial-backup` |
+| SQLite | 26 | Arriba |
+| Backup JSON | 21, `BackupFormat.CURRENT_VERSION` | Manual y sync usan el mismo formato `coffee-dial-backup` |
 | Protocolo | 2 | Compare-and-swap de la revisión del snapshot completo |
 
-Versiones de backup ya aceptadas: 1 base; 2 agua extra y estilo; 3 tazas; 4 archivado; 5 referencia de foto; 6 primera gota; 7 perfil de sabor; 8 dial-in; 9 `machineId` y `cupId`; 10 molinillos (`grinder`, `grinderId`); 11 recetas; 12 predeterminados de café y equipamiento; 13 capacidad de tazas; 14 perfil de sabor en escala 1–5; 15 espuma de leche opcional en shots y recetas; 16 perfil del molino (modo y calibración opcionales); 17 gramos preparados fuera de la app (`externalDoseGrams`); 18 foto opcional de tazas; 19 catálogo manual de balanzas; 20 etiquetas de texto en el shot. Una receta es una copia independiente del shot: no guarda su id, su tiempo ni su evaluación. Cliente y `auth-service/src/sync.js` aceptan 1–20. Un snapshot futuro o desconocido falla sin vaciar datos. Escribir una versión menor que la que ya está en la nube responde 426 `backup_upgrade_required`. No se trunca un documento que no entra: sync rechaza por encima de 1.500.000 bytes; el backup manual, por encima de 10 MB.
+Versiones de backup ya aceptadas: 1 base; 2 agua extra y estilo; 3 tazas; 4 archivado; 5 referencia de foto; 6 primera gota; 7 perfil de sabor; 8 dial-in; 9 `machineId` y `cupId`; 10 molinillos (`grinder`, `grinderId`); 11 recetas; 12 predeterminados de café y equipamiento; 13 capacidad de tazas; 14 perfil de sabor en escala 1–5; 15 espuma de leche opcional en shots y recetas; 16 perfil del molino (modo y calibración opcionales); 17 gramos preparados fuera de la app (`externalDoseGrams`); 18 foto opcional de tazas; 19 catálogo manual de balanzas; 20 etiquetas de texto en el shot; 21 medidas predeterminadas de dosis, agua y leche. Una receta es una copia independiente del shot: no guarda su id, su tiempo ni su evaluación. Cliente y `auth-service/src/sync.js` aceptan 1–21. Un snapshot futuro o desconocido falla sin vaciar datos. Escribir una versión menor que la que ya está en la nube responde 426 `backup_upgrade_required`. No se trunca un documento que no entra: sync rechaza por encima de 1.500.000 bytes; el backup manual, por encima de 10 MB.
 
 Un campo nuevo que viaje entre dispositivos sube `CURRENT_VERSION` y el arreglo de versiones del servidor en el mismo cambio. Los backups viejos siguen decodificando. Lo que no venía en el archivo queda null. No se inventan valores. Codificar o validar ese campo con una versión anterior es un error. El servidor tiene que conocer la versión nueva antes de que un cliente la escriba. Si no, publicar primero `coffee-dial-auth`.
 
@@ -129,7 +129,7 @@ Importar un backup no reemplaza la cuenta ni el checkpoint. Una nube vacía no v
 
 1. Regla de producto: función pura en `domain/` y test en `commonTest`. Sin driver ni red.
 2. Pantalla: Compose en `commonMain`, para Android, iOS y web a la vez. Plataforma solo si hace falta un API del sistema.
-3. Dato guardado: columna en `Coffee.sq`, migración `25.sqm` o la que corresponda al día, y el mismo campo en `SnapshotRepository`. Nullable si las filas viejas no lo tienen.
+3. Dato guardado: columna en `Coffee.sq`, migración `26.sqm` o la que corresponda al día, y el mismo campo en `SnapshotRepository`. Nullable si las filas viejas no lo tienen.
 4. Si el dato sale del dispositivo, subir el backup como dice la sección anterior y repetir la validación en `auth-service/src/sync.js`. Cubrir con test una versión vieja, la nueva, un valor inválido y el rechazo a bajar de versión.
 5. Si el dato es un archivo, dejarlo fuera del snapshot de sync y subir el objeto antes de la referencia. Ver [docs/PHOTOS.md](docs/PHOTOS.md).
 6. Conflictos: el merge tiene que poder comparar el campo. No pisar en silencio las dos ediciones.
@@ -143,6 +143,8 @@ Antes de dar por cerrada una feature que toca esquema o sync, correr la migraci�
 `brewDefaults` contiene hasta cuatro preferencias, identificadas por la categoría (`beans`, `machines`, `grinders`, `cups`), con `selectedId` nullable. Estas claves son slots de configuración reutilizables, no UUID de registros: no generan tombstones. Cada categoría se combina independientemente; cambios simultáneos en una misma categoría requieren resolver el conflicto. Una referencia que ya no está en el catálogo activo se ignora al crear el borrador.
 
 Los predeterminados se aplican solo al iniciar un shot nuevo o un timer desde Preparar. Repetir conserva la receta original, incluidos los IDs de equipo, y limpia tiempo, primera gota, evaluación y etiquetas. Editar o preparar una receta guardada no aplica predeterminados sobre sus valores.
+
+`brewAmounts` guarda dosis en gramos, agua en ml y leche en ml. Cada valor es nullable: vacío significa que no hay predeterminado y el shot nuevo sigue en 18 g, 36 g, sin agua y sin leche. Si hay dosis, el output inicial conserva el ratio 1:2. En Preparar, el slider de dosis arranca en ese valor cuando entra en el rango de la bebida. El agua y la leche de una bebida de Preparar siguen saliendo de esa bebida. SQLite 26 agrega `brew_amount` (`25.sqm`). Backup 21 incluye el objeto; los archivos anteriores quedan vacíos. El merge trata las tres medidas como un solo ajuste: dos ediciones distintas piden conflicto.
 
 ## Escala de sabor
 

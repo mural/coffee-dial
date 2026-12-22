@@ -95,6 +95,27 @@ class SnapshotRepositoryTest {
         assertEquals(null, SnapshotRepository.open(store).brewDefaults.value.single().selectedId)
     }
 
+    @Test
+    fun amountsSurviveReopenSyncAndBackupAndCanBeCleared() = runTest {
+        val store = Store()
+        val first = SnapshotRepository.open(store)
+        val amounts = com.coffeedial.domain.BrewAmounts(20.0, 40.0, 80.0)
+        first.setBrewAmounts(amounts)
+        val reopened = SnapshotRepository.open(store)
+        assertEquals(amounts, reopened.brewAmounts.value)
+        val backup = reopened.exportBackup()
+        val imported = SnapshotRepository.open(Store())
+        imported.importBackup(imported.prepareImport(backup))
+        assertEquals(amounts, imported.brewAmounts.value)
+        val local = reopened.readSyncLocal()
+        val next = local.backup.copy(brewAmounts = com.coffeedial.domain.BrewAmounts())
+        reopened.commitSync(local, next, "checkpoint")
+        assertEquals(
+            com.coffeedial.domain.BrewAmounts(),
+            SnapshotRepository.open(store).brewAmounts.value
+        )
+    }
+
     private class Store : SnapshotStore {
         var text: String? = null
         var fail = false

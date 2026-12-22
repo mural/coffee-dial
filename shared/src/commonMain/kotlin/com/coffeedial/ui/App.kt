@@ -42,6 +42,7 @@ import com.coffeedial.backup.BackupFiles
 import com.coffeedial.data.ShotRepository
 import com.coffeedial.domain.AppLanguage
 import com.coffeedial.domain.Bean
+import com.coffeedial.domain.BrewAmounts
 import com.coffeedial.domain.BrewDefault
 import com.coffeedial.domain.Cup
 import com.coffeedial.domain.DialInContext
@@ -89,6 +90,7 @@ fun App(
     var simpleShotMode by rememberSaveable { mutableStateOf(true) }
     var shots by remember { mutableStateOf<List<Shot>?>(null) }
     var brewDefaults by remember { mutableStateOf<List<BrewDefault>>(emptyList()) }
+    var brewAmounts by remember { mutableStateOf(BrewAmounts()) }
     var machines by remember { mutableStateOf<List<Machine>>(emptyList()) }
     var beansList by remember { mutableStateOf<List<Bean>>(emptyList()) }
     var cupsList by remember { mutableStateOf<List<Cup>>(emptyList()) }
@@ -140,7 +142,8 @@ fun App(
             machines,
             grinders,
             cupsList,
-            shots.orEmpty()
+            shots.orEmpty(),
+            brewAmounts
         )
         selectedId = null
         timer.reset()
@@ -223,6 +226,7 @@ fun App(
             launch { repository.beans.collect { beansList = it } }
             launch { repository.cups.collect { cupsList = it } }
             launch { repository.brewDefaults.collect { brewDefaults = it } }
+            launch { repository.brewAmounts.collect { brewAmounts = it } }
             launch { repository.recipes.collect { recipes = it } }
             launch { repository.grinders.collect { grinders = it } }
         } catch (cancelled: CancellationException) {
@@ -357,6 +361,7 @@ fun App(
                                     grinders = grinders,
                                     recipes = recipes,
                                     brewDefaults = brewDefaults,
+                                    brewAmounts = brewAmounts,
                                     selectedId = selectedId,
                                     recipeInitial = recipeInitial,
                                     comparisonInitial = comparisonInitial,

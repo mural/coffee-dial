@@ -211,6 +211,12 @@ interface RemainingCopy {
     val calibrationTooLong: String
     val useLastGrind: String
     val scalesLabel: String
+    val brewAmountsLabel: String
+    val brewAmountsHint: String
+    val defaultDoseField: String
+    val defaultWaterField: String
+    val defaultMilkField: String
+    val brewAmountsEmptyHint: String
     val addScale: String
     val editScale: String
     val brandModel: String

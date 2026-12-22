@@ -18,6 +18,7 @@ import com.coffeedial.backup.resolveEquipment
 import com.coffeedial.database.CoffeeDatabase
 import com.coffeedial.domain.Bean
 import com.coffeedial.domain.BeanDraft
+import com.coffeedial.domain.BrewAmounts
 import com.coffeedial.domain.BrewDefault
 import com.coffeedial.domain.Cup
 import com.coffeedial.domain.CupDraft
@@ -172,6 +173,18 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
         queries.setBrewDefault(value.id, value.selectedId)
     }
 
+    override val brewAmounts: Flow<BrewAmounts> = queries.allBrewAmounts().asFlow().mapToList(
+        Dispatchers.IO
+    ).map { rows ->
+        rows.singleOrNull()?.let { BrewAmounts(it.dose_grams, it.water_ml, it.milk_ml) }
+            ?: BrewAmounts()
+    }
+
+    override suspend fun setBrewAmounts(value: BrewAmounts): Unit = withContext(Dispatchers.IO) {
+        require(value.isValid())
+        writeBrewAmounts(value)
+    }
+
     override val recipes: Flow<List<Recipe>> = queries.allRecipes().asFlow().mapToList(
         Dispatchers.IO
     ).map { rows ->
@@ -215,6 +228,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
             queries.clearGrinders()
             queries.clearRecipes()
             queries.clearBrewDefaults()
+            queries.clearBrewAmounts()
             next.beans.forEach {
                 queries.insertBean(
                     it.id,
@@ -246,6 +260,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 queries.insertGrinder(it.id, it.name, it.type, it.adjustmentMode, it.calibration)
             }
             next.brewDefaults.forEach { queries.setBrewDefault(it.id, it.selectedId) }
+            writeBrewAmounts(next.brewAmounts)
             next.recipes.forEach { queries.insertRecipe(it.id, Json.encodeToString(it)) }
             next.shots.forEach { writeShot(it) }
             queries.writeSyncCheckpoint(checkpoint)
@@ -600,7 +615,10 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
         },
         grinders = queries.allGrinders().executeAsList().map {
             BackupGrinderV1(it.id, it.name, it.type, it.adjustment_mode, it.calibration)
-        }
+        },
+        brewAmounts = queries.allBrewAmounts().executeAsList().singleOrNull()?.let {
+            BrewAmounts(it.dose_grams, it.water_ml, it.milk_ml)
+        } ?: BrewAmounts()
     )
 
     override suspend fun exportBackup(): String = withContext(Dispatchers.IO) {
@@ -627,7 +645,8 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                     current.cups != prepared.local.cups ||
                     current.grinders != prepared.local.grinders ||
                     current.recipes != prepared.local.recipes ||
-                    current.brewDefaults != prepared.local.brewDefaults
+                    current.brewDefaults != prepared.local.brewDefaults ||
+                    current.brewAmounts != prepared.local.brewAmounts
                 ) {
                     throw BackupException("i18n.history_changed")
                 }
@@ -670,6 +689,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                     )
                 }
                 prepared.plan.brewDefaults.forEach { queries.setBrewDefault(it.id, it.selectedId) }
+                prepared.plan.brewAmounts?.let { writeBrewAmounts(it) }
                 prepared.plan.recipes.forEach {
                     queries.insertRecipe(it.id, Json.encodeToString(it))
                 }
@@ -733,6 +753,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 incoming.brewDefaults.filterNot {
                     it.id in existingDefaults
                 }.forEach { queries.setBrewDefault(it.id, it.selectedId) }
+                if (snapshot().brewAmounts.isEmpty()) writeBrewAmounts(incoming.brewAmounts)
                 incoming.recipes.forEach { queries.insertRecipe(it.id, Json.encodeToString(it)) }
                 incoming.shots.forEach { writeShot(it) }
             }
@@ -761,6 +782,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 queries.clearGrinders()
                 queries.clearRecipes()
                 queries.clearBrewDefaults()
+                queries.clearBrewAmounts()
                 incoming.beans.forEach {
                     queries.insertBean(
                         it.id,
@@ -812,6 +834,7 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 incoming.brewDefaults.filterNot {
                     it.id in existingDefaults
                 }.forEach { queries.setBrewDefault(it.id, it.selectedId) }
+                writeBrewAmounts(incoming.brewAmounts)
                 incoming.recipes.forEach { queries.insertRecipe(it.id, Json.encodeToString(it)) }
                 incoming.shots.forEach { writeShot(it) }
             }
@@ -827,6 +850,13 @@ class SqlShotRepository(driver: SqlDriver) : ShotRepository {
                 newRecipes = incoming.recipes.size
             )
         }
+
+    private fun writeBrewAmounts(value: BrewAmounts) {
+        queries.clearBrewAmounts()
+        if (!value.isEmpty()) {
+            queries.setBrewAmounts("amounts", value.doseGrams, value.waterMl, value.milkMl)
+        }
+    }
 
     private fun linkedEquipment(draft: ShotDraft) = resolveEquipment(
         draft.machineId,

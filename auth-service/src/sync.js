@@ -2,7 +2,7 @@
 export const emptyBackup = () => ({ format: 'coffee-dial-backup', schemaVersion: 1, exportedAt: new Date().toISOString(), beans: [], shots: [], machines: [], cups: [], grinders: [], recipes: [] });
 export const emptySync = () => ({ protocol: 2, revision: 0, backup: emptyBackup(), deleted: { beans: [], shots: [], machines: [], cups: [], grinders: [], recipes: [], brewDefaults: [] } });
 export function validateBackup(b) {
-  if (!b || b.format !== 'coffee-dial-backup' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].includes(b.schemaVersion) || !Number.isFinite(Date.parse(b.exportedAt))) throw new Error('invalid_backup');
+  if (!b || b.format !== 'coffee-dial-backup' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(b.schemaVersion) || !Number.isFinite(Date.parse(b.exportedAt))) throw new Error('invalid_backup');
   const text = (v, max = 10000) => typeof v === 'string' && v.length <= max;
   const id = v => text(v, 200) && v.trim().length > 0;
   const positive = v => typeof v === 'number' && Number.isFinite(v) && v > 0;
@@ -12,12 +12,20 @@ export function validateBackup(b) {
   b.grinders ??= [];
   b.recipes ??= [];
   b.brewDefaults ??= [];
+  b.brewAmounts ??= {};
   for (const kind of ['beans', 'shots', 'machines', 'cups', 'grinders', 'recipes', 'brewDefaults', 'scales']) {
     if (!Array.isArray(b[kind]) || b[kind].length > 50000 || b[kind].some(x => !x || !id(x.id)) || new Set(b[kind].map(x => x.id)).size !== b[kind].length) throw new Error('invalid_ids');
   }
   if (b.brewDefaults.length > 4 || b.brewDefaults.some(x => b.schemaVersion < 12 ||
     !['beans', 'machines', 'grinders', 'cups'].includes(x.id) ||
     (x.selectedId != null && !id(x.selectedId)))) throw new Error('invalid_brew_default');
+  const amounts = b.brewAmounts;
+  const amount = (value, min, max) => value == null || (typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max);
+  if (typeof amounts !== 'object' || Array.isArray(amounts) ||
+    !amount(amounts.doseGrams, 0.1, 100) || !amount(amounts.waterMl, 1, 1000) || !amount(amounts.milkMl, 1, 999) ||
+    (b.schemaVersion < 21 && (amounts.doseGrams != null || amounts.waterMl != null || amounts.milkMl != null))) {
+    throw new Error('invalid_brew_amounts');
+  }
   if (b.beans.some(x => x.archived !== undefined && typeof x.archived !== 'boolean')) throw new Error('invalid_bean');
   if (b.beans.some(x => x.photo != null && (b.schemaVersion < 5 ||
     typeof x.photo !== 'object' || !/^[a-f0-9-]{36}$/.test(x.photo.id) || x.photo.jpeg != null))) throw new Error('invalid_photo');

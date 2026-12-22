@@ -40,18 +40,27 @@ import com.coffeedial.ui.components.coffeeLookDark
 import kotlin.math.roundToInt
 
 @Composable
-internal fun PrepareCoffeeSection(onPrepare: (PreparedAmounts) -> Unit) {
+internal fun PrepareCoffeeSection(
+    onPrepare: (PreparedAmounts) -> Unit,
+    defaultDoseGrams: Int? = null
+) {
     val strings = LocalStrings.current
     val dark = coffeeLookDark()
     val measureColor = if (dark) CoffeeLook.latte else CoffeeLook.muted
     var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
-    var doseGrams by rememberSaveable { mutableIntStateOf(PrepareBaseDose.toInt()) }
+    var doseGrams by rememberSaveable {
+        mutableIntStateOf(defaultDoseGrams ?: PrepareBaseDose.toInt())
+    }
     var foamName by rememberSaveable { mutableStateOf<String?>(null) }
     val drink = prepareDrinks.firstOrNull { it.name == selectedName }
     val doses = drink?.doseChoices()
-    LaunchedEffect(drink?.name, doses?.first, doses?.last) {
+    LaunchedEffect(drink?.name, doses?.first, doses?.last, defaultDoseGrams) {
         foamName = null
-        doses?.let { doseGrams = doseGrams.coerceIn(it.first, it.last) }
+        doses?.let { range ->
+            val preferred = defaultDoseGrams?.takeIf { it in range }
+                ?: doseGrams.coerceIn(range.first, range.last)
+            doseGrams = preferred
+        }
     }
     val dose = doses?.let { doseGrams.coerceIn(it.first, it.last) }
     val foam = foamName?.let { value ->

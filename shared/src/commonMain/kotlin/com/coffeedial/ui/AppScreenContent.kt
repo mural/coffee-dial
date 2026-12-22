@@ -11,6 +11,7 @@ import com.coffeedial.data.ShotRepository
 import com.coffeedial.domain.AppLanguage
 import com.coffeedial.domain.Bean
 import com.coffeedial.domain.BeanDraft
+import com.coffeedial.domain.BrewAmounts
 import com.coffeedial.domain.BrewDefault
 import com.coffeedial.domain.Cup
 import com.coffeedial.domain.DialInContext
@@ -23,12 +24,13 @@ import com.coffeedial.domain.ShotTimer
 import com.coffeedial.domain.ThemeMode
 import com.coffeedial.domain.asRecipe
 import com.coffeedial.domain.newShot
-import com.coffeedial.domain.withStartingGrind
 import com.coffeedial.domain.repeatDraft
 import com.coffeedial.domain.toDraft
+import com.coffeedial.domain.withStartingGrind
 import com.coffeedial.sync.SyncEngine
 import com.coffeedial.sync.SyncState
 import com.coffeedial.ui.CoffeeTextButton as TextButton
+import kotlin.math.roundToInt
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.CancellationException
@@ -55,6 +57,7 @@ internal fun AppScreenContent(
     grinders: List<Grinder>,
     recipes: List<Recipe>,
     brewDefaults: List<BrewDefault>,
+    brewAmounts: BrewAmounts,
     selectedId: String?,
     recipeInitial: String?,
     comparisonInitial: String?,
@@ -182,6 +185,7 @@ internal fun AppScreenContent(
                 strings.beans to { onNavigate("beans") },
                 strings.savedMachines to { onNavigate("machines") },
                 strings.scalesLabel to { onNavigate("scales") },
+                strings.brewAmountsLabel to { onNavigate("brewAmounts") },
                 strings.savedGrinders to { onNavigate("grinders") },
                 strings.savedCups to { onNavigate("cups") }
             )
@@ -361,7 +365,8 @@ internal fun AppScreenContent(
                                 machines,
                                 grinders,
                                 cupsList,
-                                shots.orEmpty()
+                                shots.orEmpty(),
+                                brewAmounts
                             ).copy(
                                 beanName = bean.name,
                                 roaster = bean.roaster,
@@ -422,6 +427,29 @@ internal fun AppScreenContent(
                 )
             }
         }
+
+        "brewAmounts" -> BrewAmountsScreen(
+            repository = repository,
+            saving = saving,
+            saveError = saveError,
+            onSave = { amounts, onSaved ->
+                onUpdateSaving(true)
+                onUpdateSaveError(null)
+                scope.launch {
+                    try {
+                        repository.setBrewAmounts(amounts)
+                        onSaved()
+                        scope.launch { syncEngine.performSync() }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        onUpdateSaveError(strings.couldNotSaveDefault)
+                    } finally {
+                        onUpdateSaving(false)
+                    }
+                }
+            }
+        )
 
         "scales" -> ScalesScreen(
             repository = repository,
@@ -806,6 +834,7 @@ internal fun AppScreenContent(
                     onNavigate("new")
                 },
                 onNewShot = { onNewShot() },
+                defaultDoseGrams = brewAmounts.doseGrams?.roundToInt(),
                 onPrepare = { prepared ->
                     onUpdateDraft(
                         brewDefaults.newShot(
@@ -813,7 +842,8 @@ internal fun AppScreenContent(
                             machines,
                             grinders,
                             cupsList,
-                            shots.orEmpty()
+                            shots.orEmpty(),
+                            brewAmounts
                         ).copy(
                             dose = prepared.dose.pretty(),
                             output = prepared.output.pretty(),

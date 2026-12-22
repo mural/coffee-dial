@@ -11,7 +11,8 @@ data class ImportSummary(
     val newGrinders: Int = 0,
     val newRecipes: Int = 0,
     val newDefaults: Int = 0,
-    val newScales: Int = 0
+    val newScales: Int = 0,
+    val newAmounts: Int = 0
 )
 
 internal data class ImportPlan(
@@ -23,10 +24,21 @@ internal data class ImportPlan(
     val grinders: List<BackupGrinderV1> = emptyList(),
     val recipes: List<com.coffeedial.domain.Recipe> = emptyList(),
     val brewDefaults: List<com.coffeedial.domain.BrewDefault> = emptyList(),
-    val scales: List<com.coffeedial.domain.Scale> = emptyList()
+    val scales: List<com.coffeedial.domain.Scale> = emptyList(),
+    val brewAmounts: com.coffeedial.domain.BrewAmounts? = null
 )
 
 internal fun planImport(local: BackupV1, incoming: BackupV1): ImportPlan {
+    val takeAmounts = local.brewAmounts.isEmpty() && !incoming.brewAmounts.isEmpty()
+    val amountConflicts = if (
+        !local.brewAmounts.isEmpty() &&
+        !incoming.brewAmounts.isEmpty() &&
+        local.brewAmounts != incoming.brewAmounts
+    ) {
+        1
+    } else {
+        0
+    }
     val newDefaults = incoming.brewDefaults.filter { value ->
         local.brewDefaults.none {
             it.id ==
@@ -46,7 +58,7 @@ internal fun planImport(local: BackupV1, incoming: BackupV1): ImportPlan {
     }.toMutableMap()
     val mapping = mutableMapOf<String, String>()
     val newBeans = mutableListOf<BackupBeanV1>()
-    var conflicts = defaultConflicts
+    var conflicts = defaultConflicts + amountConflicts
     incoming.beans.forEach { bean ->
         val sameId = beansById[bean.id]
         val sameName = beansByName[Triple(bean.name, bean.roaster, bean.archived)]
@@ -154,7 +166,8 @@ internal fun planImport(local: BackupV1, incoming: BackupV1): ImportPlan {
             duplicates,
             conflicts,
             newCups.size,
-            newGrinders.size, newRecipes.size, newDefaults.size, newScales.size
+            newGrinders.size, newRecipes.size, newDefaults.size, newScales.size,
+            if (takeAmounts) 1 else 0
         ),
         newCups,
         newGrinders,
@@ -177,6 +190,7 @@ internal fun planImport(local: BackupV1, incoming: BackupV1): ImportPlan {
             }
             value.copy(selectedId = target)
         },
-        scales = newScales
+        scales = newScales,
+        brewAmounts = incoming.brewAmounts.takeIf { takeAmounts }
     )
 }

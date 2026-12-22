@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.Flow
 interface ShotRepository {
     val brewDefaults: Flow<List<com.coffeedial.domain.BrewDefault>>
     suspend fun setBrewDefault(value: com.coffeedial.domain.BrewDefault)
+    val brewAmounts: Flow<com.coffeedial.domain.BrewAmounts>
+    suspend fun setBrewAmounts(value: com.coffeedial.domain.BrewAmounts)
 
     val recipes: Flow<List<com.coffeedial.domain.Recipe>>
     suspend fun saveRecipe(recipe: com.coffeedial.domain.Recipe)

@@ -202,6 +202,22 @@ INSERT OR REPLACE INTO brew_default VALUES (?, ?);
 clearBrewDefaults:
 DELETE FROM brew_default;
 
+CREATE TABLE brew_amount (
+    id TEXT NOT NULL PRIMARY KEY,
+    dose_grams REAL,
+    water_ml REAL,
+    milk_ml REAL
+);
+
+allBrewAmounts:
+SELECT * FROM brew_amount;
+
+setBrewAmounts:
+INSERT OR REPLACE INTO brew_amount VALUES (?, ?, ?, ?);
+
+clearBrewAmounts:
+DELETE FROM brew_amount;
+
 legacyTasteProfiles:
 SELECT id, taste FROM shot WHERE taste_scale = 10;
 

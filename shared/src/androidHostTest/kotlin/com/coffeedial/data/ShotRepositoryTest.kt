@@ -74,6 +74,25 @@ class ShotRepositoryTest {
     }
 
     @Test
+    fun amountsPersistAndSyncDoesNotLoseThem() = runBlocking {
+        JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
+            CoffeeDatabase.Schema.create(driver)
+            val repository = ShotRepository(driver)
+            val amounts = com.coffeedial.domain.BrewAmounts(19.0, 50.0, 90.0)
+            repository.setBrewAmounts(amounts)
+            assertEquals(amounts, ShotRepository(driver).brewAmounts.first())
+            val local = repository.readSyncLocal()
+            val next = local.backup.copy(brewAmounts = com.coffeedial.domain.BrewAmounts())
+            repository.commitSync(local, next, "checkpoint")
+            assertEquals(next.brewAmounts, repository.brewAmounts.first())
+            assertEquals(
+                next.brewAmounts,
+                com.coffeedial.backup.BackupFormat.decode(repository.exportBackup()).brewAmounts
+            )
+        }
+    }
+
+    @Test
     fun persistsAcrossReopenAndReusesBeans() = runBlocking {
         val file = Files.createTempFile("coffee-dial-test", ".db")
         try {

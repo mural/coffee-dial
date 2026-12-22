@@ -1,0 +1,6 @@
+CREATE TABLE brew_amount (
+    id TEXT NOT NULL PRIMARY KEY,
+    dose_grams REAL,
+    water_ml REAL,
+    milk_ml REAL
+);

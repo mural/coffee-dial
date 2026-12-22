@@ -7,6 +7,7 @@ import com.coffeedial.backup.BackupGrinderV1
 import com.coffeedial.backup.BackupMachineV1
 import com.coffeedial.backup.BackupShotV1
 import com.coffeedial.backup.BackupV1
+import com.coffeedial.domain.BrewAmounts
 import com.coffeedial.domain.BrewDefault
 import com.coffeedial.domain.Recipe
 import kotlinx.serialization.Serializable
@@ -97,6 +98,11 @@ data class RecipeConflict(override val id: String, val local: Recipe?, val remot
     override val kind: String get() = "recipes"
 }
 
+data class BrewAmountsConflict(val local: BrewAmounts, val remote: BrewAmounts) : RecordConflict {
+    override val id: String get() = "amounts"
+    override val kind: String get() = "brewAmounts"
+}
+
 data class BrewDefaultConflict(
     override val id: String,
     val local: BrewDefault?,
@@ -115,7 +121,8 @@ fun sameData(a: BackupV1, b: BackupV1): Boolean =
         a.cups.associateBy { it.id } == b.cups.associateBy { it.id } &&
         a.grinders.associateBy { it.id } == b.grinders.associateBy { it.id } &&
         a.recipes.associateBy { it.id } == b.recipes.associateBy { it.id } &&
-        a.brewDefaults.associateBy { it.id } == b.brewDefaults.associateBy { it.id }
+        a.brewDefaults.associateBy { it.id } == b.brewDefaults.associateBy { it.id } &&
+        a.brewAmounts == b.brewAmounts
 
 fun conflictKey(conflict: RecordConflict) = "${conflict.kind}:${conflict.id}"
 
@@ -129,6 +136,8 @@ fun conflictTitle(conflict: RecordConflict): String = when (conflict) {
     is MachineConflict -> conflict.local?.name ?: conflict.remote?.name ?: "Máquina"
 
     is CupConflict -> conflict.local?.name ?: conflict.remote?.name ?: "Taza"
+
+    is BrewAmountsConflict -> "Medidas predeterminadas"
 
     is BrewDefaultConflict -> when (conflict.id) {
         "beans" -> "Café predeterminado"
@@ -160,6 +169,24 @@ fun conflictFields(conflict: RecordConflict): List<ConflictField> = when (confli
     is MachineConflict -> fields(conflict.local, conflict.remote, machineFields)
 
     is CupConflict -> fields(conflict.local, conflict.remote, cupFields)
+
+    is BrewAmountsConflict -> listOf(
+        ConflictField(
+            "Dosis",
+            amountLabel(conflict.local.doseGrams, "g"),
+            amountLabel(conflict.remote.doseGrams, "g")
+        ),
+        ConflictField(
+            "Agua",
+            amountLabel(conflict.local.waterMl, "ml"),
+            amountLabel(conflict.remote.waterMl, "ml")
+        ),
+        ConflictField(
+            "Leche",
+            amountLabel(conflict.local.milkMl, "ml"),
+            amountLabel(conflict.remote.milkMl, "ml")
+        )
+    )
 
     is BrewDefaultConflict -> listOf(
         ConflictField("Selección", conflict.localLabel, conflict.remoteLabel)
@@ -292,7 +319,13 @@ fun mergeSync(
         }),
         scales = merge("scales", base.scales, local.scales, remote.backup.scales, {
             it.id
-        }, ::ScaleConflict)
+        }, ::ScaleConflict),
+        brewAmounts = mergeBrewAmounts(
+            base.brewAmounts,
+            local.brewAmounts,
+            remote.backup.brewAmounts,
+            conflicts
+        )
     )
     return if (conflicts.isEmpty()) {
         MergeResult(merged.also(BackupFormat::validate), emptyList())
@@ -345,6 +378,7 @@ private fun localRecord(backup: BackupV1, conflict: RecordConflict): Any? = when
     is MachineConflict -> backup.machines.find { it.id == conflict.id }
     is CupConflict -> backup.cups.find { it.id == conflict.id }
     is BrewDefaultConflict -> backup.brewDefaults.find { it.id == conflict.id }
+    is BrewAmountsConflict -> backup.brewAmounts
     is RecipeConflict -> backup.recipes.find { it.id == conflict.id }
     is GrinderConflict -> backup.grinders.find { it.id == conflict.id }
 }
@@ -356,6 +390,7 @@ private fun remoteRecord(backup: BackupV1, conflict: RecordConflict): Any? = whe
     is MachineConflict -> backup.machines.find { it.id == conflict.id }
     is CupConflict -> backup.cups.find { it.id == conflict.id }
     is BrewDefaultConflict -> backup.brewDefaults.find { it.id == conflict.id }
+    is BrewAmountsConflict -> backup.brewAmounts
     is RecipeConflict -> backup.recipes.find { it.id == conflict.id }
     is GrinderConflict -> backup.grinders.find { it.id == conflict.id }
 }
@@ -392,6 +427,10 @@ private fun replaceRecord(backup: BackupV1, conflict: RecordConflict, record: An
             brewDefaults =
                 backup.brewDefaults.filterNot { it.id == conflict.id } +
                     listOfNotNull(record as BrewDefault?)
+        )
+
+        is BrewAmountsConflict -> backup.copy(
+            brewAmounts = record as? BrewAmounts ?: BrewAmounts()
         )
 
         is RecipeConflict -> backup.copy(
@@ -528,6 +567,27 @@ fun checkpoint(text: String?): SyncCheckpoint? = text?.let {
         document = saved.document.copy(backup = BackupFormat.migrate(saved.document.backup))
     )
 }
+
+private fun mergeBrewAmounts(
+    base: BrewAmounts,
+    local: BrewAmounts,
+    remote: BrewAmounts,
+    conflicts: MutableList<RecordConflict>
+): BrewAmounts = when {
+    local == remote -> local
+
+    local == base -> remote
+
+    remote == base -> local
+
+    else -> {
+        conflicts += BrewAmountsConflict(local, remote)
+        local
+    }
+}
+
+private fun amountLabel(value: Double?, unit: String) =
+    value?.let { "${it.toString().removeSuffix(".0")} $unit" } ?: "Sin predeterminado"
 
 private fun defaultLabel(value: BrewDefault?, backup: BackupV1): String {
     val id = value?.selectedId ?: return "Sin predeterminado"

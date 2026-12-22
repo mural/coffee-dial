@@ -14,7 +14,8 @@ fun List<BrewDefault>.newShot(
     machines: List<Machine>,
     grinders: List<Grinder>,
     cups: List<Cup>,
-    shots: List<Shot> = emptyList()
+    shots: List<Shot> = emptyList(),
+    amounts: BrewAmounts = BrewAmounts()
 ): ShotDraft {
     fun selected(kind: String) = find { it.id == kind }?.selectedId
     val bean = beans.find { it.id == selected("beans") }
@@ -30,7 +31,7 @@ fun List<BrewDefault>.newShot(
         grinderId = grinder?.id,
         cup = cup?.name.orEmpty(),
         cupId = cup?.id
-    ).withStartingGrind(beans, grinders, shots)
+    ).withStartingGrind(beans, grinders, shots).withBrewAmounts(amounts)
 }
 
 fun ShotDraft.withStartingGrind(

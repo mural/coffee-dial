@@ -13,6 +13,7 @@ import com.coffeedial.backup.planImport
 import com.coffeedial.backup.resolveEquipment
 import com.coffeedial.domain.Bean
 import com.coffeedial.domain.BeanDraft
+import com.coffeedial.domain.BrewAmounts
 import com.coffeedial.domain.BrewDefault
 import com.coffeedial.domain.Cup
 import com.coffeedial.domain.CupDraft
@@ -79,6 +80,7 @@ class SnapshotRepository private constructor(
     override val beans = MutableStateFlow<List<Bean>>(emptyList())
     override val cups = MutableStateFlow<List<Cup>>(emptyList())
     override val brewDefaults = MutableStateFlow<List<BrewDefault>>(emptyList())
+    override val brewAmounts = MutableStateFlow(BrewAmounts())
     override val recipes = MutableStateFlow<List<Recipe>>(emptyList())
     override val scales = MutableStateFlow<List<com.coffeedial.domain.Scale>>(emptyList())
     override val grinders = MutableStateFlow<List<Grinder>>(emptyList())
@@ -159,6 +161,7 @@ class SnapshotRepository private constructor(
                 it.name
             }.map { Cup(it.id, it.name, it.weight, it.capacity, it.photo) }
         brewDefaults.value = data.brewDefaults
+        brewAmounts.value = data.brewAmounts
         recipes.value = data.recipes.sortedBy { it.name }
         scales.value = data.scales.sortedBy { it.name }
         grinders.value =
@@ -425,6 +428,11 @@ class SnapshotRepository private constructor(
         it.copy(brewDefaults = it.brewDefaults.filterNot { item -> item.id == value.id } + value)
     }
 
+    override suspend fun setBrewAmounts(value: BrewAmounts) = change {
+        require(value.isValid())
+        it.copy(brewAmounts = value)
+    }
+
     override suspend fun saveRecipe(recipe: Recipe) = change {
         require(recipe.isValid())
         it.copy(recipes = it.recipes.filterNot { item -> item.id == recipe.id } + recipe)
@@ -563,7 +571,9 @@ class SnapshotRepository private constructor(
             if (it.beans != prepared.local.beans || it.shots != prepared.local.shots ||
                 it.machines != prepared.local.machines || it.cups != prepared.local.cups ||
                 it.grinders != prepared.local.grinders || it.recipes != prepared.local.recipes ||
-                it.brewDefaults != prepared.local.brewDefaults || it.scales != prepared.local.scales
+                it.brewDefaults != prepared.local.brewDefaults ||
+                it.scales != prepared.local.scales ||
+                it.brewAmounts != prepared.local.brewAmounts
             ) {
                 throw BackupException(
                     "i18n.history_changed"
@@ -577,7 +587,8 @@ class SnapshotRepository private constructor(
                 cups = it.cups + prepared.plan.cups,
                 recipes = it.recipes + prepared.plan.recipes,
                 brewDefaults = it.brewDefaults + prepared.plan.brewDefaults,
-                grinders = it.grinders + prepared.plan.grinders
+                grinders = it.grinders + prepared.plan.grinders,
+                brewAmounts = prepared.plan.brewAmounts ?: it.brewAmounts
             )
         }
         return prepared.summary
@@ -596,7 +607,8 @@ class SnapshotRepository private constructor(
                 brewDefaults = (it.brewDefaults + incoming.brewDefaults).distinctBy { value ->
                     value.id
                 },
-                grinders = (it.grinders + incoming.grinders).distinctBy { grinder -> grinder.id }
+                grinders = (it.grinders + incoming.grinders).distinctBy { grinder -> grinder.id },
+                brewAmounts = if (it.brewAmounts.isEmpty()) incoming.brewAmounts else it.brewAmounts
             )
         }
         return ImportSummary(
@@ -623,7 +635,8 @@ class SnapshotRepository private constructor(
                 cups = incoming.cups,
                 recipes = incoming.recipes,
                 brewDefaults = incoming.brewDefaults,
-                grinders = incoming.grinders
+                grinders = incoming.grinders,
+                brewAmounts = incoming.brewAmounts
             )
         }
         return ImportSummary(

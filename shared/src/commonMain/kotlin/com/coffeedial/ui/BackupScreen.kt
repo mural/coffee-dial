@@ -114,6 +114,9 @@ internal fun BackupScreen(
                 )
             )
             if (summary.newScales > 0) Text("${strings.scalesLabel}: ${summary.newScales}")
+            if (summary.newAmounts > 0) {
+                Text("${strings.brewAmountsLabel}: ${summary.newAmounts}")
+            }
             if (summary.duplicates > 0) {
                 Text(strings.backupDuplicates(summary.duplicates))
             }

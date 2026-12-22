@@ -228,6 +228,23 @@ test('cup photos require v18 and contain only a valid reference', async () => {
   await assert.rejects(updateSync(new Store(), request(0, b)), /invalid_photo/);
 });
 
+test('brew amounts v21 persist, reject invalid values, and refuse a downgrade', async () => {
+  const storage = new Store();
+  const legacy = backup();
+  await updateSync(storage, request(0, legacy));
+  const value = { ...backup(), schemaVersion: 21, brewAmounts: { doseGrams: 19, waterMl: 40, milkMl: 80 } };
+  const saved = await updateSync(storage, request(1, value));
+  assert.deepEqual(saved.backup.brewAmounts, { doseGrams: 19, waterMl: 40, milkMl: 80 });
+  const invalid = structuredClone(value);
+  invalid.brewAmounts.doseGrams = 0;
+  await assert.rejects(updateSync(storage, request(2, invalid)), /invalid_brew_amounts/);
+  const downgraded = structuredClone(value);
+  downgraded.schemaVersion = 20;
+  await assert.rejects(updateSync(storage, request(2, downgraded)), /invalid_brew_amounts/);
+  delete downgraded.brewAmounts;
+  await assert.rejects(updateSync(storage, request(2, downgraded)), /backup_upgrade_required/);
+});
+
 test('shot tags v20 persist, reject invalid text, and refuse a downgrade', async () => {
   const storage = new Store();
   const legacy = backup();
