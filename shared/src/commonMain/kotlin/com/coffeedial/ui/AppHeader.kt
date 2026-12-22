@@ -23,7 +23,8 @@ internal fun AppHeader(
     headerOffset: Float,
     onHeightMeasured: (Int) -> Unit,
     onGoBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showBack: Boolean = screen !in roots
 ) {
     val strings = LocalStrings.current
     Row(
@@ -59,7 +60,7 @@ internal fun AppHeader(
             modifier = Modifier.padding(vertical = 16.dp)
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (screen !in roots) {
+            if (showBack) {
                 TextButton(enabled = !saving && !busy, onClick = onGoBack) {
                     Text(strings.actionBack)
                 }

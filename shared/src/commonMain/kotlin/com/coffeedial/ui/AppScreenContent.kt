@@ -98,7 +98,9 @@ internal fun AppScreenContent(
     onUpdateDetailOrigin: (String) -> Unit,
     onUpdateBeanEditId: (String?) -> Unit,
     simpleShotMode: Boolean = true,
-    onUpdateSimpleShotMode: (Boolean) -> Unit = {}
+    onUpdateSimpleShotMode: (Boolean) -> Unit = {},
+    shotFormPanel: String = "overview",
+    onUpdateShotFormPanel: (String) -> Unit = {}
 ) {
     val strings = LocalStrings.current
     fun saveBean(beanId: String?, draft: BeanDraft, onSaved: () -> Unit = {}) {
@@ -689,6 +691,8 @@ internal fun AppScreenContent(
             onNavigateToBeans = { onNavigate("beans") },
             onNavigateToCups = { onNavigate("cups") },
             onNavigateToGrinders = { onNavigate("grinders") },
+            panel = shotFormPanel,
+            onPanelChange = onUpdateShotFormPanel,
             onSave = {
                 onUpdateSaving(true)
                 onUpdateSaveError(null)

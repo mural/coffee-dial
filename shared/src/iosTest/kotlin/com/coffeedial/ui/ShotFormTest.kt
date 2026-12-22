@@ -9,7 +9,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -75,30 +77,43 @@ class ShotFormTest {
 
         onNodeWithText(EnglishStrings.shotModeSimpleHint).assertIsDisplayed()
         onNodeWithText("18.5 g").performScrollTo().assertIsDisplayed()
-        onNodeWithText("37 g").performScrollTo().assertIsDisplayed()
+        onAllNodesWithText("37 g").onFirst().performScrollTo().assertIsDisplayed()
         onNodeWithText("28 s").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Ratio 1:2 · Espresso").performScrollTo().assertIsDisplayed()
         onNodeWithText(EnglishStrings.addedWater).performScrollTo().assertIsDisplayed()
         onNodeWithText(EnglishStrings.milk).performScrollTo().assertIsDisplayed()
-        onNodeWithText("Medium").performScrollTo().assertIsDisplayed()
-        onNodeWithText(EnglishStrings.changeSelection).performScrollTo().assertIsDisplayed()
+        onNodeWithText("Medium   ›").performScrollTo().assertIsDisplayed()
+        onNodeWithText(EnglishStrings.tags).performScrollTo().assertIsDisplayed()
+        onNodeWithText(EnglishStrings.equipmentAndGrind).assertDoesNotExist()
+        onNodeWithText("17 g").assertDoesNotExist()
+
+        onNodeWithText("18.5 g").performScrollTo().performClick()
         onNodeWithText("17 g").performScrollTo().assertIsDisplayed()
         onNodeWithText("19 g").performScrollTo().assertIsDisplayed()
         onNodeWithText("35 g").performScrollTo().assertIsDisplayed()
         onNodeWithText("45 g").performScrollTo().assertIsDisplayed()
         onNodeWithText("25 s").performScrollTo().assertIsDisplayed()
         onNodeWithText("30 s").performScrollTo().assertIsDisplayed()
-        onNodeWithText(EnglishStrings.howItTasted).performScrollTo().assertIsDisplayed()
-        onNodeWithText(EnglishStrings.tags).performScrollTo().assertIsDisplayed()
+        onNodeWithText(EnglishStrings.shotPanelDone).performClick()
+
+        onNodeWithText(EnglishStrings.tags).performScrollTo().performClick()
+        onAllNodesWithText(EnglishStrings.howItTasted).onFirst().assertIsDisplayed()
         onNodeWithText(EnglishStrings.more).performScrollTo().assertIsDisplayed()
         onNodeWithText(EnglishStrings.notesOptional).assertDoesNotExist()
-        onNodeWithText(EnglishStrings.equipmentAndGrind).assertDoesNotExist()
+        onNodeWithText(EnglishStrings.saveShotLabel).assertDoesNotExist()
+        onNodeWithText(EnglishStrings.shotPanelDone).performClick()
+        onNodeWithText(EnglishStrings.saveShotLabel).assertIsDisplayed()
 
         onNodeWithText(EnglishStrings.shotModePro).performScrollTo().performClick()
 
         assertFalse(currentSimpleMode)
         onNodeWithText(EnglishStrings.shotModeSimpleHint).assertDoesNotExist()
-        onNodeWithText(EnglishStrings.equipmentAndGrind).performScrollTo().assertIsDisplayed()
-        onNodeWithText(EnglishStrings.howItTasted).performScrollTo().assertIsDisplayed()
+        onNodeWithText(EnglishStrings.machine).performScrollTo().assertIsDisplayed()
+        onNodeWithText(EnglishStrings.machine).performClick()
+        onAllNodesWithText(EnglishStrings.equipmentAndGrind).onFirst().assertIsDisplayed()
+        onNodeWithText(EnglishStrings.shotPanelDone).performClick()
+        onNodeWithText(EnglishStrings.tags).performScrollTo().performClick()
+        onAllNodesWithText(EnglishStrings.howItTasted).onFirst().assertIsDisplayed()
         assertEquals("18.5", latestDraft.dose)
         assertEquals("37", latestDraft.output)
         assertEquals("28", latestDraft.seconds)
@@ -233,8 +248,9 @@ class ShotFormTest {
             }
         }
 
+        onNodeWithText("18 g").performScrollTo().performClick()
         onNodeWithText("17 g").performScrollTo().performClick()
-        onNodeWithText("40 g").performScrollTo().performClick()
+        onAllNodesWithText("40 g").onLast().performScrollTo().performClick()
         onNodeWithText("30 s").performScrollTo().performClick()
 
         assertEquals("17", latestDraft.dose)
@@ -275,6 +291,7 @@ class ShotFormTest {
             }
         }
 
+        onNodeWithText("18 g").performScrollTo().performClick()
         onAllNodesWithContentDescription(EnglishStrings.editAmount).onFirst().performScrollTo()
             .performClick()
         onNodeWithText("18").performTextReplacement("18.5")

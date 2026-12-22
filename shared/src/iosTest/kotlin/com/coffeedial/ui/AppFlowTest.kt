@@ -16,10 +16,10 @@ import com.coffeedial.auth.User
 import com.coffeedial.backup.BackupFiles
 import com.coffeedial.data.SnapshotRepository
 import com.coffeedial.data.SnapshotStore
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @OptIn(ExperimentalTestApi::class)
 class AppFlowTest {
@@ -45,9 +45,15 @@ class AppFlowTest {
         onNodeWithText(strings.registerWithoutTimer).performClick()
 
         onNodeWithText(strings.shotModeSimpleHint).assertIsDisplayed()
+        onNodeWithText(strings.actionBack).assertIsDisplayed()
         onNodeWithText(strings.shotModePro).performScrollTo().performClick()
-
+        onNodeWithText(strings.tags).performScrollTo().performClick()
+        onAllNodesWithText(strings.actionBack).fetchSemanticsNodes().also {
+            assertEquals(0, it.size)
+        }
         onNodeWithText(strings.notesOptional).performScrollTo().performTextInput("Caramel body")
+        onNodeWithText(strings.shotPanelDone).performClick()
+        onNodeWithText(strings.actionBack).assertIsDisplayed()
         onNodeWithText(strings.saveShotLabel).performClick()
 
         waitUntil(timeoutMillis = 5_000) {

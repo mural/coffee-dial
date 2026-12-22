@@ -88,6 +88,7 @@ fun App(
     var beanEditId by rememberSaveable { mutableStateOf<String?>(null) }
     var draft by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(ShotDraft()) }
     var simpleShotMode by rememberSaveable { mutableStateOf(true) }
+    var shotFormPanel by rememberSaveable { mutableStateOf("overview") }
     var shots by remember { mutableStateOf<List<Shot>?>(null) }
     var brewDefaults by remember { mutableStateOf<List<BrewDefault>>(emptyList()) }
     var brewAmounts by remember { mutableStateOf(BrewAmounts()) }
@@ -148,6 +149,7 @@ fun App(
         selectedId = null
         timer.reset()
         saveError = null
+        shotFormPanel = "overview"
         screen = "new"
     }
     fun chooseDefault(kind: String, id: String?) {
@@ -195,6 +197,10 @@ fun App(
     val roots = setOf("home", "track", "improve", "account")
     fun goBack() {
         if (saving || backupFiles.busy) return
+        if ((screen == "new" || screen == "edit") && shotFormPanel != "overview") {
+            shotFormPanel = "overview"
+            return
+        }
         screen = when (screen) {
             "timer" -> {
                 timer.pause()
@@ -216,6 +222,7 @@ fun App(
             else -> if (screen in roots) "home" else pillar
         }
         if (screen in roots) pillar = screen
+        if (screen != "new" && screen != "edit") shotFormPanel = "overview"
     }
     PlatformBack(enabled = screen != "home") { goBack() }
     LaunchedEffect(repository, retry) {
@@ -342,7 +349,12 @@ fun App(
                                     busy = backupFiles.busy,
                                     headerOffset = headerOffset,
                                     onHeightMeasured = { headerHeight = it },
-                                    onGoBack = ::goBack
+                                    onGoBack = ::goBack,
+                                    showBack = screen !in roots &&
+                                        (
+                                            screen !in setOf("new", "edit") ||
+                                                shotFormPanel == "overview"
+                                            )
                                 )
                                 AppScreenContent(
                                     screen = screen,
@@ -378,6 +390,7 @@ fun App(
                                     syncEngine = syncEngine,
                                     scope = scope,
                                     onNavigate = {
+                                        if (it == "edit") shotFormPanel = "overview"
                                         screen = it
                                         if (it in roots) pillar = it
                                     },
@@ -411,7 +424,9 @@ fun App(
                                     onUpdateDetailOrigin = { detailOrigin = it },
                                     onUpdateBeanEditId = { beanEditId = it },
                                     simpleShotMode = simpleShotMode,
-                                    onUpdateSimpleShotMode = { simpleShotMode = it }
+                                    onUpdateSimpleShotMode = { simpleShotMode = it },
+                                    shotFormPanel = shotFormPanel,
+                                    onUpdateShotFormPanel = { shotFormPanel = it }
                                 )
                             }
                         }

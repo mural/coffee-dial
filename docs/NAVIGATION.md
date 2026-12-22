@@ -5,6 +5,6 @@
 - Mejorar (Improve): asistente de espresso, análisis e historial para explorar intentos/favoritos. Tips y estilos usa los mismos nombres de bebida que Preparar, y separa el ratio de extracción del agua y la leche.
 - Cuenta: sesión, sincronización, administración, backups, apariencia (claro, oscuro o sistema) e idioma (español, inglés o sistema). La apariencia y el idioma se guardan solo en el dispositivo.
 
-La barra inferior aparece en los cuatro destinos principales. Formularios, timer y detalles usan Volver; no muestran la barra para evitar abandonar una edición por un cambio de pestaña. El timer conserva su origen y se pausa al volver. El historial conserva el filtro de estilo al cambiar de sección.
+La barra inferior aparece en los cuatro destinos principales. Formularios, timer y detalles usan Volver; no muestran la barra para evitar abandonar una edición por un cambio de pestaña. En un subpanel del shot, Listo vuelve al resumen y Volver no aparece. El timer conserva su origen y se pausa al volver. El historial conserva el filtro de estilo al cambiar de sección.
 
 Una receta se guarda desde el detalle de un shot. En Preparar se puede repetir con el timer. La calculadora cambia una sola magnitud: la dosis conserva el ratio, el ratio recalcula el output y el output recalcula el ratio. El agua y la leche quedan fuera de ese cálculo.
