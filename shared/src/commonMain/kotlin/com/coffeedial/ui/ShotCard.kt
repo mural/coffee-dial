@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import com.coffeedial.domain.Shot
 import com.coffeedial.domain.TasteImpression
 import com.coffeedial.domain.TasteProfile
 import com.coffeedial.ui.CoffeeButton as Button
+import com.coffeedial.ui.components.CoffeeCard
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.ui.tooling.preview.PreviewParameter
 import org.jetbrains.compose.ui.tooling.preview.PreviewParameterProvider
@@ -88,7 +88,7 @@ internal class ShotPreviewParameterProvider : PreviewParameterProvider<Shot> {
 @Composable
 internal fun ShotCard(shot: Shot, onRepeat: (() -> Unit)? = null, onClick: () -> Unit) {
     val strings = LocalStrings.current
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    CoffeeCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(

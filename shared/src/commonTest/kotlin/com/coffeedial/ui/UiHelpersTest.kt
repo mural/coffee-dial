@@ -46,6 +46,15 @@ class UiHelpersTest {
             timestamp(Instant.parse("2025-12-01T10:15:00Z").toEpochMilliseconds(), now, utc, EnglishStrings)
         )
         assertEquals(
+            "Hoy · 14:05",
+            compactShotStamp(
+                Instant.parse("2026-12-11T14:05:00Z").toEpochMilliseconds(),
+                now,
+                utc,
+                SpanishStrings
+            )
+        )
+        assertEquals(
             "Hoy 11:05 (gmt -3)",
             timestamp(Instant.parse("2026-12-11T14:05:00Z").toEpochMilliseconds(), now, art, SpanishStrings)
         )

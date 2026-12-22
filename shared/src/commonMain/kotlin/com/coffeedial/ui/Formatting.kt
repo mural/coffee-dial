@@ -64,3 +64,36 @@ internal fun timestamp(
 
     return "$dateStr $time$offsetSuffix"
 }
+
+internal fun compactShotStamp(
+    epochMillis: Long,
+    now: Instant = Clock.System.now(),
+    zone: TimeZone = TimeZone.currentSystemDefault(),
+    strings: AppStrings = SpanishStrings
+): String {
+    val instant = Instant.fromEpochMilliseconds(epochMillis)
+    val local = instant.toLocalDateTime(zone)
+    val nowLocal = now.toLocalDateTime(zone)
+    val time = "${local.hour.toString().padStart(2, '0')}:${
+        local.minute.toString().padStart(2, '0')
+    }"
+    val todayDate = nowLocal.date
+    val yesterdayDate = todayDate.minus(1, DateTimeUnit.DAY)
+    val dateStr = when (local.date) {
+        todayDate -> strings.today
+
+        yesterdayDate -> strings.yesterday
+
+        else -> {
+            val dow = strings.weekdayShort(local.dayOfWeek.ordinal)
+            val dayNum = local.day.toString().padStart(2, '0')
+            val monthNum = (local.month.ordinal + 1).toString().padStart(2, '0')
+            if (local.year == nowLocal.year) {
+                "$dow $dayNum/$monthNum"
+            } else {
+                "$dow $dayNum/$monthNum/${local.year}"
+            }
+        }
+    }
+    return "$dateStr · $time"
+}

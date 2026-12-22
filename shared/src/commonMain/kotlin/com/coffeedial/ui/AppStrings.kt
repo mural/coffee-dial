@@ -70,9 +70,16 @@ interface AppStrings : RemainingCopy {
     val yourWay: String
     val repeatOrNew: String
     val myRecipesRepeat: String
+    val myRecipes: String
+    val viewAll: String
     val startShotTimer: String
     val ratiosAndStyles: String
     fun viewHistoryCount(count: Int): String
+    fun ratingOutOfFive(rating: Int): String
+    fun coffeeYieldLine(coffee: String, ratio: String): String
+    fun milkMlLine(ml: String): String
+    fun waterMlLine(ml: String): String
+    fun foamLevelLine(label: String): String
     val filterAll: String
     val filterNoStyle: String
     fun shotsFilterCount(filtered: Int, total: Int): String
@@ -417,9 +424,16 @@ object SpanishStrings : AppStrings {
     override val yourWay = "A tu manera"
     override val repeatOrNew = "Repetí una receta o medí una nueva extracción."
     override val myRecipesRepeat = "Mis recetas · repetir café"
+    override val myRecipes = "Mis recetas"
+    override val viewAll = "Ver todas  ›"
     override val startShotTimer = "Iniciar Shot Timer"
     override val ratiosAndStyles = "Ratios y estilos de café"
     override fun viewHistoryCount(count: Int) = "Ver historial ($count)"
+    override fun ratingOutOfFive(rating: Int) = "$rating de 5"
+    override fun coffeeYieldLine(coffee: String, ratio: String) = "$coffee g de café · 1:$ratio"
+    override fun milkMlLine(ml: String) = "$ml ml de leche"
+    override fun waterMlLine(ml: String) = "$ml ml de agua"
+    override fun foamLevelLine(label: String) = "Espuma ${label.lowercase()}"
     override val filterAll = "Todos"
     override val filterNoStyle = "Sin estilo"
     override fun shotsFilterCount(filtered: Int, total: Int) = "$filtered de $total shots"
@@ -1657,9 +1671,16 @@ object EnglishStrings : AppStrings {
     override val yourWay = "Your way"
     override val repeatOrNew = "Repeat a recipe or dial in a new extraction."
     override val myRecipesRepeat = "My recipes · repeat coffee"
+    override val myRecipes = "My recipes"
+    override val viewAll = "See all  ›"
     override val startShotTimer = "Start Shot Timer"
     override val ratiosAndStyles = "Ratios and coffee styles"
     override fun viewHistoryCount(count: Int) = "View history ($count)"
+    override fun ratingOutOfFive(rating: Int) = "$rating of 5"
+    override fun coffeeYieldLine(coffee: String, ratio: String) = "$coffee g coffee · 1:$ratio"
+    override fun milkMlLine(ml: String) = "$ml ml milk"
+    override fun waterMlLine(ml: String) = "$ml ml water"
+    override fun foamLevelLine(label: String) = "$label foam"
     override val filterAll = "All"
     override val filterNoStyle = "No style"
     override fun shotsFilterCount(filtered: Int, total: Int) = "$filtered of $total shots"

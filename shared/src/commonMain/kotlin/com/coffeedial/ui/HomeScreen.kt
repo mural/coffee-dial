@@ -1,39 +1,50 @@
 package com.coffeedial.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.coffeedial.domain.PreparedAmounts
 import com.coffeedial.domain.Shot
-import com.coffeedial.ui.components.CoffeeBlock
 import com.coffeedial.ui.components.CoffeeBlockTitle
 import com.coffeedial.ui.components.CoffeeButton
+import com.coffeedial.ui.components.CoffeeCard
 import com.coffeedial.ui.components.CoffeeChip
 import com.coffeedial.ui.components.CoffeeErrorText
 import com.coffeedial.ui.components.CoffeeGreeting
+import com.coffeedial.ui.components.CoffeeLook
 import com.coffeedial.ui.components.CoffeeOutlinedButton
 import com.coffeedial.ui.components.CoffeeScreenTitle
 import com.coffeedial.ui.components.CoffeeSection
 import com.coffeedial.ui.components.CoffeeSkeleton
 import com.coffeedial.ui.components.CoffeeSupportingText
-import com.coffeedial.ui.components.CoffeeTextButton
+import com.coffeedial.ui.components.coffeeLookDark
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -106,16 +117,15 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 item {
-                    if (screen == "home" && !userName.isNullOrBlank()) {
-                        CoffeeGreeting(strings.greeting(userName), CoffeeCup)
-                    }
-                    CoffeeScreenTitle(
-                        if (screen == "home") {
-                            strings.navBrew
+                    if (screen == "home") {
+                        if (!userName.isNullOrBlank()) {
+                            CoffeeGreeting(strings.greeting(userName))
                         } else {
-                            strings.historyHeader(shots.size)
+                            CoffeeGreeting(strings.homeGreeting)
                         }
-                    )
+                    } else {
+                        CoffeeScreenTitle(strings.historyHeader(shots.size))
+                    }
                     if (screen != "home") {
                         CoffeeSupportingText(
                             strings.shotsSavedOnDevice(shots.size),
@@ -136,51 +146,27 @@ fun HomeScreen(
                 }
                 if (screen == "home") {
                     item {
-                        CoffeeSection(title = strings.nextExtraction) {
-                            CoffeeSupportingText(
-                                if (shots.isEmpty()) {
-                                    strings.homeNoShotsYet
-                                } else {
-                                    strings.repeatOrNew
-                                }
-                            )
-                            CoffeeButton(
-                                onClick = onOpenTimer,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(strings.homeBrewCoffee)
-                            }
-                            CoffeeOutlinedButton(
-                                onClick = onNewShot,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(strings.registerWithoutTimer)
-                            }
-                        }
+                        HomeNextExtraction(
+                            shot = shots.firstOrNull(),
+                            onOpenTimer = onOpenTimer,
+                            onNewShot = onNewShot,
+                            onSelectShot = onSelectShot
+                        )
                     }
                     item {
-                        CoffeeBlock(strings.yourWay) {
-                            CoffeeOutlinedButton(
-                                onClick = onRecipes,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(strings.myRecipesRepeat)
-                            }
-                            CoffeeTextButton(onClick = onNavigateToTips) {
-                                Text(strings.ratiosAndStyles)
-                            }
-                        }
+                        HomeYourWay(
+                            onRecipes = onRecipes,
+                            onTips = onNavigateToTips
+                        )
                     }
                     item {
-                        Column(
-                            Modifier.padding(top = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            CoffeeBlockTitle(strings.homeRecentShots)
-                            CoffeeTextButton(onClick = onNavigateToHistory) {
-                                Text(strings.viewHistoryCount(shots.size))
-                            }
-                        }
+                        HomeRecentHeader(
+                            count = shots.size,
+                            onHistory = onNavigateToHistory
+                        )
+                    }
+                    if (shots.isEmpty()) {
+                        item { CoffeeSupportingText(strings.homeNoShotsYet) }
                     }
                 }
 
@@ -198,7 +184,8 @@ fun HomeScreen(
                     item {
                         Text(strings.styleLabel, style = MaterialTheme.typography.titleMedium)
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             CoffeeChip(
                                 label = strings.filterAll,
@@ -242,14 +229,288 @@ fun HomeScreen(
                     if (screen == "home") shots.take(3) else filteredShots,
                     key = { it.id }
                 ) { shot ->
-                    ShotCard(shot, onRepeat = onRepeatShot?.let { repeat -> { repeat(shot) } }) {
-                        onSelectShot(shot)
+                    if (screen == "home") {
+                        HomeRecentShot(
+                            shot = shot,
+                            onRepeat = onRepeatShot?.let { repeat -> { repeat(shot) } },
+                            onClick = { onSelectShot(shot) }
+                        )
+                    } else {
+                        ShotCard(
+                            shot,
+                            onRepeat = onRepeatShot?.let { repeat -> { repeat(shot) } }
+                        ) {
+                            onSelectShot(shot)
+                        }
                     }
                 }
                 if (screen == "home") {
-                    item { CoffeeSection { PrepareCoffeeSection(onPrepare) } }
+                    item { PrepareCoffeeSection(onPrepare) }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HomeNextExtraction(
+    shot: Shot?,
+    onOpenTimer: () -> Unit,
+    onNewShot: () -> Unit,
+    onSelectShot: (Shot) -> Unit
+) {
+    val strings = LocalStrings.current
+    val dark = coffeeLookDark()
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CoffeeSection(
+            title = strings.nextExtraction,
+            accent = true,
+            onClick = shot?.let { selected -> { onSelectShot(selected) } }
+        ) {
+            if (shot == null) {
+                CoffeeSupportingText(strings.homeNoShotsYet)
+            } else {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            shot.bean.name,
+                            color = if (dark) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                CoffeeLook.ink
+                            },
+                            fontSize = 34.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = (-1.02).sp,
+                            lineHeight = 41.sp
+                        )
+                        val subtitle = listOfNotNull(
+                            shot.bean.origin?.takeIf { it.isNotBlank() }
+                                ?: shot.bean.roaster.takeIf { it.isNotBlank() },
+                            shot.style?.takeIf { it.isNotBlank() }?.let(strings::knownDrinkName)
+                        ).joinToString(" · ")
+                        if (subtitle.isNotBlank()) {
+                            Text(
+                                subtitle,
+                                color = if (dark) {
+                                    MaterialTheme.colorScheme.onSurface
+                                } else {
+                                    CoffeeLook.ink
+                                },
+                                fontSize = 15.sp
+                            )
+                        }
+                    }
+                    HomeCupDrawing(
+                        output = shot.output,
+                        water = shot.extraWater ?: 0.0,
+                        milk = shot.milk ?: 0.0,
+                        milkFoam = shot.milkFoam
+                    )
+                }
+                Text(
+                    "${shot.dose.pretty()} g   /   ${shot.output.pretty()} g   /   1:${
+                        shot.ratio.pretty()
+                    }",
+                    color = if (dark) MaterialTheme.colorScheme.onSurface else CoffeeLook.ink,
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                HomeHeroFact(
+                    icon = CoffeeCup,
+                    text = extractionStyle(shot.ratio, strings),
+                    dark = dark
+                )
+                val extras = buildList {
+                    shot.extraWater?.takeIf { it > 0.0 }?.let {
+                        add(WaterIcon to strings.waterMlLine(it.pretty()))
+                    }
+                    shot.milk?.takeIf { it > 0.0 }?.let {
+                        add(MilkIcon to strings.milkMlLine(it.pretty()))
+                    }
+                    shot.milkFoam?.let {
+                        add(MilkIcon to strings.foamLevelLine(it.label(strings)))
+                    }
+                }
+                if (extras.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        extras.forEach { (icon, label) ->
+                            HomeHeroFact(icon = icon, text = label, dark = dark)
+                        }
+                    }
+                }
+                val gear = listOfNotNull(
+                    shot.grinder?.takeIf { it.isNotBlank() }
+                        ?: shot.dialIn?.grinder?.takeIf { it.isNotBlank() },
+                    shot.grind.takeIf { it.isNotBlank() }
+                ).joinToString("  ·  ")
+                if (gear.isNotBlank()) {
+                    Text(
+                        gear,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 14.sp
+                    )
+                }
+            }
+        }
+        Text(
+            strings.repeatOrNew,
+            color = if (dark) CoffeeLook.latte else CoffeeLook.muted,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium
+        )
+        CoffeeButton(
+            onClick = onOpenTimer,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(strings.homeBrewCoffee)
+        }
+        CoffeeOutlinedButton(
+            onClick = onNewShot,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(strings.registerWithoutTimer)
+        }
+    }
+}
+
+@Composable
+private fun HomeHeroFact(icon: ImageVector, text: String, dark: Boolean) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = if (dark) CoffeeLook.latte else CoffeeLook.cacao
+        )
+        Text(
+            text,
+            color = if (dark) CoffeeLook.latte else CoffeeLook.muted,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+private fun HomeYourWay(onRecipes: () -> Unit, onTips: () -> Unit) {
+    val strings = LocalStrings.current
+    val dark = coffeeLookDark()
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CoffeeBlockTitle(strings.yourWay)
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onRecipes).padding(vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                strings.myRecipes,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 15.sp
+            )
+            Text(
+                strings.viewAll,
+                color = if (dark) MaterialTheme.colorScheme.onSurface else CoffeeLook.ink,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+        Text(
+            strings.ratiosAndStyles,
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onTips).padding(vertical = 4.dp),
+            color = if (dark) CoffeeLook.latte else CoffeeLook.muted,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Box(
+            Modifier.fillMaxWidth().height(1.dp).background(
+                if (dark) CoffeeLook.secondaryDark else CoffeeLook.sand
+            )
+        )
+    }
+}
+
+@Composable
+private fun HomeRecentHeader(count: Int, onHistory: () -> Unit) {
+    val strings = LocalStrings.current
+    val dark = coffeeLookDark()
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CoffeeBlockTitle(strings.homeRecentShots)
+        Text(
+            strings.historyHeader(count),
+            modifier = Modifier.clickable(onClick = onHistory).padding(vertical = 8.dp),
+            color = if (dark) CoffeeLook.latte else CoffeeLook.cacao,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
+@Composable
+private fun HomeRecentShot(shot: Shot, onRepeat: (() -> Unit)?, onClick: () -> Unit) {
+    val strings = LocalStrings.current
+    val dark = coffeeLookDark()
+    CoffeeCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    shot.bean.name,
+                    color = if (dark) MaterialTheme.colorScheme.onSurface else CoffeeLook.ink,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                if (onRepeat != null) {
+                    Text(
+                        strings.repeatAction,
+                        modifier = Modifier.clickable(onClick = onRepeat).padding(4.dp),
+                        color = if (dark) CoffeeLook.latte else CoffeeLook.cacao,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+            Text(
+                "${compactShotStamp(shot.createdAt, strings = strings)} · ${
+                    shot.dose.pretty()
+                } g / ${shot.output.pretty()} g · ${shot.seconds.pretty()} s",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp
+            )
+            val footer = listOfNotNull(
+                shot.style?.takeIf { it.isNotBlank() }?.let(strings::knownDrinkName),
+                "1:${shot.ratio.pretty()}",
+                strings.ratingOutOfFive(shot.rating)
+            ).joinToString(" · ")
+            Text(
+                footer,
+                color = if (dark) CoffeeLook.latte else CoffeeLook.muted,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium
+            )
         }
     }
 }

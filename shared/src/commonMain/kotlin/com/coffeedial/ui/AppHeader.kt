@@ -47,6 +47,7 @@ internal fun AppHeader(
                 "edit" -> strings.editShotTitle
                 else -> strings.appName
             },
+            color = MaterialTheme.colorScheme.primary,
             style = if (screen in
                 roots
             ) {

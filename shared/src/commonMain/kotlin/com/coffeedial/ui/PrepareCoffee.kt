@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -21,22 +22,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.coffeedial.domain.MilkFoam
 import com.coffeedial.domain.PrepareBaseDose
 import com.coffeedial.domain.PreparedAmounts
 import com.coffeedial.domain.amountsForDose
-import com.coffeedial.domain.cupProfileFor
 import com.coffeedial.domain.doseChoices
 import com.coffeedial.domain.prepareDrinks
-import com.coffeedial.ui.components.CoffeeButton
+import com.coffeedial.ui.components.CoffeeBlockTitle
 import com.coffeedial.ui.components.CoffeeChip
+import com.coffeedial.ui.components.CoffeeLook
+import com.coffeedial.ui.components.CoffeeOutlinedButton
+import com.coffeedial.ui.components.coffeeLookDark
 import kotlin.math.roundToInt
 
 @Composable
 internal fun PrepareCoffeeSection(onPrepare: (PreparedAmounts) -> Unit) {
     val strings = LocalStrings.current
+    val dark = coffeeLookDark()
+    val measureColor = if (dark) CoffeeLook.latte else CoffeeLook.muted
     var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
     var doseGrams by rememberSaveable { mutableIntStateOf(PrepareBaseDose.toInt()) }
     var foamName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -52,8 +59,11 @@ internal fun PrepareCoffeeSection(onPrepare: (PreparedAmounts) -> Unit) {
     } ?: drink?.milkFoam
     val amounts = if (drink != null && dose != null) drink.amountsForDose(dose, foam) else null
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        Text(strings.prepareTitle, style = MaterialTheme.typography.titleMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        CoffeeBlockTitle(strings.prepareTitle)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             prepareDrinks.forEach { option ->
                 CoffeeChip(
                     label = strings.knownDrinkName(option.name),
@@ -63,25 +73,61 @@ internal fun PrepareCoffeeSection(onPrepare: (PreparedAmounts) -> Unit) {
             }
         }
         if (drink != null && amounts != null) {
-            val profile = cupProfileFor(amounts.output + amounts.water + amounts.milk)
-            DrinkCupChart(
-                dose = amounts.dose,
-                output = amounts.output,
-                water = amounts.water,
-                milk = amounts.milk,
-                capacityCm3 = profile.capacityCm3,
-                milkFoam = amounts.milkFoam,
-                foamNote = amounts.milkFoam?.let { strings.foamHowToText(drink.name, it) },
-                onFoamClick = if (amounts.milk > 0.0) {
-                    {
-                        val order = MilkFoam.entries
-                        val index = order.indexOf(amounts.milkFoam ?: MilkFoam.NONE)
-                        foamName = order[(index + 1) % order.size].name
+            val ratio = if (amounts.dose > 0.0) amounts.output / amounts.dose else 0.0
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                HomeCupDrawing(
+                    output = amounts.output,
+                    water = amounts.water,
+                    milk = amounts.milk,
+                    milkFoam = amounts.milkFoam,
+                    onClick = if (amounts.milk > 0.0) {
+                        {
+                            val order = MilkFoam.entries
+                            val index = order.indexOf(amounts.milkFoam ?: MilkFoam.NONE)
+                            foamName = order[(index + 1) % order.size].name
+                        }
+                    } else {
+                        null
                     }
-                } else {
-                    null
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        strings.doseSizeLabel(amounts.dose.pretty()),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        strings.coffeeYieldLine(amounts.output.pretty(), ratio.pretty()),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = measureColor
+                    )
+                    if (amounts.water > 0.0) {
+                        Text(
+                            strings.waterMlLine(amounts.water.pretty()),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = measureColor
+                        )
+                    }
+                    if (amounts.milk > 0.0) {
+                        Text(
+                            strings.milkMlLine(amounts.milk.pretty()),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = measureColor
+                        )
+                    }
+                    amounts.milkFoam?.let { foam ->
+                        Text(
+                            strings.foamLevelLine(foam.label(strings)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = measureColor
+                        )
+                    }
                 }
-            )
+            }
             if (doses != null && dose != null) {
                 Text(
                     strings.doseSizeLabel(dose.toString()),
@@ -105,7 +151,7 @@ internal fun PrepareCoffeeSection(onPrepare: (PreparedAmounts) -> Unit) {
                     )
                 }
             }
-            CoffeeButton(
+            CoffeeOutlinedButton(
                 onClick = { onPrepare(amounts) },
                 modifier = Modifier.fillMaxWidth()
             ) {

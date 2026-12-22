@@ -12,15 +12,18 @@ internal fun CoffeeSection(
     title: String? = null,
     description: String? = null,
     modifier: Modifier = Modifier,
+    accent: Boolean = false,
+    onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    ComponentSection(title, description, modifier, content)
+    ComponentSection(title, description, modifier, accent, onClick, content)
 }
 
 @Composable
 internal fun CoffeeCard(
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    ComponentCard(modifier, content)
+    ComponentCard(modifier, onClick, content)
 }

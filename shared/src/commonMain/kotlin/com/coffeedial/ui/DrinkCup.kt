@@ -542,3 +542,89 @@ private fun DrinkCupChartOverflowPreview() {
         )
     }
 }
+
+/** Compact cup for Home hero and prepare rows. */
+@Composable
+internal fun HomeCupDrawing(
+    output: Double,
+    water: Double,
+    milk: Double,
+    milkFoam: MilkFoam? = null,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
+    val layers = drinkLayers(output, water, milk)
+    val total = drinkTotal(output, water, milk)
+    val share = foamShare(milkFoam)
+    val outline = MaterialTheme.colorScheme.onSurface
+    val page = MaterialTheme.colorScheme.background
+    val click = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+    Canvas(modifier.then(click).size(width = 112.dp, height = 96.dp)) {
+        val w = size.width
+        val h = size.height
+        val leftTop = w * 0.16f
+        val rightTop = w * 0.68f
+        val leftBottom = w * 0.26f
+        val rightBottom = w * 0.58f
+        val top = h * 0.18f
+        val bottom = h * 0.86f
+        val cup = Path().apply {
+            moveTo(leftTop, top)
+            lineTo(rightTop, top)
+            quadraticTo(rightTop + w * 0.04f, (top + bottom) / 2f, rightBottom, bottom)
+            quadraticTo((leftBottom + rightBottom) / 2f, bottom + h * 0.08f, leftBottom, bottom)
+            quadraticTo(leftTop - w * 0.04f, (top + bottom) / 2f, leftTop, top)
+            close()
+        }
+        val stroke = 2.2.dp.toPx()
+        clipPath(cup) {
+            drawRect(page)
+            val liquid = layers.sumOf { it.amount }
+            val span = (bottom - top) * cupFillFraction(total, null).toFloat()
+            if (liquid > 0.0 && span > 0f) {
+                var cursor = bottom
+                layers.forEach { layer ->
+                    val band = span * (layer.amount / liquid).toFloat()
+                    drawRect(
+                        drinkColor(layer.label),
+                        topLeft = Offset(0f, cursor - band),
+                        size = Size(w, band + 1f)
+                    )
+                    cursor -= band
+                }
+                if (milk > 0.0 && share > 0.0) {
+                    val foamHeight = span * (milk / liquid).toFloat() * share.toFloat()
+                    drawRect(
+                        Color(0xFFFFF4E5),
+                        topLeft = Offset(0f, cursor),
+                        size = Size(w, foamHeight)
+                    )
+                }
+            }
+        }
+        drawPath(cup, outline, style = Stroke(stroke))
+        drawOval(
+            outline,
+            topLeft = Offset(leftTop, top - 6f),
+            size = Size(rightTop - leftTop, 12f),
+            style = Stroke(stroke)
+        )
+        val wallTop = Offset(rightTop, top)
+        val wallControl = Offset(rightTop + w * 0.04f, (top + bottom) / 2f)
+        val wallBottom = Offset(rightBottom, bottom)
+        val handleStart = pointOnQuad(0.22f, wallTop, wallControl, wallBottom)
+        val handleEnd = pointOnQuad(0.58f, wallTop, wallControl, wallBottom)
+        val handle = Path().apply {
+            moveTo(handleStart.x, handleStart.y)
+            cubicTo(
+                handleStart.x + w * 0.22f,
+                handleStart.y,
+                handleEnd.x + w * 0.22f,
+                handleEnd.y,
+                handleEnd.x,
+                handleEnd.y
+            )
+        }
+        drawPath(handle, outline, style = Stroke(width = stroke, cap = StrokeCap.Round))
+    }
+}

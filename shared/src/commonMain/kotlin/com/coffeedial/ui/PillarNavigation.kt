@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -35,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
@@ -88,40 +86,8 @@ private fun pillarDestinations(strings: AppStrings): List<Triple<String, String,
 
 private fun navigationCapsuleModifier(shape: Shape, translucent: Boolean): Modifier {
     // Web draws into one canvas, so it has no system blur behind the bar.
-    val fill = if (translucent) {
-        Brush.verticalGradient(
-            0f to Color(0xC4526360),
-            0.2f to Color(0xE0526360),
-            0.46f to Color(0xEE2C4540),
-            1f to Color(0xF2263C38)
-        )
-    } else {
-        Brush.verticalGradient(
-            listOf(
-                Color(0xFF526360),
-                Color(0xFF263C38)
-            )
-        )
-    }
-    val rim = Brush.verticalGradient(
-        listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.10f))
-    )
-    return Modifier.shadow(3.dp, shape).clip(shape)
-        .background(fill)
-        .then(
-            if (translucent) {
-                Modifier.background(
-                    Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = 0.26f),
-                        0.18f to Color.White.copy(alpha = 0.07f),
-                        0.42f to Color.Transparent
-                    )
-                )
-            } else {
-                Modifier
-            }
-        )
-        .border(1.dp, rim, shape)
+    val fill = if (translucent) Color(0xF2264C41) else Color(0xFF264C41)
+    return Modifier.shadow(3.dp, shape).clip(shape).background(fill)
 }
 
 @Composable
@@ -149,7 +115,7 @@ fun PillarNavigation(
     onSelect: (String) -> Unit
 ) {
     val strings = LocalStrings.current
-    val shape = RoundedCornerShape(28.dp)
+    val shape = RoundedCornerShape(23.dp)
     Box(
         Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 3.dp)
     ) {
@@ -173,8 +139,8 @@ fun PillarNavigation(
                         selectedIconColor = SelectedIconColor,
                         selectedTextColor = Color.White,
                         indicatorColor = SelectedIndicatorColor,
-                        unselectedIconColor = UnselectedContentColor,
-                        unselectedTextColor = UnselectedContentColor
+                        unselectedIconColor = Color.White,
+                        unselectedTextColor = Color.White
                     ),
                     icon = {
                         Icon(
@@ -202,8 +168,8 @@ fun PillarSideNavigation(
     onSelect: (String) -> Unit
 ) {
     val strings = LocalStrings.current
-    val shape = RoundedCornerShape(28.dp)
-    val itemShape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(23.dp)
+    val itemShape = RoundedCornerShape(18.dp)
     Column(
         modifier = modifier
             .width(204.dp)
