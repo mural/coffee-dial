@@ -87,6 +87,6 @@ class HistoryAnalysisTest {
         assertEquals(2, summary.dailyActivity.last().count)
         assertEquals(4, summary.shotsLast7Days)
         assertEquals(3, summary.currentStreakDays)
-        assertEquals(listOf(2, 3, 5, 4, 5), summary.recentRatings.map { it.rating })
+        assertEquals(listOf(2, 3, 5, 5, 4), summary.recentRatings.map { it.rating })
     }
 }

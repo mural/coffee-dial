@@ -120,7 +120,7 @@ internal fun cupDrawSize(capacityCm3: Double?): CupDraw {
     )
 }
 
-private val CupCoffee = Color(0xFF704A32)
+private val CupCoffee = Color(0xFF79462E)
 private val CupWater = Color(0xFF6E9BB5)
 private val CupMilk = Color(0xFFF6E6D4)
 

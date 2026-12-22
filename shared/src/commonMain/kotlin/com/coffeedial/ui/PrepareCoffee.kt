@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -31,7 +30,8 @@ import com.coffeedial.domain.amountsForDose
 import com.coffeedial.domain.cupProfileFor
 import com.coffeedial.domain.doseChoices
 import com.coffeedial.domain.prepareDrinks
-import com.coffeedial.ui.CoffeeButton as Button
+import com.coffeedial.ui.components.CoffeeButton
+import com.coffeedial.ui.components.CoffeeChip
 import kotlin.math.roundToInt
 
 @Composable
@@ -55,10 +55,10 @@ internal fun PrepareCoffeeSection(onPrepare: (PreparedAmounts) -> Unit) {
         Text(strings.prepareTitle, style = MaterialTheme.typography.titleMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             prepareDrinks.forEach { option ->
-                FilterChip(
+                CoffeeChip(
+                    label = strings.knownDrinkName(option.name),
                     selected = option.name == selectedName,
-                    onClick = { selectedName = option.name },
-                    label = { Text(strings.knownDrinkName(option.name)) }
+                    onClick = { selectedName = option.name }
                 )
             }
         }
@@ -105,7 +105,7 @@ internal fun PrepareCoffeeSection(onPrepare: (PreparedAmounts) -> Unit) {
                     )
                 }
             }
-            Button(
+            CoffeeButton(
                 onClick = { onPrepare(amounts) },
                 modifier = Modifier.fillMaxWidth()
             ) {

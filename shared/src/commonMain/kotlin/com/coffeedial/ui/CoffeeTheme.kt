@@ -5,9 +5,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 internal fun coffeeLightColorScheme() = lightColorScheme(
-    primary = Color(0xFF704A32),
-    background = Color(0xFFFCF8F3),
-    surface = Color(0xFFFCF8F3),
+    primary = Color(0xFF79462E),
+    background = Color(0xFFFCF8F2),
+    surface = Color(0xFFFCF8F2),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFF0E1D1),
     onPrimaryContainer = Color(0xFF302117),
@@ -37,7 +37,7 @@ internal fun coffeeLightColorScheme() = lightColorScheme(
 internal fun coffeeDarkColorScheme() = darkColorScheme(
     primary = Color(0xFFE4C4A8),
     onPrimary = Color(0xFF3F2616),
-    primaryContainer = Color(0xFF704A32),
+    primaryContainer = Color(0xFF79462E),
     onPrimaryContainer = Color(0xFFF6E6D6),
     secondary = Color(0xFFD7C6B6),
     onSecondary = Color(0xFF3A2C22),

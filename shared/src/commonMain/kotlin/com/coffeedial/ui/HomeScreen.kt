@@ -1,23 +1,16 @@
 package com.coffeedial.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -29,8 +22,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.coffeedial.domain.PreparedAmounts
 import com.coffeedial.domain.Shot
-import com.coffeedial.ui.CoffeeButton as Button
-import com.coffeedial.ui.CoffeeTextButton as TextButton
+import com.coffeedial.ui.components.CoffeeBlock
+import com.coffeedial.ui.components.CoffeeBlockTitle
+import com.coffeedial.ui.components.CoffeeButton
+import com.coffeedial.ui.components.CoffeeChip
+import com.coffeedial.ui.components.CoffeeErrorText
+import com.coffeedial.ui.components.CoffeeGreeting
+import com.coffeedial.ui.components.CoffeeOutlinedButton
+import com.coffeedial.ui.components.CoffeeScreenTitle
+import com.coffeedial.ui.components.CoffeeSection
+import com.coffeedial.ui.components.CoffeeSkeleton
+import com.coffeedial.ui.components.CoffeeSupportingText
+import com.coffeedial.ui.components.CoffeeTextButton
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -73,7 +76,7 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(strings.couldNotReadHistory)
-                Button(onClick = onRetry) { Text(strings.actionRetry) }
+                CoffeeButton(onClick = onRetry) { Text(strings.actionRetry) }
             }
         }
 
@@ -89,14 +92,8 @@ fun HomeScreen(
                     },
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
-                    repeat(3) {
-                        Box(
-                            Modifier.fillMaxWidth().height(if (it == 0) 160.dp else 88.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    RoundedCornerShape(20.dp)
-                                )
-                        )
+                    repeat(3) { index ->
+                        CoffeeSkeleton(height = if (index == 0) 160.dp else 88.dp)
                     }
                 }
             }
@@ -110,47 +107,29 @@ fun HomeScreen(
             ) {
                 item {
                     if (screen == "home" && !userName.isNullOrBlank()) {
-                        Row(
-                            modifier = Modifier.padding(bottom = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                strings.greeting(userName),
-                                style = MaterialTheme.typography.titleLarge
-                            )
-                            Icon(
-                                CoffeeCup,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
+                        CoffeeGreeting(strings.greeting(userName), CoffeeCup)
                     }
-                    Text(
+                    CoffeeScreenTitle(
                         if (screen == "home") {
                             strings.navBrew
                         } else {
                             strings.historyHeader(shots.size)
-                        },
-                        style = MaterialTheme.typography.headlineSmall
+                        }
                     )
                     if (screen != "home") {
-                        Text(
+                        CoffeeSupportingText(
                             strings.shotsSavedOnDevice(shots.size),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 8.dp)
                         )
                     }
                     if (screen == "home" && !refreshError.isNullOrBlank()) {
-                        Text(
+                        CoffeeErrorText(
                             strings.userMessage(refreshError),
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(bottom = 12.dp)
                         )
                     }
                     if (screen != "home") {
-                        Button(onClick = onNewShot, modifier = Modifier.fillMaxWidth()) {
+                        CoffeeButton(onClick = onNewShot, modifier = Modifier.fillMaxWidth()) {
                             Text(strings.logAShot)
                         }
                     }
@@ -158,15 +137,17 @@ fun HomeScreen(
                 if (screen == "home") {
                     item {
                         CoffeeSection(title = strings.nextExtraction) {
-                            Text(
+                            CoffeeSupportingText(
                                 if (shots.isEmpty()) {
                                     strings.homeNoShotsYet
                                 } else {
                                     strings.repeatOrNew
-                                },
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                }
                             )
-                            Button(onClick = onOpenTimer, modifier = Modifier.fillMaxWidth()) {
+                            CoffeeButton(
+                                onClick = onOpenTimer,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
                                 Text(strings.homeBrewCoffee)
                             }
                             CoffeeOutlinedButton(
@@ -178,15 +159,16 @@ fun HomeScreen(
                         }
                     }
                     item {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(strings.yourWay, style = MaterialTheme.typography.titleLarge)
+                        CoffeeBlock(strings.yourWay) {
                             CoffeeOutlinedButton(
                                 onClick = onRecipes,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(strings.myRecipesRepeat)
                             }
-                            TextButton(onClick = onNavigateToTips) { Text(strings.ratiosAndStyles) }
+                            CoffeeTextButton(onClick = onNavigateToTips) {
+                                Text(strings.ratiosAndStyles)
+                            }
                         }
                     }
                     item {
@@ -194,11 +176,8 @@ fun HomeScreen(
                             Modifier.padding(top = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text(
-                                strings.homeRecentShots,
-                                style = MaterialTheme.typography.titleLarge
-                            )
-                            TextButton(onClick = onNavigateToHistory) {
+                            CoffeeBlockTitle(strings.homeRecentShots)
+                            CoffeeTextButton(onClick = onNavigateToHistory) {
                                 Text(strings.viewHistoryCount(shots.size))
                             }
                         }
@@ -221,24 +200,20 @@ fun HomeScreen(
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            FilterChip(
+                            CoffeeChip(
+                                label = strings.filterAll,
                                 selected = selectedStyle == null,
-                                onClick = { onSelectStyle(null) },
-                                label = { Text(strings.filterAll) }
+                                onClick = { onSelectStyle(null) }
                             )
                             styleOptions.forEach { option ->
-                                FilterChip(
+                                CoffeeChip(
+                                    label = if (option.isBlank()) {
+                                        strings.filterNoStyle
+                                    } else {
+                                        strings.knownDrinkName(option)
+                                    },
                                     selected = selectedStyle == option.lowercase(),
-                                    onClick = { onSelectStyle(option.lowercase()) },
-                                    label = {
-                                        Text(
-                                            if (option.isBlank()) {
-                                                strings.filterNoStyle
-                                            } else {
-                                                strings.knownDrinkName(option)
-                                            }
-                                        )
-                                    }
+                                    onClick = { onSelectStyle(option.lowercase()) }
                                 )
                             }
                         }
@@ -259,9 +234,7 @@ fun HomeScreen(
 
                 if (shots.isEmpty() && screen != "home") {
                     item {
-                        Text(
-                            strings.homeNoShotsYet
-                        )
+                        Text(strings.homeNoShotsYet)
                     }
                 }
 
