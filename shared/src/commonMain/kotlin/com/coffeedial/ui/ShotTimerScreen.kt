@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.coffeedial.domain.BookooWeight
 import com.coffeedial.domain.ManualTime
 import com.coffeedial.domain.ShotTimer
 import com.coffeedial.domain.decimal
@@ -42,6 +45,7 @@ import com.coffeedial.domain.formatScaleGrams
 import com.coffeedial.domain.manualShotTime
 import com.coffeedial.domain.scaleDrivesClock
 import com.coffeedial.domain.yieldFromScale
+import com.coffeedial.scale.BookooLink
 import com.coffeedial.scale.BookooLinkSnapshot
 import com.coffeedial.scale.BookooLinkStatus
 import com.coffeedial.scale.bookooLink
@@ -51,6 +55,7 @@ import com.coffeedial.ui.CoffeeTextButton as TextButton
 import com.coffeedial.ui.components.CoffeeLook
 import com.coffeedial.ui.components.coffeeLookDark
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun ShotTimerScreen(
@@ -60,17 +65,32 @@ fun ShotTimerScreen(
     style: String = "",
     dose: String = "",
     output: String = "",
+    previewScale: BookooLinkSnapshot? = null,
+    previewClockRunning: Boolean = false,
+    previewCapturedDose: String? = null,
+    previewCapturedOutput: String? = null,
+    previewManualTime: String = "",
     onUse: (String, String, String?, String?) -> Unit
 ) {
     var frame by remember { mutableLongStateOf(0L) }
     val elapsed = remember(frame) { timer.elapsedMillis }
-    val link = remember { bookooLink() }
-    var scale by remember { mutableStateOf(BookooLinkSnapshot()) }
-    val clock = remember { ScaleClock() }
-    var capturedDose by remember { mutableStateOf<String?>(null) }
-    var capturedOutput by remember { mutableStateOf<String?>(null) }
-    var manualTime by remember { mutableStateOf("") }
-    DisposableEffect(link) { onDispose { link.close() } }
+    val previewing = previewScale != null
+    val link = remember(previewing) { if (previewing) PreviewBookooLink else bookooLink() }
+    var scale by remember { mutableStateOf(previewScale ?: BookooLinkSnapshot()) }
+    val clock = remember {
+        ScaleClock().also { next ->
+            if (previewClockRunning) {
+                next.running = true
+                next.previous = previewScale?.weight?.elapsedMillis
+            }
+        }
+    }
+    var capturedDose by remember { mutableStateOf(previewCapturedDose) }
+    var capturedOutput by remember { mutableStateOf(previewCapturedOutput) }
+    var clearedYield by remember { mutableStateOf<String?>(null) }
+    var lastScaleYield by remember { mutableStateOf(previewCapturedOutput) }
+    var manualTime by remember { mutableStateOf(previewManualTime) }
+    DisposableEffect(link) { onDispose { if (!previewing) link.close() } }
     LaunchedEffect(timer.running) {
         while (timer.running) {
             delay(50)
@@ -93,8 +113,17 @@ fun ShotTimerScreen(
         "2"
     }
     val liveGrams = scale.weight?.grams
+    val liveYield = if (live) liveGrams?.let { yieldFromScale(it) } else null
+    val autoYield = liveYield?.takeIf { it != capturedDose && it != clearedYield }
+    val resolvedOutput = capturedOutput ?: autoYield ?: lastScaleYield
+    LaunchedEffect(autoYield) {
+        if (autoYield != null) lastScaleYield = autoYield
+    }
+    LaunchedEffect(liveYield) {
+        if (liveYield != null && liveYield != clearedYield) clearedYield = null
+    }
     val cupGrams = liveGrams?.let { formatScaleGrams(it) }
-        ?: capturedOutput
+        ?: resolvedOutput
         ?: output.takeIf { it.isNotBlank() }
         ?: "—"
     val progress = when {
@@ -130,6 +159,25 @@ fun ShotTimerScreen(
                 textAlign = TextAlign.Center
             )
         }
+        if (live) {
+            ClockButton(
+                running = clock.running,
+                enabled = true,
+                onClick = {
+                    if (clock.running) link.stopTimer() else link.startTimer()
+                }
+            )
+        } else {
+            ClockButton(
+                running = timer.running,
+                enabled = timer.running || elapsed < ShotTimer.MAX_MILLIS,
+                onClick = {
+                    clock.phoneOwns = true
+                    if (timer.running) timer.pause() else timer.start()
+                    frame++
+                }
+            )
+        }
         ExtractionRing(
             time = formatTimer(elapsed),
             grams = cupGrams,
@@ -151,6 +199,28 @@ fun ShotTimerScreen(
                 strings.currentFlowLabel,
                 scale.weight?.flowText()?.let { "$it g/s" } ?: "—"
             )
+        }
+        FirstDropButton(
+            enabled = if (live) {
+                (timer.running || scaleClockRunning) && firstDrop == null
+            } else {
+                timer.running && firstDrop == null
+            },
+            onClick = {
+                timer.markFirstDrop(allowPaused = live && !timer.running)
+                frame++
+            }
+        )
+        if (!live) {
+            OutlinedButton(
+                enabled = elapsed > 0 || timer.running,
+                onClick = {
+                    clock.phoneOwns = true
+                    timer.reset()
+                    frame++
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(strings.timerReset) }
         }
         if (link.supported) {
             ScaleBlock(
@@ -204,30 +274,24 @@ fun ShotTimerScreen(
                 onClick = { link.tare() },
                 modifier = Modifier.fillMaxWidth()
             ) { Text(strings.scaleTare) }
-            ClockButton(
-                running = clock.running,
-                enabled = true,
-                onClick = {
-                    if (clock.running) link.stopTimer() else link.startTimer()
-                }
-            )
-            FirstDropButton(
-                enabled = (timer.running || scaleClockRunning) && firstDrop == null,
-                onClick = {
-                    timer.markFirstDrop(allowPaused = !timer.running)
-                    frame++
-                }
-            )
             val doseText = reading?.grams?.let { doseFromScale(it) }
             OutlinedButton(
                 enabled = doseText != null,
-                onClick = { capturedDose = doseText },
+                onClick = {
+                    capturedDose = doseText
+                    if (capturedOutput == null && lastScaleYield == doseText) {
+                        lastScaleYield = null
+                    }
+                },
                 modifier = Modifier.fillMaxWidth()
             ) { Text(strings.useAsDose) }
             val yieldText = reading?.grams?.let { yieldFromScale(it) }
             OutlinedButton(
                 enabled = yieldText != null,
-                onClick = { capturedOutput = yieldText },
+                onClick = {
+                    capturedOutput = yieldText
+                    clearedYield = null
+                },
                 modifier = Modifier.fillMaxWidth()
             ) { Text(strings.useAsYield) }
             OutlinedButton(
@@ -238,37 +302,13 @@ fun ShotTimerScreen(
             capturedDose?.let {
                 CapturedValue("${strings.dose}: $it g") { capturedDose = null }
             }
-            capturedOutput?.let {
-                CapturedValue("${strings.yield}: $it g") { capturedOutput = null }
+            resolvedOutput?.let {
+                CapturedValue("${strings.yield}: $it g") {
+                    capturedOutput = null
+                    lastScaleYield = null
+                    clearedYield = liveYield
+                }
             }
-        }
-        if (!live) {
-            ClockButton(
-                running = timer.running,
-                enabled = timer.running || elapsed < ShotTimer.MAX_MILLIS,
-                onClick = {
-                    clock.phoneOwns = true
-                    if (timer.running) timer.pause() else timer.start()
-                    frame++
-                }
-            )
-            FirstDropButton(
-                enabled = timer.running && firstDrop == null,
-                onClick = {
-                    timer.markFirstDrop()
-                    frame++
-                }
-            )
-            OutlinedButton(
-                enabled = elapsed > 0 || timer.running,
-                onClick = {
-                    clock.phoneOwns = true
-                    timer.reset()
-                    frame++
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(strings.timerReset) }
-        } else {
             Text(
                 strings.phoneClock,
                 modifier = Modifier.fillMaxWidth(),
@@ -336,7 +376,7 @@ fun ShotTimerScreen(
                 val secondsValue = seconds.decimal()
                 val dropFits = drop.isBlank() ||
                     drop.decimal()?.let { secondsValue != null && it <= secondsValue } == true
-                onUse(seconds, if (dropFits) drop else "", capturedDose, capturedOutput)
+                onUse(seconds, if (dropFits) drop else "", capturedDose, resolvedOutput)
             },
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -541,6 +581,92 @@ private class ScaleClock {
         running = false
         phoneOwns = false
     }
+}
+
+private object PreviewBookooLink : BookooLink {
+    override val supported = true
+    override fun open(onChange: (BookooLinkSnapshot) -> Unit) = Unit
+    override fun tare() = Unit
+    override fun startTimer() = Unit
+    override fun stopTimer() = Unit
+    override fun resetTimer() = Unit
+    override fun close() = Unit
+}
+
+private val previewConnectedScale = BookooLinkSnapshot(
+    status = BookooLinkStatus.Live,
+    name = "Themis Ultra",
+    weight = BookooWeight(
+        elapsedMillis = 22_400L,
+        grams = 25.8,
+        flowGramsPerSecond = 1.8,
+        batteryPercent = 86
+    )
+)
+
+@Composable
+private fun ShotTimerConnectedScalePreview(dark: Boolean) {
+    MaterialTheme(
+        colorScheme = if (dark) coffeeDarkColorScheme() else coffeeLightColorScheme()
+    ) {
+        CompositionLocalProvider(LocalStrings provides SpanishStrings) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        SpanishStrings.extractionHeading,
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    TextButton(onClick = {}) { Text(SpanishStrings.actionBack) }
+                }
+                ShotTimerScreen(
+                    timer = ShotTimer(initialMillis = 22_400L, initialFirstDrop = 6_200L),
+                    fromForm = false,
+                    beanName = "Huila",
+                    style = "Latte",
+                    dose = "18",
+                    output = "36",
+                    previewScale = previewConnectedScale,
+                    previewClockRunning = true,
+                    previewCapturedDose = "18.0",
+                    previewCapturedOutput = null,
+                    previewManualTime = "22.4",
+                    onUse = { _, _, _, _ -> }
+                )
+            }
+        }
+    }
+}
+
+@Preview(
+    name = "Extracción · balanza conectada",
+    showBackground = true,
+    widthDp = 390,
+    heightDp = 1800
+)
+@Composable
+private fun ShotTimerConnectedScaleLightPreview() {
+    ShotTimerConnectedScalePreview(dark = false)
+}
+
+@Preview(
+    name = "Extracción · balanza conectada · oscuro",
+    showBackground = true,
+    widthDp = 390,
+    heightDp = 1800
+)
+@Composable
+private fun ShotTimerConnectedScaleDarkPreview() {
+    ShotTimerConnectedScalePreview(dark = true)
 }
 
 private fun scaleStatus(strings: AppStrings, scale: BookooLinkSnapshot): String {
