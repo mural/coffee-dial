@@ -5,6 +5,8 @@ import kotlin.io.encoding.Base64
 /** Public links that open an assistant with the Coffee Dial server already filled in. */
 object AssistantLinks {
     const val SERVER_URL = "https://auth-coffee.muralooo.win/mcp"
+    const val CONNECT_PAGE = "https://coffee.muralooo.win/mcp.html"
+    const val PRIVACY_PAGE = "https://coffee.muralooo.win/privacidad.html"
 
     fun claude(serverUrl: String = SERVER_URL): String {
         val name = percentEncode("Coffee Dial")

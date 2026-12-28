@@ -410,6 +410,18 @@ private fun AssistantConnectSection() {
     ) {
         Text(strings.connectChatGpt)
     }
+    OutlinedButton(
+        onClick = { uriHandler.openUri(AssistantLinks.CONNECT_PAGE) },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(strings.connectAssistantHelp)
+    }
+    OutlinedButton(
+        onClick = { uriHandler.openUri(AssistantLinks.PRIVACY_PAGE) },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(strings.connectAssistantPrivacy)
+    }
     notice?.let { message ->
         Text(
             message,

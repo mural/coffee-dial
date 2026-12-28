@@ -333,6 +333,8 @@ interface AppStrings : RemainingCopy {
     val connectCursor: String
     val connectChatGpt: String
     val connectChatGptCopied: String
+    val connectAssistantHelp: String
+    val connectAssistantPrivacy: String
 
     // Drink Cup Chart
     val inTheCup: String
@@ -688,6 +690,8 @@ object SpanishStrings : AppStrings {
     override val connectChatGpt = "Conectar ChatGPT"
     override val connectChatGptCopied =
         "La dirección quedó copiada. En ChatGPT, pegala al crear el servidor."
+    override val connectAssistantHelp = "Cómo conectar"
+    override val connectAssistantPrivacy = "Privacidad"
 
     override val inTheCup = "En la taza"
     override val coffeeWaterMilkRatio = "Café : agua : leche"
@@ -1956,6 +1960,8 @@ object EnglishStrings : AppStrings {
     override val connectChatGpt = "Connect ChatGPT"
     override val connectChatGptCopied =
         "The address was copied. In ChatGPT, paste it when creating the server."
+    override val connectAssistantHelp = "How to connect"
+    override val connectAssistantPrivacy = "Privacy"
 
     override val inTheCup = "In the cup"
     override val coffeeWaterMilkRatio = "Coffee : water : milk"
