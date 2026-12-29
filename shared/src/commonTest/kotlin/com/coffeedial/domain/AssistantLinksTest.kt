@@ -28,6 +28,11 @@ class AssistantLinksTest {
         assertEquals("https://chatgpt.com/plugins", AssistantLinks.chatGpt())
     }
 
+    @Test fun publicPagesLiveOnTheWebApp() {
+        assertEquals("https://coffee.muralooo.win/mcp.html", AssistantLinks.CONNECT_PAGE)
+        assertEquals("https://coffee.muralooo.win/privacidad.html", AssistantLinks.PRIVACY_PAGE)
+    }
+
     @Test fun assistantFollowsTheAccountEmail() {
         assertTrue(AssistantLinks.connects("persona@correo.com"))
         assertTrue(AssistantLinks.connects("  persona@correo.com  "))

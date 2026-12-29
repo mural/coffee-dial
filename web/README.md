@@ -18,6 +18,8 @@ npm ci --prefix auth-service
 
 La tarea de desarrollo muestra su URL local. Producción se publica en https://coffee.muralooo.win, Worker `coffee-dial-web`, separado de `coffee-dial-auth`. La distribución contiene solo recursos públicos; no datos de usuarios ni secretos. El dominio debe mantenerse estable porque IndexedDB se separa por origen.
 
+Páginas públicas, en el mismo hosting: [privacidad](https://coffee.muralooo.win/privacidad.html), [cómo conectar el asistente](https://coffee.muralooo.win/mcp.html) e [ícono](https://coffee.muralooo.win/icon.png).
+
 ## Almacenamiento y backups
 
 - Android/iOS mantienen SQLDelight/SQLite: implementación en `shared/src/mobileMain/kotlin`, incluida en ambos source sets.

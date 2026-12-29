@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#704a32">
+  <title>Privacidad · Coffee Dial</title>
+  <link rel="icon" href="icon.png" type="image/png">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="brand">
+      <img src="icon.png" width="48" height="48" alt="">
+      <strong>Coffee Dial</strong>
+    </header>
+    <nav class="pages">
+      <a href="./">Abrir la app</a>
+      <a href="mcp.html">Conectar un asistente</a>
+    </nav>
+    <h1>Privacidad</h1>
+    <p class="lead">Coffee Dial es un diario de espresso. Esta página cuenta qué datos guarda la app, qué copia queda en la nube si iniciás sesión y qué ve un asistente cuando lo conectás.</p>
+
+    <h2>Sin cuenta</h2>
+    <p>La app funciona sin cuenta. En ese caso el diario queda en el dispositivo: SQLite en Android e iOS, o el almacenamiento de este navegador en la web. La apariencia, el idioma y la conexión con la balanza no salen del dispositivo.</p>
+
+    <h2>Cuenta y sincronización</h2>
+    <p>Si iniciás sesión, Coffee Dial usa el servicio en <code>https://auth-coffee.muralooo.win</code>. Google, y Apple en iOS, confirman quién sos. El servidor guarda el email verificado, el nombre si el proveedor lo entrega, el proveedor y el identificador de esa cuenta. Un email escrito a mano no abre el diario.</p>
+    <p>Google y Apple con el mismo email verificado comparten la misma copia en la nube. Apple sin email en el token no abre la sincronización. Apple todavía no autoriza sync remoto.</p>
+    <p>La copia en la nube es el diario sincronizado: cafés, extracciones, recetas, equipo, predeterminados y, si las hay, fotos de cafés y tazas. El JSON de sync lleva el identificador de cada foto, no el JPEG. Las fotos viven en un almacén privado; no hay un enlace público para abrirlas.</p>
+    <p>La sesión de la app y la del asistente vencen a los 30 días sin uso. El servidor guarda solo el hash de esa credencial. Cerrar sesión revoca esa credencial. Cerrar sesión no borra los cafés del dispositivo ni vacía sola la copia en la nube.</p>
+    <p>El acceso a la nube puede estar limitado a las cuentas habilitadas en el servicio.</p>
+
+    <h2>Asistente (MCP)</h2>
+    <p>Un asistente se conecta a esta dirección. Primero entra con la misma cuenta. Coffee Dial le muestra qué pide: leer el diario, guardar recetas, o guardar recetas y extracciones. El asistente no sincroniza, no cambia cafés ni equipo y no recibe las fotos.</p>
+    <code class="url">https://auth-coffee.muralooo.win/mcp</code>
+    <p>Lo que el asistente lee o guarda es la copia ya sincronizada de ese email. Si el teléfono todavía no sincronizó una extracción, el asistente no la ve. El asistente que elijas (Claude, ChatGPT, Cursor u otro) recibe esos datos para responderte. Coffee Dial no controla cómo ese servicio usa después lo que le pediste.</p>
+    <p>Podés cortar el acceso cerrando esa sesión o desconectando el servidor en el asistente.</p>
+
+    <h2>Dónde se guarda y quién lo ve</h2>
+    <ul>
+      <li>El dispositivo guarda el diario local.</li>
+      <li>Cloudflare aloja el servicio de acceso, la copia sincronizada y las fotos privadas.</li>
+      <li>Google, y Apple cuando corresponda, confirman la identidad. Coffee Dial no guarda la contraseña de esas cuentas.</li>
+      <li>El asistente que conectás ve solo lo que autorizaste en esa sesión.</li>
+    </ul>
+    <p>Coffee Dial no usa publicidad ni un servicio de analítica. Los registros de invocación del servicio de acceso están desactivados para no conservar parámetros de inicio de sesión.</p>
+    <p>Quien administra el servicio puede ver un resumen de las cuentas sincronizadas: email, cantidad de extracciones y actividad. No modifica el historial desde ese panel.</p>
+
+    <h2>Cuánto tiempo se conservan</h2>
+    <ul>
+      <li>El diario local queda hasta que lo borres en el dispositivo o en el navegador.</li>
+      <li>La copia en la nube queda mientras exista esa cuenta sincronizada. Un registro borrado deja una marca para que no reaparezca al sincronizar.</li>
+      <li>Si reemplazás o quitás una foto, la referencia sale del diario. El archivo anterior puede seguir en el almacén privado.</li>
+      <li>Los intentos de inicio de sesión vencen a los pocos minutos. Las sesiones vencen a los 30 días sin uso.</li>
+    </ul>
+
+    <h2>Tus controles</h2>
+    <p>Podés usar la app sin cuenta, exportar un backup, sincronizar, restaurar o reemplazar la copia en la nube, y conectar o desconectar un asistente. En Cuenta también están estas páginas.</p>
+
+    <h2>Contacto</h2>
+    <p>Para soporte, escribí a <a href="mailto:soporte@muralooo.win">soporte@muralooo.win</a>.</p>
+
+    <footer>
+      <p>Coffee Dial · <a href="https://coffee.muralooo.win">coffee.muralooo.win</a></p>
+    </footer>
+  </div>
+</body>
+</html>
