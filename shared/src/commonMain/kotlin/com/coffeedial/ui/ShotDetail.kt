@@ -38,6 +38,7 @@ import com.coffeedial.domain.Grinder
 import com.coffeedial.domain.Machine
 import com.coffeedial.domain.RoastLevel
 import com.coffeedial.domain.Shot
+import com.coffeedial.domain.ShotDraft
 import com.coffeedial.domain.StrengthGoal
 import com.coffeedial.domain.TasteBasis
 import com.coffeedial.domain.grindLevels
@@ -53,13 +54,11 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 fun ShotDetail(
     shot: Shot,
-    onEdit: () -> Unit,
     onDelete: () -> Unit,
     saving: Boolean,
     onCompare: (() -> Unit)? = null,
     onSaveRecipe: (() -> Unit)? = null,
     onDialIn: (() -> Unit)? = null,
-    onFavorite: (() -> Unit)? = null,
     error: String? = null,
     beans: List<Bean> = emptyList(),
     machines: List<Machine> = emptyList(),
@@ -366,24 +365,6 @@ fun ShotDetail(
                         Text(strings.adjustNextExtraction)
                     }
                 }
-                onFavorite?.let {
-                    TextButton(
-                        onClick = it,
-                        enabled = !saving,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            if (shot.dialIn?.favorite == true) {
-                                strings.removeFavorite
-                            } else {
-                                strings.markFavorite
-                            }
-                        )
-                    }
-                }
-                Button(onClick = onEdit, enabled = !saving, modifier = Modifier.fillMaxWidth()) {
-                    Text(strings.editShot)
-                }
                 if (showConfirm) {
                     Text(strings.deleteShotQuestion, color = MaterialTheme.colorScheme.error)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -536,7 +517,6 @@ private fun ShotDetailPreview() {
                     favorite = true
                 )
             ),
-            onEdit = {},
             onDelete = {},
             saving = false,
             machines = mockMachines,
@@ -545,6 +525,31 @@ private fun ShotDetailPreview() {
         )
     }
 }
+
+internal fun Shot.toEditDraft(): ShotDraft = ShotDraft(
+    beanName = bean.name,
+    roaster = bean.roaster,
+    dose = dose.pretty(),
+    output = output.pretty(),
+    seconds = seconds.pretty(),
+    grind = grind,
+    temperature = temperature?.pretty() ?: "",
+    milk = milk?.pretty() ?: "",
+    extraWater = extraWater?.pretty() ?: "",
+    style = style.orEmpty(),
+    machine = machine ?: "",
+    notes = notes,
+    rating = rating,
+    cup = cup ?: "",
+    machineId = machineId,
+    cupId = cupId,
+    grinder = grinder ?: dialIn?.grinder.orEmpty(),
+    grinderId = grinderId,
+    milkFoam = milkFoam,
+    firstDrop = firstDrop?.pretty().orEmpty(),
+    taste = taste,
+    dialIn = dialIn
+)
 
 internal fun shotShareText(shot: Shot, strings: AppStrings = SpanishStrings): String = buildString {
     append("☕ ").append(shot.bean.name)

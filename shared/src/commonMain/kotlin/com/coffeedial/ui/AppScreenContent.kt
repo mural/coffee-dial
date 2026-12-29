@@ -755,37 +755,7 @@ internal fun AppScreenContent(
                         onUpdateSaveError(null)
                         onNavigate("assistant")
                     },
-                    onFavorite = { onFavorite(shot, shot.dialIn ?: DialInContext()) },
                     error = saveError,
-                    onEdit = {
-                        onUpdateDraft(
-                            ShotDraft(
-                                beanName = shot.bean.name,
-                                roaster = shot.bean.roaster,
-                                dose = shot.dose.pretty(),
-                                output = shot.output.pretty(),
-                                seconds = shot.seconds.pretty(),
-                                grind = shot.grind,
-                                temperature = shot.temperature?.pretty() ?: "",
-                                milk = shot.milk?.pretty() ?: "",
-                                extraWater = shot.extraWater?.pretty() ?: "",
-                                style = shot.style.orEmpty(),
-                                machine = shot.machine ?: "",
-                                notes = shot.notes,
-                                rating = shot.rating,
-                                cup = shot.cup ?: "",
-                                machineId = shot.machineId,
-                                cupId = shot.cupId,
-                                grinder = shot.grinder ?: shot.dialIn?.grinder.orEmpty(),
-                                grinderId = shot.grinderId,
-                                milkFoam = shot.milkFoam,
-                                firstDrop = shot.firstDrop?.pretty().orEmpty(),
-                                taste = shot.taste,
-                                dialIn = shot.dialIn
-                            )
-                        )
-                        onNavigate("edit")
-                    },
                     onDelete = {
                         onUpdateSaving(true)
                         scope.launch {

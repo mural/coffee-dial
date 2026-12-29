@@ -32,7 +32,7 @@ internal fun ClearIcon(label: String) {
     Icon(CloseMark, contentDescription = strings.clearField(label))
 }
 
-private val EditAmountMark = ImageVector.Builder("EditAmount", 24.dp, 24.dp, 24f, 24f).apply {
+internal val EditMark = ImageVector.Builder("Edit", 24.dp, 24.dp, 24f, 24f).apply {
     path(fill = SolidColor(Color.Black)) {
         moveTo(3f, 17.25f)
         lineTo(3f, 21f)
@@ -50,5 +50,5 @@ private val EditAmountMark = ImageVector.Builder("EditAmount", 24.dp, 24.dp, 24f
 
 @Composable
 internal fun EditAmountIcon(label: String) {
-    Icon(EditAmountMark, contentDescription = label)
+    Icon(EditMark, contentDescription = label)
 }

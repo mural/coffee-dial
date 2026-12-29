@@ -195,6 +195,7 @@ fun App(
         }
     }
     val roots = setOf("home", "track", "improve", "account")
+    val detailShot = shots.orEmpty().find { it.id == selectedId }.takeIf { screen == "detail" }
     fun goBack() {
         if (saving || backupFiles.busy) return
         if ((screen == "new" || screen == "edit") && shotFormPanel != "overview") {
@@ -354,7 +355,21 @@ fun App(
                                         (
                                             screen !in setOf("new", "edit") ||
                                                 shotFormPanel == "overview"
-                                            )
+                                            ),
+                                    detailFavorite = detailShot?.let {
+                                        it.dialIn?.favorite == true
+                                    },
+                                    onToggleFavorite = detailShot?.let { shot ->
+                                        { favorite(shot, shot.dialIn ?: DialInContext()) }
+                                    },
+                                    onEditShot = detailShot?.let { shot ->
+                                        {
+                                            draft = shot.toEditDraft()
+                                            shotFormPanel = "overview"
+                                            saveError = null
+                                            screen = "edit"
+                                        }
+                                    }
                                 )
                                 AppScreenContent(
                                     screen = screen,
