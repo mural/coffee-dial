@@ -42,6 +42,26 @@ nav.pages {
   margin: 0 0 28px;
   font-size: 0.95rem;
 }
+nav.lang {
+  display: flex;
+  gap: 12px;
+  margin: -12px 0 24px;
+  font-size: 0.92rem;
+}
+nav.lang a[aria-current="true"] {
+  font-weight: 650;
+  text-decoration: none;
+  color: var(--page-fg);
+}
+html.i18n-ready [data-lang] { display: none; }
+html.i18n-ready[lang="es"] a[data-lang="es"],
+html.i18n-ready[lang="en"] a[data-lang="en"] { display: inline; }
+html.i18n-ready[lang="es"] div[data-lang="es"],
+html.i18n-ready[lang="en"] div[data-lang="en"] { display: block; }
+.listing dt { font-weight: 650; margin-top: 12px; }
+.listing dd { margin: 4px 0 0; }
+.prompts { padding-left: 1.2rem; }
+.prompts li { margin-top: 8px; }
 h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 12px; }
 h2 { font-size: 1.15rem; margin: 28px 0 8px; }
 p, li { color: var(--page-fg); }

@@ -18,7 +18,7 @@ npm ci --prefix auth-service
 
 La tarea de desarrollo muestra su URL local. Producción se publica en https://coffee.muralooo.win, Worker `coffee-dial-web`, separado de `coffee-dial-auth`. La distribución contiene solo recursos públicos; no datos de usuarios ni secretos. El dominio debe mantenerse estable porque IndexedDB se separa por origen.
 
-Páginas públicas, en el mismo hosting: [privacidad](https://coffee.muralooo.win/privacidad.html), [cómo conectar el asistente](https://coffee.muralooo.win/mcp.html) e [ícono](https://coffee.muralooo.win/icon.png).
+Páginas públicas, en el mismo hosting, en español e inglés: [privacidad](https://coffee.muralooo.win/privacidad) (`/privacidad.html`), [cómo conectar el asistente](https://coffee.muralooo.win/mcp) (`/mcp.html`), [términos](https://coffee.muralooo.win/terminos) (`/terminos.html`), [soporte](https://coffee.muralooo.win/soporte) (`/soporte.html`) e [ícono](https://coffee.muralooo.win/icon.png). El idioma sigue `?lang=`, después la elección de la app y después el navegador.
 
 ## Almacenamiento y backups
 
