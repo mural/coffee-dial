@@ -4,9 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#704a32">
-  <title>Conectar un asistente · Coffee Dial</title>
+  <title data-es="Conectar un asistente · Coffee Dial" data-en="Connect an assistant · Coffee Dial">Conectar un asistente · Coffee Dial</title>
   <link rel="icon" href="icon.png" type="image/png">
   <link rel="stylesheet" href="pages.css">
+  <link rel="alternate" hreflang="es" href="https://coffee.muralooo.win/mcp?lang=es">
+  <link rel="alternate" hreflang="en" href="https://coffee.muralooo.win/mcp?lang=en">
+  <script src="pages.js"></script>
 </head>
 <body>
   <div class="wrap">
@@ -15,33 +18,117 @@
       <strong>Coffee Dial</strong>
     </header>
     <nav class="pages">
-      <a href="./">Abrir la app</a>
-      <a href="privacidad.html">Privacidad</a>
+      <a href="./" data-lang="es">Abrir la app</a>
+      <a href="./" data-lang="en">Open the app</a>
+      <a href="privacidad.html" data-lang="es">Privacidad</a>
+      <a href="privacidad.html" data-lang="en">Privacy</a>
+      <a href="terminos.html" data-lang="es">Términos</a>
+      <a href="terminos.html" data-lang="en">Terms</a>
+      <a href="soporte.html" data-lang="es">Soporte</a>
+      <a href="soporte.html" data-lang="en">Support</a>
     </nav>
-    <h1>Conectar un asistente</h1>
-    <p class="lead">El asistente lee el diario de tu email y, si lo autorizás, puede guardar recetas y extracciones. Al conectar, entrá con el mismo email que usás en Coffee Dial.</p>
+    <nav class="lang" aria-label="Idioma / Language">
+      <a href="?lang=es" data-set-lang="es">Español</a>
+      <a href="?lang=en" data-set-lang="en">English</a>
+    </nav>
 
-    <div class="card">
-      <p>La dirección del servidor es:</p>
-      <code class="url">https://auth-coffee.muralooo.win/mcp</code>
+    <div data-lang="es">
+      <h1>Conectar un asistente</h1>
+      <p class="lead">El asistente lee el diario de tu email y, si lo autorizás, puede guardar recetas y extracciones. Al conectar, entrá con el mismo email que usás en Coffee Dial.</p>
+
+      <div class="card">
+        <p>La dirección del servidor es:</p>
+        <code class="url">https://auth-coffee.muralooo.win/mcp</code>
+      </div>
+
+      <h2>Claude y Cursor</h2>
+      <p>Los dos tienen atajo. En Coffee Dial, abrí Cuenta, iniciá sesión y tocá <strong>Conectar Claude</strong> o <strong>Conectar Cursor</strong>. El atajo abre el asistente con esta dirección ya cargada.</p>
+
+      <h2>Otros asistentes</h2>
+      <p>Si el asistente acepta un servidor MCP, copiá la dirección y pegala al crear el servidor. En ChatGPT, Coffee Dial copia la dirección y abre la página de plugins; después pegala ahí. Lo mismo vale para cualquier otro asistente: se pega la URL.</p>
+
+      <h2>Qué hace falta</h2>
+      <ol>
+        <li>Una cuenta de Coffee Dial con email. El diario en la nube sigue ese email.</li>
+        <li>Haber sincronizado al menos una vez. El asistente lee esa copia, no la base del teléfono.</li>
+        <li>Aceptar el acceso cuando el asistente pida entrar.</li>
+      </ol>
+      <p class="muted">El asistente no sincroniza, no cambia cafés ni equipo y no recibe las fotos. Cómo se tratan esos datos está en <a href="privacidad.html">Privacidad</a>. El uso del servicio está en <a href="terminos.html">Términos</a>.</p>
+
+      <h2>Texto para el directorio</h2>
+      <dl class="listing">
+        <dt>Nombre</dt>
+        <dd>Coffee Dial</dd>
+        <dt>Descripción corta</dt>
+        <dd>Diario de espresso</dd>
+        <dt>Una línea</dt>
+        <dd>Leé el diario de espresso sincronizado y, si lo autorizás, guardá recetas y extracciones.</dd>
+        <dt>Descripción</dt>
+        <dd>Coffee Dial es un diario de espresso. Este conector lee la copia ya sincronizada de tu cuenta: cafés, extracciones y recetas. Si autorizás escritura, puede guardar recetas y extracciones. No sincroniza el teléfono, no cambia cafés ni equipo y no recibe las fotos. Hace falta una cuenta de Coffee Dial con email y haber sincronizado al menos una vez. El servidor es <code>https://auth-coffee.muralooo.win/mcp</code>.</dd>
+      </dl>
+
+      <h2>Prompts de ejemplo</h2>
+      <ol class="prompts">
+        <li>¿Qué cafés tengo en Coffee Dial?</li>
+        <li>Mostrame las últimas cinco extracciones.</li>
+        <li>¿Qué receta guardé para este café?</li>
+        <li>Guardá una receta de 18 g de dosis y 36 g de salida, molienda 12.</li>
+        <li>Anotá una extracción de 18 g a 36 g en 28 segundos.</li>
+      </ol>
+      <p class="muted">Los tres primeros sirven como prompts iniciales. Pedile al asistente que use Coffee Dial; no hace falta nombrar el servidor.</p>
+
+      <h2>Soporte</h2>
+      <p>Si no podés conectar el asistente, escribí a <a href="mailto:soporte@muralooo.win">soporte@muralooo.win</a>.</p>
     </div>
 
-    <h2>Claude y Cursor</h2>
-    <p>Los dos tienen atajo. En Coffee Dial, abrí Cuenta, iniciá sesión y tocá <strong>Conectar Claude</strong> o <strong>Conectar Cursor</strong>. El atajo abre el asistente con esta dirección ya cargada.</p>
+    <div data-lang="en">
+      <h1>Connect an assistant</h1>
+      <p class="lead">The assistant reads this email’s diary and, if you allow it, can save recipes and shots. When connecting, sign in with the same email you use in Coffee Dial.</p>
 
-    <h2>Otros asistentes</h2>
-    <p>Si el asistente acepta un servidor MCP, copiá la dirección y pegala al crear el servidor. En ChatGPT, Coffee Dial copia la dirección y abre la página de plugins; después pegala ahí. Lo mismo vale para cualquier otro asistente: se pega la URL.</p>
+      <div class="card">
+        <p>The server address is:</p>
+        <code class="url">https://auth-coffee.muralooo.win/mcp</code>
+      </div>
 
-    <h2>Qué hace falta</h2>
-    <ol>
-      <li>Una cuenta de Coffee Dial con email. El diario en la nube sigue ese email.</li>
-      <li>Haber sincronizado al menos una vez. El asistente lee esa copia, no la base del teléfono.</li>
-      <li>Aceptar el acceso cuando el asistente pida entrar.</li>
-    </ol>
-    <p class="muted">El asistente no sincroniza, no cambia cafés ni equipo y no recibe las fotos. Cómo se tratan esos datos está en <a href="privacidad.html">Privacidad</a>.</p>
+      <h2>Claude and Cursor</h2>
+      <p>Both have a shortcut. In Coffee Dial, open Account, sign in, and tap <strong>Connect Claude</strong> or <strong>Connect Cursor</strong>. The shortcut opens the assistant with this address already filled in.</p>
 
-    <h2>Soporte</h2>
-    <p>Si no podés conectar el asistente, escribí a <a href="mailto:soporte@muralooo.win">soporte@muralooo.win</a>.</p>
+      <h2>Other assistants</h2>
+      <p>If the assistant accepts an MCP server, copy the address and paste it when you create the server. In ChatGPT, Coffee Dial copies the address and opens the plugins page; then paste it there. The same applies to any other assistant: paste the URL.</p>
+
+      <h2>What you need</h2>
+      <ol>
+        <li>A Coffee Dial account with an email. The cloud diary follows that email.</li>
+        <li>Having synced at least once. The assistant reads that copy, not the phone database.</li>
+        <li>Accepting access when the assistant asks to sign in.</li>
+      </ol>
+      <p class="muted">The assistant does not sync, does not change coffees or equipment, and does not receive photos. How that data is handled is in <a href="privacidad.html">Privacy</a>. Use of the service is in <a href="terminos.html">Terms</a>.</p>
+
+      <h2>Directory listing</h2>
+      <dl class="listing">
+        <dt>Name</dt>
+        <dd>Coffee Dial</dd>
+        <dt>Short description</dt>
+        <dd>Espresso diary</dd>
+        <dt>One line</dt>
+        <dd>Read your synced espresso diary and, if you allow it, save recipes and shots.</dd>
+        <dt>Description</dt>
+        <dd>Coffee Dial is an espresso diary. This connector reads the already synced copy of your account: coffees, shots, and recipes. If you allow writes, it can save recipes and shots. It does not sync the phone, does not change coffees or equipment, and does not receive photos. You need a Coffee Dial account with an email and at least one sync. The server is <code>https://auth-coffee.muralooo.win/mcp</code>.</dd>
+      </dl>
+
+      <h2>Example prompts</h2>
+      <ol class="prompts">
+        <li>What coffees do I have in Coffee Dial?</li>
+        <li>Show my last five espresso shots.</li>
+        <li>What recipe did I save for this coffee?</li>
+        <li>Save a recipe with an 18 g dose and 36 g out, grind 12.</li>
+        <li>Log a shot of 18 g to 36 g in 28 seconds.</li>
+      </ol>
+      <p class="muted">The first three work as starter prompts. Ask the assistant to use Coffee Dial; you do not need to name the server.</p>
+
+      <h2>Support</h2>
+      <p>If you cannot connect the assistant, write to <a href="mailto:soporte@muralooo.win">soporte@muralooo.win</a>.</p>
+    </div>
 
     <footer>
       <p>Coffee Dial · <a href="https://coffee.muralooo.win">coffee.muralooo.win</a></p>

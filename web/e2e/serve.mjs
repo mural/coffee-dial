@@ -22,7 +22,11 @@ const mimeTypes = {
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
   const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
-  const filePath = path.resolve(root, rel);
+  let filePath = path.resolve(root, rel);
+  if (filePath.startsWith(root) && !path.extname(filePath) && !fs.existsSync(filePath)) {
+    const htmlPath = `${filePath}.html`;
+    if (htmlPath.startsWith(root) && fs.existsSync(htmlPath)) filePath = htmlPath;
+  }
   if (!filePath.startsWith(root) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     res.writeHead(404);
     res.end('Not found');
