@@ -13,11 +13,13 @@ test('public assistant pages ship with the web app', () => {
   assert.match(privacy, /Privacidad/);
   assert.match(privacy, /auth-coffee\.muralooo\.win\/mcp/);
   assert.match(privacy, /30 días/);
-  assert.match(privacy, /no publica un email de soporte/);
+  assert.match(privacy, /soporte@muralooo\.win/);
+  assert.equal(privacy.includes('no publica un email de soporte'), false);
   assert.match(connect, /https:\/\/auth-coffee\.muralooo\.win\/mcp/);
   assert.match(connect, /Claude y Cursor/);
   assert.match(connect, /pegala al crear el servidor/);
+  assert.match(connect, /soporte@muralooo\.win/);
   assert.match(pages, /--accent: #704a32/);
-  assert.equal(privacy.includes('mailto:'), false);
-  assert.equal(connect.includes('mailto:'), false);
+  assert.match(privacy, /mailto:soporte@muralooo\.win/);
+  assert.match(connect, /mailto:soporte@muralooo\.win/);
 });
