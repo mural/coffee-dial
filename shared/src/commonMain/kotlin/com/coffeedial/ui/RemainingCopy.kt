@@ -302,6 +302,12 @@ interface RemainingCopy {
     val adminQueryFailed: String
     val adminAnalytics: String
     fun adminEventCount(name: String, count: Int): String
+    val adminAnalyticsDaily: String
+    fun adminEventDayCount(name: String, day: String, variant: String, count: Int): String
+    val adminUsageVariant: String
+    val adminUsageVariantHint: String
+    val adminUsageVariantOff: String
+    val adminUsageVariantSplit: String
     val homeBeanPhotoFlag: String
     val homeBeanPhotoFlagHint: String
 
