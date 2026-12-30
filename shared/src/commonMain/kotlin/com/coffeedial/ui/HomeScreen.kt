@@ -1,5 +1,6 @@
 package com.coffeedial.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,16 +23,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.coffeedial.domain.Bean
 import com.coffeedial.domain.PreparedAmounts
 import com.coffeedial.domain.Shot
+import com.coffeedial.domain.showHomeBeanPhoto
+import com.coffeedial.photos.BeanPhoto
+import com.coffeedial.photos.decodePhoto
+import com.coffeedial.telemetry.trackEvent
 import com.coffeedial.ui.components.CoffeeBlockTitle
 import com.coffeedial.ui.components.CoffeeButton
 import com.coffeedial.ui.components.CoffeeCard
@@ -45,6 +54,7 @@ import com.coffeedial.ui.components.CoffeeSection
 import com.coffeedial.ui.components.CoffeeSkeleton
 import com.coffeedial.ui.components.CoffeeSupportingText
 import com.coffeedial.ui.components.coffeeLookDark
+import kotlin.io.encoding.Base64
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -76,9 +86,14 @@ fun HomeScreen(
     refreshError: String? = null,
     onPrepare: (PreparedAmounts) -> Unit = {},
     defaultDoseGrams: Int? = null,
+    beans: List<Bean> = emptyList(),
+    homeBeanPhoto: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val strings = LocalStrings.current
+    LaunchedEffect(screen) {
+        if (screen == "home") trackEvent("home_viewed")
+    }
     when {
         loadError -> {
             Column(
@@ -149,6 +164,8 @@ fun HomeScreen(
                     item {
                         HomeNextExtraction(
                             shot = shots.firstOrNull(),
+                            beans = beans,
+                            homeBeanPhoto = homeBeanPhoto,
                             onOpenTimer = onOpenTimer,
                             onNewShot = onNewShot,
                             onSelectShot = onSelectShot
@@ -256,6 +273,8 @@ fun HomeScreen(
 @Composable
 private fun HomeNextExtraction(
     shot: Shot?,
+    beans: List<Bean>,
+    homeBeanPhoto: Boolean,
     onOpenTimer: () -> Unit,
     onNewShot: () -> Unit,
     onSelectShot: (Shot) -> Unit
@@ -309,12 +328,17 @@ private fun HomeNextExtraction(
                             )
                         }
                     }
-                    HomeCupDrawing(
-                        output = shot.output,
-                        water = shot.extraWater ?: 0.0,
-                        milk = shot.milk ?: 0.0,
-                        milkFoam = shot.milkFoam
-                    )
+                    val photo = beans.find { it.id == shot.bean.id }?.photo ?: shot.bean.photo
+                    if (showHomeBeanPhoto(homeBeanPhoto, photo)) {
+                        HomeBeanPhoto(photo!!)
+                    } else {
+                        HomeCupDrawing(
+                            output = shot.output,
+                            water = shot.extraWater ?: 0.0,
+                            milk = shot.milk ?: 0.0,
+                            milkFoam = shot.milkFoam
+                        )
+                    }
                 }
                 Text(
                     "${shot.dose.pretty()} g   /   ${shot.output.pretty()} g   /   1:${
@@ -382,6 +406,27 @@ private fun HomeNextExtraction(
         ) {
             Text(strings.registerWithoutTimer)
         }
+    }
+}
+
+@Composable
+private fun HomeBeanPhoto(photo: BeanPhoto) {
+    val strings = LocalStrings.current
+    val bitmap = remember(photo) {
+        runCatching {
+            photo.validate()
+            photo.jpeg?.let { decodePhoto(Base64.decode(it)) }
+        }.getOrNull()
+    }
+    if (bitmap != null) {
+        Image(
+            bitmap,
+            strings.beanPhoto,
+            Modifier.size(width = 112.dp, height = 96.dp),
+            contentScale = ContentScale.Crop
+        )
+    } else {
+        HomeCupDrawing(output = 36.0, water = 0.0, milk = 0.0)
     }
 }
 

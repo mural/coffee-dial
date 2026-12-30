@@ -3,6 +3,7 @@ package com.coffeedial.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,6 +12,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,9 +21,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.coffeedial.admin.AdminAnalytics
 import com.coffeedial.admin.AdminClient
 import com.coffeedial.admin.AdminDetail
 import com.coffeedial.admin.AdminOverview
@@ -31,6 +36,7 @@ import com.coffeedial.ui.CoffeeButton as Button
 import com.coffeedial.ui.CoffeeTextButton as TextButton
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 @Composable
 fun AdminScreen(auth: AuthRepository) {
@@ -39,14 +45,18 @@ fun AdminScreen(auth: AuthRepository) {
     val client = remember(auth) { AdminClient(auth) }
     var overview by remember(identity) { mutableStateOf<AdminOverview?>(null) }
     var detail by remember(identity) { mutableStateOf<AdminDetail?>(null) }
+    var analytics by remember(identity) { mutableStateOf<AdminAnalytics?>(null) }
+    var homeBeanPhoto by remember(identity) { mutableStateOf(false) }
     var selected by remember(identity) { mutableStateOf<String?>(null) }
     var after by remember(identity) { mutableStateOf("") }
     var refresh by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var error by remember(identity) { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(identity, selected, after, refresh) {
         overview = null
         detail = null
+        analytics = null
         error = null
         if (identity !is AuthState.LoggedIn) return@LaunchedEffect
         busy = true
@@ -55,6 +65,8 @@ fun AdminScreen(auth: AuthRepository) {
                 null
             ) {
                 overview = client.overview(after)
+                analytics = runCatching { client.analytics() }.getOrNull()
+                homeBeanPhoto = runCatching { client.config().homeBeanPhoto }.getOrDefault(false)
             } else {
                 detail = client.detail(selected!!)
             }
@@ -90,6 +102,46 @@ fun AdminScreen(auth: AuthRepository) {
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             overview?.let { data ->
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    item {
+                        Text(strings.adminAnalytics, style = MaterialTheme.typography.titleMedium)
+                        val totals = analytics?.totals.orEmpty().associate { it.name to it.count }
+                        Text(strings.adminEventCount("app_open", totals["app_open"] ?: 0))
+                        Text(strings.adminEventCount("home_viewed", totals["home_viewed"] ?: 0))
+                        Text(strings.adminEventCount("shot_saved", totals["shot_saved"] ?: 0))
+                    }
+                    item {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text(
+                                    strings.homeBeanPhotoFlag,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    strings.homeBeanPhotoFlagHint,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Switch(
+                                checked = homeBeanPhoto,
+                                onCheckedChange = { enabled ->
+                                    scope.launch {
+                                        try {
+                                            homeBeanPhoto =
+                                                client.setHomeBeanPhoto(enabled).homeBeanPhoto
+                                        } catch (cancelled: CancellationException) {
+                                            throw cancelled
+                                        } catch (_: Exception) {
+                                            error = strings.adminQueryFailed
+                                        }
+                                    }
+                                }
+                            )
+                        }
+                    }
                     item {
                         Text(strings.accountsAndShots(data.accounts, data.shots))
                         Text(strings.last7Days(data.shots7Days))

@@ -33,7 +33,9 @@ export class AdminDirectory extends DurableObject {
         SELECT * FROM email_styles UNION ALL
         SELECT 'email:' || LOWER(TRIM(l.email)), d.style, d.count FROM styles d
         JOIN legacy_latest l ON l.subject=d.subject
-        WHERE NOT EXISTS (SELECT 1 FROM email_accounts e WHERE e.email=LOWER(TRIM(l.email)));`);
+        WHERE NOT EXISTS (SELECT 1 FROM email_accounts e WHERE e.email=LOWER(TRIM(l.email)));
+      CREATE TABLE IF NOT EXISTS app_events (name TEXT NOT NULL, day TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(name, day));
+      CREATE TABLE IF NOT EXISTS remote_config (key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
   }
   authorize(user) {
     if (!this.env.ADMIN_GOOGLE_EMAIL || user.email?.toLowerCase() !== this.env.ADMIN_GOOGLE_EMAIL.toLowerCase()) return false;
@@ -92,5 +94,26 @@ export class AdminDirectory extends DurableObject {
     return this.sql.exec(`SELECT subject, revision, shots FROM accounts WHERE LOWER(TRIM(email))=?
       UNION SELECT subject, 0 AS revision, 0 AS shots FROM identities WHERE email=?
       ORDER BY shots DESC, revision DESC`, email.trim().toLowerCase(), email.trim().toLowerCase()).toArray();
+  }
+  recordEvent(name) {
+    const day = new Date().toISOString().slice(0, 10);
+    this.sql.exec(`INSERT INTO app_events (name, day, count) VALUES (?, ?, 1)
+      ON CONFLICT(name, day) DO UPDATE SET count = count + 1`, name, day);
+  }
+  analytics() {
+    const cutoff = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+    return {
+      totals: this.sql.exec('SELECT name, SUM(count) AS count FROM app_events GROUP BY name ORDER BY name').toArray(),
+      daily: this.sql.exec('SELECT name, day, count FROM app_events WHERE day >= ? ORDER BY day DESC, name', cutoff).toArray()
+    };
+  }
+  readConfig() {
+    const row = this.sql.exec('SELECT value FROM remote_config WHERE key=?', 'homeBeanPhoto').toArray()[0];
+    if (row) return { homeBeanPhoto: row.value === 'true' };
+    return { homeBeanPhoto: this.env.HOME_BEAN_PHOTO === 'true' };
+  }
+  writeConfig(patch) {
+    this.sql.exec('INSERT OR REPLACE INTO remote_config VALUES (?, ?)', 'homeBeanPhoto', patch.homeBeanPhoto ? 'true' : 'false');
+    return this.readConfig();
   }
 }

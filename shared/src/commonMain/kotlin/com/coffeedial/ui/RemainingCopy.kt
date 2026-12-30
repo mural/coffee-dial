@@ -300,6 +300,10 @@ interface RemainingCopy {
     val noAdminPermission: String
     val sessionExpired: String
     val adminQueryFailed: String
+    val adminAnalytics: String
+    fun adminEventCount(name: String, count: Int): String
+    val homeBeanPhotoFlag: String
+    val homeBeanPhotoFlagHint: String
 
     val couldNotSaveDefault: String
     val couldNotSaveFavorite: String

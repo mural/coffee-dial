@@ -29,6 +29,7 @@ import com.coffeedial.domain.toDraft
 import com.coffeedial.domain.withStartingGrind
 import com.coffeedial.sync.SyncEngine
 import com.coffeedial.sync.SyncState
+import com.coffeedial.telemetry.trackEvent
 import com.coffeedial.ui.CoffeeTextButton as TextButton
 import kotlin.math.roundToInt
 import kotlin.uuid.ExperimentalUuidApi
@@ -94,6 +95,7 @@ internal fun AppScreenContent(
     selectedBeanId: String?,
     detailOrigin: String,
     beanEditId: String?,
+    homeBeanPhoto: Boolean = false,
     onUpdateSelectedBeanId: (String?) -> Unit,
     onUpdateDetailOrigin: (String) -> Unit,
     onUpdateBeanEditId: (String?) -> Unit,
@@ -705,6 +707,7 @@ internal fun AppScreenContent(
                             repository.save(draft)
                             onNavigate("history")
                         }
+                        trackEvent("shot_saved")
                         onUpdateDraft(ShotDraft())
                         scope.launch { syncEngine.performSync() }
                     } catch (cancelled: CancellationException) {
@@ -823,6 +826,8 @@ internal fun AppScreenContent(
                 },
                 onNewShot = { onNewShot() },
                 defaultDoseGrams = brewAmounts.doseGrams?.roundToInt(),
+                beans = beansList,
+                homeBeanPhoto = homeBeanPhoto,
                 onPrepare = { prepared ->
                     onUpdateDraft(
                         brewDefaults.newShot(
