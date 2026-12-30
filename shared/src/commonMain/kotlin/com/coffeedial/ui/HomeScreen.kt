@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -328,35 +329,13 @@ private fun HomeNextExtraction(
                             )
                         }
                     }
-                    val photo = beans.find { it.id == shot.bean.id }?.photo ?: shot.bean.photo
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        HomeCupDrawing(
-                            output = shot.output,
-                            water = shot.extraWater ?: 0.0,
-                            milk = shot.milk ?: 0.0,
-                            milkFoam = shot.milkFoam
-                        )
-                        if (showHomeBeanPhoto(homeBeanPhoto, photo)) {
-                            HomeBeanPhoto(photo!!)
-                        }
-                    }
+                    HomeCupDrawing(
+                        output = shot.output,
+                        water = shot.extraWater ?: 0.0,
+                        milk = shot.milk ?: 0.0,
+                        milkFoam = shot.milkFoam
+                    )
                 }
-                Text(
-                    "${shot.dose.pretty()} g   /   ${shot.output.pretty()} g   /   1:${
-                        shot.ratio.pretty()
-                    }",
-                    color = if (dark) MaterialTheme.colorScheme.onSurface else CoffeeLook.ink,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                HomeHeroFact(
-                    icon = CoffeeCup,
-                    text = extractionStyle(shot.ratio, strings),
-                    dark = dark
-                )
                 val extras = buildList {
                     shot.extraWater?.takeIf { it > 0.0 }?.let {
                         add(WaterIcon to strings.waterMlLine(it.pretty()))
@@ -368,27 +347,67 @@ private fun HomeNextExtraction(
                         add(MilkIcon to strings.foamLevelLine(it.label(strings)))
                     }
                 }
-                if (extras.isNotEmpty()) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        extras.forEach { (icon, label) ->
-                            HomeHeroFact(icon = icon, text = label, dark = dark)
-                        }
-                    }
-                }
                 val gear = listOfNotNull(
                     shot.grinder?.takeIf { it.isNotBlank() }
                         ?: shot.dialIn?.grinder?.takeIf { it.isNotBlank() },
                     shot.grind.takeIf { it.isNotBlank() }
                 ).joinToString("  ·  ")
-                if (gear.isNotBlank()) {
-                    Text(
-                        gear,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 14.sp
-                    )
+                val photo = beans.find { it.id == shot.bean.id }?.photo ?: shot.bean.photo
+                val showPhoto = showHomeBeanPhoto(homeBeanPhoto, photo)
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val photoWidth = minOf(112.dp, maxWidth * 0.28f).coerceAtMost(maxWidth)
+                    val photoHeight = photoWidth * (96f / 112f)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.Bottom
+                    ) {
+                        Column(
+                            Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Text(
+                                "${shot.dose.pretty()} g   /   ${shot.output.pretty()} g   /   1:${
+                                    shot.ratio.pretty()
+                                }",
+                                color = if (dark) {
+                                    MaterialTheme.colorScheme.onSurface
+                                } else {
+                                    CoffeeLook.ink
+                                },
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            HomeHeroFact(
+                                icon = CoffeeCup,
+                                text = extractionStyle(shot.ratio, strings),
+                                dark = dark
+                            )
+                            if (extras.isNotEmpty()) {
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    extras.forEach { (icon, label) ->
+                                        HomeHeroFact(icon = icon, text = label, dark = dark)
+                                    }
+                                }
+                            }
+                            if (gear.isNotBlank()) {
+                                Text(
+                                    gear,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 14.sp
+                                )
+                            }
+                        }
+                        if (showPhoto) {
+                            HomeBeanPhoto(
+                                photo!!,
+                                Modifier.size(width = photoWidth, height = photoHeight)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -414,7 +433,7 @@ private fun HomeNextExtraction(
 }
 
 @Composable
-private fun HomeBeanPhoto(photo: BeanPhoto) {
+private fun HomeBeanPhoto(photo: BeanPhoto, modifier: Modifier = Modifier) {
     val strings = LocalStrings.current
     val bitmap = remember(photo) {
         runCatching {
@@ -426,7 +445,7 @@ private fun HomeBeanPhoto(photo: BeanPhoto) {
         Image(
             bitmap,
             strings.beanPhoto,
-            Modifier.size(width = 112.dp, height = 96.dp),
+            modifier,
             contentScale = ContentScale.Crop
         )
     }
