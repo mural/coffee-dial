@@ -1036,7 +1036,7 @@ object SpanishStrings : AppStrings {
     override val homeBeanPhotoFlag = "Foto del café en inicio"
     override val homeBeanPhotoFlagHint =
         "Si está activo y el café de la próxima extracción tiene foto, " +
-            "se muestra esa foto. Si no, se mantiene la taza."
+            "se muestra esa foto debajo de la taza. Si no, se mantiene solo la taza."
     override val couldNotSaveDefault = "No pudimos guardar el predeterminado. Intentá otra vez."
     override val couldNotSaveFavorite = "No pudimos guardar el favorito. Reintentá."
     override val conflictChanges = "Hay cambios en conflicto. Resolvelos en Cuenta."
@@ -2316,8 +2316,8 @@ object EnglishStrings : AppStrings {
     override fun adminEventCount(name: String, count: Int) = "$name: $count"
     override val homeBeanPhotoFlag = "Coffee photo on home"
     override val homeBeanPhotoFlagHint =
-        "When this is on and the next coffee has a photo, home shows that photo. " +
-            "Otherwise the cup stays."
+        "When this is on and the next coffee has a photo, home shows that photo " +
+            "below the cup. Otherwise only the cup stays."
     override val couldNotSaveDefault = "We could not save the default. Try again."
     override val couldNotSaveFavorite = "We could not save the favorite. Try again."
     override val conflictChanges = "There are conflicting changes. Resolve them in Account."

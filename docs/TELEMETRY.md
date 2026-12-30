@@ -14,7 +14,7 @@ La app envía `app_open` al abrir, `home_viewed` al mostrar Inicio y `shot_saved
 
 Por defecto está apagado. `GET /api/config` es público y responde `{ "homeBeanPhoto": false }` si todavía no se cambió.
 
-Con el flag apagado, o si el café de **Tu próxima extracción** no tiene JPEG local, Inicio sigue mostrando la taza. Con el flag encendido y foto, muestra esa foto.
+La taza de **Tu próxima extracción** queda siempre visible. Con el flag apagado, o si el café no tiene JPEG local, Inicio muestra solo la taza. Con el flag encendido y foto, muestra esa foto debajo de la taza.
 
 Para cambiarlo sin publicar una app nueva:
 
