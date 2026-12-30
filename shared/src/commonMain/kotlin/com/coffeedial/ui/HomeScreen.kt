@@ -329,15 +329,19 @@ private fun HomeNextExtraction(
                         }
                     }
                     val photo = beans.find { it.id == shot.bean.id }?.photo ?: shot.bean.photo
-                    if (showHomeBeanPhoto(homeBeanPhoto, photo)) {
-                        HomeBeanPhoto(photo!!)
-                    } else {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         HomeCupDrawing(
                             output = shot.output,
                             water = shot.extraWater ?: 0.0,
                             milk = shot.milk ?: 0.0,
                             milkFoam = shot.milkFoam
                         )
+                        if (showHomeBeanPhoto(homeBeanPhoto, photo)) {
+                            HomeBeanPhoto(photo!!)
+                        }
                     }
                 }
                 Text(
@@ -425,8 +429,6 @@ private fun HomeBeanPhoto(photo: BeanPhoto) {
             Modifier.size(width = 112.dp, height = 96.dp),
             contentScale = ContentScale.Crop
         )
-    } else {
-        HomeCupDrawing(output = 36.0, water = 0.0, milk = 0.0)
     }
 }
 
