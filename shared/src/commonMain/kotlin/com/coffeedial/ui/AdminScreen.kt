@@ -47,6 +47,7 @@ fun AdminScreen(auth: AuthRepository) {
     var detail by remember(identity) { mutableStateOf<AdminDetail?>(null) }
     var analytics by remember(identity) { mutableStateOf<AdminAnalytics?>(null) }
     var homeBeanPhoto by remember(identity) { mutableStateOf(false) }
+    var usageVariant by remember(identity) { mutableStateOf<String?>(null) }
     var selected by remember(identity) { mutableStateOf<String?>(null) }
     var after by remember(identity) { mutableStateOf("") }
     var refresh by remember { mutableIntStateOf(0) }
@@ -66,7 +67,9 @@ fun AdminScreen(auth: AuthRepository) {
             ) {
                 overview = client.overview(after)
                 analytics = runCatching { client.analytics() }.getOrNull()
-                homeBeanPhoto = runCatching { client.config().homeBeanPhoto }.getOrDefault(false)
+                val config = runCatching { client.config() }.getOrNull()
+                homeBeanPhoto = config?.homeBeanPhoto == true
+                usageVariant = config?.usageVariant
             } else {
                 detail = client.detail(selected!!)
             }
@@ -104,10 +107,65 @@ fun AdminScreen(auth: AuthRepository) {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     item {
                         Text(strings.adminAnalytics, style = MaterialTheme.typography.titleMedium)
-                        val totals = analytics?.totals.orEmpty().associate { it.name to it.count }
-                        Text(strings.adminEventCount("app_open", totals["app_open"] ?: 0))
-                        Text(strings.adminEventCount("home_viewed", totals["home_viewed"] ?: 0))
-                        Text(strings.adminEventCount("shot_saved", totals["shot_saved"] ?: 0))
+                        val totals = analytics?.totals.orEmpty()
+                        if (totals.isEmpty()) {
+                            Text(strings.adminEventCount("app_open", 0))
+                            Text(strings.adminEventCount("home_viewed", 0))
+                            Text(strings.adminEventCount("shot_saved", 0))
+                        } else {
+                            totals.forEach { row ->
+                                Text(strings.adminEventCount(row.name, row.count))
+                            }
+                        }
+                        Text(
+                            strings.adminAnalyticsDaily,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        analytics?.daily.orEmpty().forEach { row ->
+                            Text(
+                                strings.adminEventDayCount(
+                                    row.name,
+                                    row.day,
+                                    row.variant,
+                                    row.count
+                                )
+                            )
+                        }
+                    }
+                    item {
+                        Text(
+                            strings.adminUsageVariant,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            strings.adminUsageVariantHint,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(
+                                null to strings.adminUsageVariantOff,
+                                "A" to "A",
+                                "B" to "B",
+                                "C" to "C",
+                                "split" to strings.adminUsageVariantSplit
+                            ).forEach { (value, label) ->
+                                TextButton(
+                                    onClick = {
+                                        scope.launch {
+                                            try {
+                                                usageVariant =
+                                                    client.setUsageVariant(value).usageVariant
+                                            } catch (cancelled: CancellationException) {
+                                                throw cancelled
+                                            } catch (_: Exception) {
+                                                error = strings.adminQueryFailed
+                                            }
+                                        }
+                                    },
+                                    enabled = !busy && usageVariant != value
+                                ) { Text(label) }
+                            }
+                        }
                     }
                     item {
                         Row(

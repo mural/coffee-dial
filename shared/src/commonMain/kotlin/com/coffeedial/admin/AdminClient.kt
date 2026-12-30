@@ -50,7 +50,12 @@ data class AdminDetail(
 data class AdminEventTotal(val name: String, val count: Int)
 
 @Serializable
-data class AdminEventDay(val name: String, val day: String, val count: Int)
+data class AdminEventDay(
+    val name: String,
+    val day: String,
+    val count: Int,
+    val variant: String = ""
+)
 
 @Serializable
 data class AdminAnalytics(
@@ -80,12 +85,18 @@ class AdminClient(
         Json.decodeFromString(request("account?subject=${queryValue(subject)}"))
     suspend fun analytics(): AdminAnalytics = Json.decodeFromString(request("analytics"))
     suspend fun config(): RemoteConfig = Json.decodeFromString(request("config"))
-    suspend fun setHomeBeanPhoto(enabled: Boolean): RemoteConfig {
+    suspend fun setHomeBeanPhoto(enabled: Boolean): RemoteConfig =
+        writeConfig("""{"homeBeanPhoto":$enabled}""")
+    suspend fun setUsageVariant(variant: String?): RemoteConfig {
+        val encoded = if (variant == null) "null" else "\"$variant\""
+        return writeConfig("""{"usageVariant":$encoded}""")
+    }
+    private suspend fun writeConfig(body: String): RemoteConfig {
         val identity = auth.state.value as? AuthState.LoggedIn ?: error("i18n.sign_in_google")
         val token = auth.syncCredential() ?: error("i18n.sign_in_google_again")
         val result = post(
             "https://auth-coffee.muralooo.win/api/admin/config",
-            """{"homeBeanPhoto":$enabled}""",
+            body,
             mapOf("Authorization" to "Bearer $token")
         )
         check(auth.state.value == identity) { "i18n.account_changed_admin" }

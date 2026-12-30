@@ -58,7 +58,9 @@ import com.coffeedial.domain.newShot
 import com.coffeedial.domain.toDraft
 import com.coffeedial.sync.SyncEngine
 import com.coffeedial.sync.SyncState
+import com.coffeedial.telemetry.applyRemoteUsage
 import com.coffeedial.telemetry.loadRemoteConfig
+import com.coffeedial.telemetry.screenUsageEvent
 import com.coffeedial.telemetry.trackEvent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -133,8 +135,13 @@ fun App(
         applyWebShellLanguage(resolvedLanguage == AppLanguage.ENGLISH)
     }
     LaunchedEffect(Unit) {
-        trackEvent("app_open")
         remoteConfig = loadRemoteConfig()
+        applyRemoteUsage(remoteConfig)
+        trackEvent("app_open")
+    }
+    LaunchedEffect(screen) {
+        screenUsageEvent(screen)?.let { trackEvent(it) }
+        if (screen == "timer") trackEvent("timer_started")
     }
     LaunchedEffect(authState, screen) {
         updateWebNotice(
@@ -159,6 +166,7 @@ fun App(
         saveError = null
         shotFormPanel = "overview"
         screen = "new"
+        scope.launch { trackEvent("shot_started") }
     }
     fun chooseDefault(kind: String, id: String?) {
         saving = true

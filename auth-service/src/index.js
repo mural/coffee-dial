@@ -209,9 +209,9 @@ export default {
       const ip = request.headers.get('CF-Connecting-IP') || 'local';
       if (env.RATE_LIMITER && !(await env.RATE_LIMITER.limit({ key: `events:${ip}` })).success) return json({ error: 'too_many_requests' }, 429);
       try {
-        const name = parseEvent(await boundedJson(request, 200));
-        if (!name) return json({ error: 'invalid' }, 400);
-        if (env.ADMIN_DIRECTORY) await env.ADMIN_DIRECTORY.getByName('directory-v1').recordEvent(name);
+        const event = parseEvent(await boundedJson(request, 200));
+        if (!event) return json({ error: 'invalid' }, 400);
+        if (env.ADMIN_DIRECTORY) await env.ADMIN_DIRECTORY.getByName('directory-v1').recordEvent(event.name, event.variant);
         return json({ ok: true });
       } catch { return json({ error: 'invalid' }, 400); }
     }

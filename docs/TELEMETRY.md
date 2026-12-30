@@ -1,14 +1,37 @@
 # Uso anónimo y flag remoto
 
-El Worker `coffee-dial-auth` recibe eventos de uso y publica un flag de configuración. No hay proveedor de analítica de terceros.
+El Worker `coffee-dial-auth` recibe eventos de uso y publica flags de configuración. No hay proveedor de analítica de terceros.
 
 ## Eventos
 
-`POST /api/events` acepta solo `{ "name": "app_open" | "home_viewed" | "shot_saved" }`. Cualquier otro campo, incluido email o notas, se rechaza. El Durable Object `AdminDirectory` suma un recuento por nombre y día UTC. No guarda IP, email, subject ni contenido del diario.
+`POST /api/events` acepta `{ "name": "..." }` o `{ "name": "...", "variant": "A" | "B" | "C" }`. Cualquier otro campo, incluido email o notas, se rechaza. El Durable Object `AdminDirectory` suma un recuento por nombre, día UTC y variante. No guarda IP, email, subject ni contenido del diario.
+
+Nombres aceptados:
+
+- `app_open`: la app se abrió.
+- `home_viewed`: se mostró Inicio.
+- `track_viewed`, `improve_viewed`, `account_viewed`: se mostró un pilar.
+- `history_viewed`, `beans_viewed`, `analysis_viewed`, `recipes_viewed`: se mostró esa pantalla.
+- `timer_viewed`, `shot_form_viewed`, `shot_detail_viewed`: se mostró el timer, el formulario o el detalle.
+- `assistant_viewed`, `tips_viewed`, `backup_viewed`: se mostró esa pantalla.
+- `shot_started`: se empezó un shot nuevo, una preparación o una repetición.
+- `timer_started`: se abrió el timer.
+- `shot_saved`: se guardó o editó un shot.
+- `recipe_saved`: se guardó una receta.
 
 La app envía `app_open` al abrir, `home_viewed` al mostrar Inicio y `shot_saved` después de guardar o editar un shot. Un fallo de red no bloquea el uso.
 
-`GET /api/admin/analytics` muestra los recuentos al administrador.
+`GET /api/admin/analytics` muestra al administrador los recuentos por evento, por día y por variante.
+
+## Flag `usageVariant`
+
+Por defecto es `null`. `GET /api/config` incluye `usageVariant`.
+
+- `A`, `B` o `C`: todos los clientes mandan esa variante en cada evento.
+- `split`: cada instalación elige A, B o C al azar, la guarda solo en el dispositivo y la manda en cada evento. Esa asignación no entra al backup ni al sync.
+- `null`: los eventos salen sin variante.
+
+Para cambiarlo sin publicar una app nueva: Cuenta → Panel Admin, o `POST /api/admin/config` con la credencial de administrador y `{ "usageVariant": "A" }`, `"B"`, `"C"`, `"split"` o `null`.
 
 ## Flag `homeBeanPhoto`
 

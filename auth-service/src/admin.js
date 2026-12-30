@@ -1,4 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
+import { CONFIG_VARIANTS } from './telemetry.js';
 
 // Internal binding only. No route accepts a client-supplied identity for authorization.
 export class AdminDirectory extends DurableObject {
@@ -35,7 +36,10 @@ export class AdminDirectory extends DurableObject {
         JOIN legacy_latest l ON l.subject=d.subject
         WHERE NOT EXISTS (SELECT 1 FROM email_accounts e WHERE e.email=LOWER(TRIM(l.email)));
       CREATE TABLE IF NOT EXISTS app_events (name TEXT NOT NULL, day TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(name, day));
+      CREATE TABLE IF NOT EXISTS app_event_variants (name TEXT NOT NULL, day TEXT NOT NULL, variant TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(name, day, variant));
       CREATE TABLE IF NOT EXISTS remote_config (key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
+    this.sql.exec(`INSERT OR IGNORE INTO app_event_variants (name, day, variant, count)
+      SELECT name, day, '', count FROM app_events`);
   }
   authorize(user) {
     if (!this.env.ADMIN_GOOGLE_EMAIL || user.email?.toLowerCase() !== this.env.ADMIN_GOOGLE_EMAIL.toLowerCase()) return false;
@@ -95,25 +99,36 @@ export class AdminDirectory extends DurableObject {
       UNION SELECT subject, 0 AS revision, 0 AS shots FROM identities WHERE email=?
       ORDER BY shots DESC, revision DESC`, email.trim().toLowerCase(), email.trim().toLowerCase()).toArray();
   }
-  recordEvent(name) {
+  recordEvent(name, variant = null) {
     const day = new Date().toISOString().slice(0, 10);
+    const bucket = variant || '';
+    this.sql.exec(`INSERT INTO app_event_variants (name, day, variant, count) VALUES (?, ?, ?, 1)
+      ON CONFLICT(name, day, variant) DO UPDATE SET count = count + 1`, name, day, bucket);
     this.sql.exec(`INSERT INTO app_events (name, day, count) VALUES (?, ?, 1)
       ON CONFLICT(name, day) DO UPDATE SET count = count + 1`, name, day);
   }
   analytics() {
     const cutoff = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
     return {
-      totals: this.sql.exec('SELECT name, SUM(count) AS count FROM app_events GROUP BY name ORDER BY name').toArray(),
-      daily: this.sql.exec('SELECT name, day, count FROM app_events WHERE day >= ? ORDER BY day DESC, name', cutoff).toArray()
+      totals: this.sql.exec('SELECT name, SUM(count) AS count FROM app_event_variants GROUP BY name ORDER BY name').toArray(),
+      daily: this.sql.exec('SELECT name, day, variant, SUM(count) AS count FROM app_event_variants WHERE day >= ? GROUP BY name, day, variant ORDER BY day DESC, name, variant', cutoff).toArray()
     };
   }
   readConfig() {
-    const row = this.sql.exec('SELECT value FROM remote_config WHERE key=?', 'homeBeanPhoto').toArray()[0];
-    if (row) return { homeBeanPhoto: row.value === 'true' };
-    return { homeBeanPhoto: this.env.HOME_BEAN_PHOTO === 'true' };
+    const photo = this.sql.exec('SELECT value FROM remote_config WHERE key=?', 'homeBeanPhoto').toArray()[0];
+    const variant = this.sql.exec('SELECT value FROM remote_config WHERE key=?', 'usageVariant').toArray()[0];
+    return {
+      homeBeanPhoto: photo ? photo.value === 'true' : this.env.HOME_BEAN_PHOTO === 'true',
+      usageVariant: variant && CONFIG_VARIANTS.has(variant.value) ? variant.value : null
+    };
   }
   writeConfig(patch) {
-    this.sql.exec('INSERT OR REPLACE INTO remote_config VALUES (?, ?)', 'homeBeanPhoto', patch.homeBeanPhoto ? 'true' : 'false');
+    if ('homeBeanPhoto' in patch) {
+      this.sql.exec('INSERT OR REPLACE INTO remote_config VALUES (?, ?)', 'homeBeanPhoto', patch.homeBeanPhoto ? 'true' : 'false');
+    }
+    if ('usageVariant' in patch) {
+      this.sql.exec('INSERT OR REPLACE INTO remote_config VALUES (?, ?)', 'usageVariant', patch.usageVariant || '');
+    }
     return this.readConfig();
   }
 }

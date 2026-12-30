@@ -1033,6 +1033,15 @@ object SpanishStrings : AppStrings {
             "modificaron."
     override val adminAnalytics = "Uso de la app"
     override fun adminEventCount(name: String, count: Int) = "$name: $count"
+    override val adminAnalyticsDaily = "Por día y variante"
+    override fun adminEventDayCount(name: String, day: String, variant: String, count: Int) =
+        "$day · $name · ${variant.ifBlank { "—" }}: $count"
+    override val adminUsageVariant = "Variante de uso"
+    override val adminUsageVariantHint =
+        "Asigna A, B o C a todos, o reparte al azar con split. " +
+            "Los eventos llevan esa variante. Vacío no asigna ninguna."
+    override val adminUsageVariantOff = "Sin variante"
+    override val adminUsageVariantSplit = "Reparto A/B/C"
     override val homeBeanPhotoFlag = "Foto del café en inicio"
     override val homeBeanPhotoFlagHint =
         "Si está activo y el café de la próxima extracción tiene foto, " +
@@ -2314,6 +2323,15 @@ object EnglishStrings : AppStrings {
         "We could not load the panel. Try again; your data was not changed."
     override val adminAnalytics = "App usage"
     override fun adminEventCount(name: String, count: Int) = "$name: $count"
+    override val adminAnalyticsDaily = "By day and variant"
+    override fun adminEventDayCount(name: String, day: String, variant: String, count: Int) =
+        "$day · $name · ${variant.ifBlank { "—" }}: $count"
+    override val adminUsageVariant = "Usage variant"
+    override val adminUsageVariantHint =
+        "Assign A, B, or C to everyone, or split at random. " +
+            "Events carry that variant. Empty assigns none."
+    override val adminUsageVariantOff = "No variant"
+    override val adminUsageVariantSplit = "Split A/B/C"
     override val homeBeanPhotoFlag = "Coffee photo on home"
     override val homeBeanPhotoFlagHint =
         "When this is on and the next coffee has a photo, home shows that photo " +

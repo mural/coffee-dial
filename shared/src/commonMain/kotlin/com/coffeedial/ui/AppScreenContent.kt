@@ -139,6 +139,7 @@ internal fun AppScreenContent(
                 scope.launch {
                     try {
                         repository.saveRecipe(recipe)
+                        trackEvent("recipe_saved")
                         onUpdateRecipeInitial(null)
                         done()
                         scope.launch { syncEngine.performSync() }
@@ -172,6 +173,7 @@ internal fun AppScreenContent(
                 timer.reset()
                 onUpdateTimerOrigin("new")
                 onUpdateSaveError(null)
+                scope.launch { trackEvent("shot_started") }
                 onNavigate(if (withTimer) "timer" else "new")
             }
         )
@@ -384,6 +386,7 @@ internal fun AppScreenContent(
                         onUpdateSelectedId(null)
                         timer.reset()
                         onUpdateSaveError(null)
+                        scope.launch { trackEvent("shot_started") }
                         onNavigate("new")
                     },
                     onRepeatShot = { shot ->
@@ -391,6 +394,7 @@ internal fun AppScreenContent(
                         onUpdateSelectedId(null)
                         timer.reset()
                         onUpdateSaveError(null)
+                        scope.launch { trackEvent("shot_started") }
                         onNavigate("new")
                     },
                     onOpenShot = { shot ->
@@ -404,6 +408,7 @@ internal fun AppScreenContent(
                         timer.reset()
                         onUpdateTimerOrigin("new")
                         onUpdateSaveError(null)
+                        scope.launch { trackEvent("shot_started") }
                         onNavigate(if (withTimer) "timer" else "new")
                     },
                     onSave = { draft -> saveBean(bean.id, draft) },
@@ -598,6 +603,7 @@ internal fun AppScreenContent(
                         strings.homeNoShotsYet
                     )
                     TextButton(onClick = {
+                        scope.launch { trackEvent("shot_started") }
                         onNavigate("new")
                     }) { Text(strings.logAShot) }
                 }
@@ -627,6 +633,7 @@ internal fun AppScreenContent(
                                     source.toDraft().copy(dialIn = context)
                                 )
                                 onUpdateDraft(next)
+                                trackEvent("shot_started")
                                 onNavigate("new")
                                 scope.launch { syncEngine.performSync() }
                             } catch (
@@ -763,6 +770,7 @@ internal fun AppScreenContent(
                         onUpdateSelectedId(null)
                         timer.reset()
                         onUpdateSaveError(null)
+                        scope.launch { trackEvent("shot_started") }
                         onNavigate("new")
                     },
                     error = saveError,
@@ -822,6 +830,7 @@ internal fun AppScreenContent(
                     onUpdateSelectedId(null)
                     timer.reset()
                     onUpdateSaveError(null)
+                    scope.launch { trackEvent("shot_started") }
                     onNavigate("new")
                 },
                 onNewShot = { onNewShot() },
@@ -854,6 +863,7 @@ internal fun AppScreenContent(
                     onUpdateSelectedId(null)
                     timer.reset()
                     onUpdateSaveError(null)
+                    scope.launch { trackEvent("shot_started") }
                     onNavigate("new")
                 },
                 onSelectShot = {
