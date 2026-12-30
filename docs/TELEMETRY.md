@@ -37,7 +37,7 @@ Para cambiarlo sin publicar una app nueva: Cuenta → Panel Admin, o `POST /api/
 
 Por defecto está apagado. `GET /api/config` es público y responde `{ "homeBeanPhoto": false }` si todavía no se cambió.
 
-La taza de **Tu próxima extracción** queda siempre visible. Con el flag apagado, o si el café no tiene JPEG local, Inicio muestra solo la taza. Con el flag encendido y foto, muestra esa foto debajo de la taza.
+La taza de **Tu próxima extracción** queda siempre visible. Con el flag apagado, o si el café no tiene JPEG local, Inicio muestra solo la taza. Con el flag encendido y foto, muestra esa foto abajo a la derecha de la tarjeta.
 
 Para cambiarlo sin publicar una app nueva:
 
