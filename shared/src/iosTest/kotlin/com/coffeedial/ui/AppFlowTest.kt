@@ -4,6 +4,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -70,6 +71,65 @@ class AppFlowTest {
             onAllNodesWithText(saved.bean.name).fetchSemanticsNodes().isNotEmpty()
         }
         onAllNodesWithText(saved.bean.name).onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun savedShotDetailShowsHeaderFavoriteAndEdit() = runComposeUiTest {
+        val strings = AppStrings.forLanguage(readAppLanguage().resolve())
+        val store = InMemorySnapshotStore()
+        val repository = SnapshotRepository.open(store)
+        val authRepository = FakeAuthRepository()
+
+        setContent {
+            App(
+                repository = repository,
+                backupFiles = BackupFiles(),
+                authRepository = authRepository
+            )
+        }
+
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithText(strings.registerWithoutTimer).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        onNodeWithText(strings.registerWithoutTimer).performClick()
+        onNodeWithText(strings.saveShotLabel).performClick()
+
+        waitUntil(timeoutMillis = 5_000) {
+            repository.history.value.isNotEmpty()
+        }
+
+        val saved = repository.history.value.single()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithText(saved.bean.name).fetchSemanticsNodes().isNotEmpty()
+        }
+        onAllNodesWithText(saved.bean.name).onFirst().performClick()
+
+        onNodeWithContentDescription(strings.markFavorite).assertIsDisplayed()
+        onNodeWithContentDescription(strings.editShot).assertIsDisplayed()
+        onNodeWithContentDescription(strings.markFavorite).performClick()
+
+        waitUntil(timeoutMillis = 5_000) {
+            repository.history.value.single().dialIn?.favorite == true
+        }
+        onNodeWithContentDescription(strings.removeFavorite).assertIsDisplayed()
+
+        onNodeWithText("‹ ${strings.historyBack}").performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithText(saved.bean.name).fetchSemanticsNodes().isNotEmpty()
+        }
+        onAllNodesWithText(saved.bean.name).onFirst().performClick()
+        onNodeWithText(saved.bean.name).assertIsDisplayed()
+        onNodeWithContentDescription(strings.removeFavorite).assertIsDisplayed()
+
+        onNodeWithContentDescription(strings.editShot).performClick()
+        onNodeWithText(strings.editShotTitle).assertIsDisplayed()
+        onNodeWithText(strings.actionBack).performClick()
+        onNodeWithText(saved.bean.name).assertIsDisplayed()
+        onNodeWithContentDescription(strings.editShot).assertIsDisplayed()
+
+        onNodeWithText(strings.actionRepeat).performScrollTo().performClick()
+        onNodeWithText(strings.newShotTitle).assertIsDisplayed()
     }
 
     @Test

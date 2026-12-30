@@ -1,14 +1,16 @@
 package com.coffeedial.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,13 +24,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.coffeedial.domain.Bean
 import com.coffeedial.domain.BrewMethod
@@ -38,6 +44,7 @@ import com.coffeedial.domain.Grinder
 import com.coffeedial.domain.Machine
 import com.coffeedial.domain.RoastLevel
 import com.coffeedial.domain.Shot
+import com.coffeedial.domain.ShotDraft
 import com.coffeedial.domain.StrengthGoal
 import com.coffeedial.domain.TasteBasis
 import com.coffeedial.domain.grindLevels
@@ -47,19 +54,20 @@ import com.coffeedial.ui.CoffeeButton as Button
 import com.coffeedial.ui.CoffeeCard as Card
 import com.coffeedial.ui.CoffeeOutlinedButton as OutlinedButton
 import com.coffeedial.ui.CoffeeTextButton as TextButton
+import com.coffeedial.ui.components.CoffeeLook
+import com.coffeedial.ui.components.coffeeLookDark
 import kotlin.io.encoding.Base64
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun ShotDetail(
     shot: Shot,
-    onEdit: () -> Unit,
     onDelete: () -> Unit,
     saving: Boolean,
     onCompare: (() -> Unit)? = null,
     onSaveRecipe: (() -> Unit)? = null,
     onDialIn: (() -> Unit)? = null,
-    onFavorite: (() -> Unit)? = null,
+    onRepeat: (() -> Unit)? = null,
     error: String? = null,
     beans: List<Bean> = emptyList(),
     machines: List<Machine> = emptyList(),
@@ -68,6 +76,7 @@ fun ShotDetail(
 ) {
     val strings = LocalStrings.current
     var showConfirm by remember { mutableStateOf(false) }
+    var extrasOpen by rememberSaveable { mutableStateOf(false) }
     var enlarged by remember { mutableStateOf<BeanPhoto?>(null) }
     var copiedText by remember { mutableStateOf(false) }
     val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
@@ -80,6 +89,14 @@ fun ShotDetail(
         ?: shot.dialIn?.grinder?.takeIf { it.isNotBlank() }
     val water = shot.extraWater ?: 0.0
     val milk = shot.milk ?: 0.0
+    val meta = listOfNotNull(
+        machineName(shot) ?: shot.bean.roaster.takeIf { it.isNotBlank() },
+        compactShotStamp(shot.createdAt, strings = strings)
+    ).joinToString(" · ")
+    val grindCanonical = grindLevels.firstOrNull { canonical ->
+        canonical.equals(shot.grind.trim(), ignoreCase = true) ||
+            strings.grindLevelLabel(canonical).equals(shot.grind.trim(), ignoreCase = true)
+    }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Row(
@@ -87,10 +104,10 @@ fun ShotDetail(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (beanPhoto != null) {
-                    BeanThumbnail(beanPhoto, 72.dp) { enlarged = beanPhoto }
+                    BeanThumbnail(beanPhoto, 56.dp) { enlarged = beanPhoto }
                 } else {
                     Surface(
-                        Modifier.size(72.dp),
+                        Modifier.size(56.dp),
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
@@ -98,118 +115,88 @@ fun ShotDetail(
                             Icon(
                                 BeanIcon,
                                 contentDescription = null,
-                                modifier = Modifier.size(32.dp),
+                                modifier = Modifier.size(28.dp),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(shot.bean.name, style = MaterialTheme.typography.headlineSmall)
-                    if (shot.bean.roaster.isNotBlank()) {
+                    Text(
+                        shot.bean.name,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (meta.isNotBlank()) {
                         Text(
-                            shot.bean.roaster,
+                            meta,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Text(
-                        timestamp(shot.createdAt, strings = strings),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (shot.dialIn?.favorite == true) {
-                        Text(strings.favoriteLabel, color = MaterialTheme.colorScheme.primary)
-                    }
                 }
-            }
-        }
-        shot.style?.takeIf { it.isNotBlank() }?.let { style ->
-            item { ReadOnlyChip(strings.knownDrinkName(style)) }
-        }
-        if (shot.tags.isNotEmpty()) {
-            item {
-                Text(shot.tags.joinToString(" · "), color = MaterialTheme.colorScheme.primary)
             }
         }
         item {
             DrinkCupChart(
-                shot.dose,
-                shot.output,
-                water,
-                milk,
-                cup?.capacity,
-                shot.milkFoam,
-                canUseGenericFill = true
+                dose = shot.dose,
+                output = shot.output,
+                water = water,
+                milk = milk,
+                capacityCm3 = cup?.capacity,
+                milkFoam = shot.milkFoam,
+                compact = true,
+                drinkStyle = shot.style,
+                recordedWater = shot.extraWater != null,
+                recordedMilk = shot.milk != null
             )
         }
         item {
-            DetailCard {
-                Text(strings.detailExtraction, style = MaterialTheme.typography.titleMedium)
-                MetricRow {
-                    ShotMetric(
-                        BeanIcon,
-                        strings.doseIn,
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(strings.detailExtraction, style = MaterialTheme.typography.titleLarge)
+                Row(Modifier.fillMaxWidth()) {
+                    ExtractionMetric(
+                        strings.detailDose,
                         "${shot.dose.pretty()} g",
                         Modifier.weight(1f)
                     )
-                    ShotMetric(
-                        CoffeeCup,
-                        strings.outputField,
+                    ExtractionMetric(
+                        strings.detailOutput,
                         "${shot.output.pretty()} g",
                         Modifier.weight(1f)
                     )
-                }
-                if (shot.milk != null || shot.extraWater != null) {
-                    MetricRow {
-                        if (shot.extraWater != null) {
-                            ShotMetric(
-                                WaterIcon,
-                                strings.addedWater,
-                                "${shot.extraWater.pretty()} ml",
-                                Modifier.weight(1f)
-                            )
-                        }
-                        if (shot.milk != null) {
-                            ShotMetric(
-                                MilkIcon,
-                                strings.milk,
-                                "${shot.milk.pretty()} ml",
-                                Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
-                MetricRow {
-                    ShotMetric(
-                        MugIcon,
-                        strings.totalLabel,
-                        "≈ ${drinkTotal(shot.output, water, milk).pretty()}",
-                        Modifier.weight(1f)
-                    )
-                    ShotMetric(
-                        TimerIcon,
-                        strings.time,
+                    ExtractionMetric(
+                        strings.detailTime,
                         "${shot.seconds.pretty()} s",
                         Modifier.weight(1f)
                     )
-                }
-                shot.firstDrop?.takeIf { it > 0 }?.let { drop ->
-                    val extraction = (shot.seconds - drop).coerceAtLeast(0.0)
-                    ShotMetric(
-                        TimerIcon,
-                        strings.extractionPhase,
-                        strings.preInfusion(drop.pretty(), extraction.pretty()),
-                        Modifier.fillMaxWidth()
+                    ExtractionMetric(
+                        strings.detailRatio,
+                        "1:${shot.ratio.pretty()}",
+                        Modifier.weight(1f)
                     )
                 }
+                shot.firstDrop?.takeIf { it > 0.0 && shot.seconds > 0.0 }?.let { drop ->
+                    val extraction = (shot.seconds - drop).coerceAtLeast(0.0)
+                    ExtractionBar(preInfusion = drop, extraction = extraction)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            "${strings.detailPreinfusion}  ${drop.pretty()} s",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            "${strings.detailFlow}  ${extraction.pretty()} s",
+                            color = MaterialTheme.colorScheme.tertiary,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
                 Text(
-                    "Ratio ${strings.yield.lowercase()} 1:${shot.ratio.pretty()} · " +
-                        extractionStyle(shot.ratio, strings),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                Text(
-                    strings.waterMilkDoNotChangeRatio,
+                    "${extractionStyle(shot.ratio, strings)} · ${strings.ratioOmitsMilkWater}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -217,75 +204,10 @@ fun ShotDetail(
         }
         item {
             DetailCard {
-                Text(strings.grind, style = MaterialTheme.typography.titleMedium)
-                val grindCanonical = grindLevels.firstOrNull { canonical ->
-                    canonical.equals(shot.grind.trim(), ignoreCase = true) ||
-                        strings.grindLevelLabel(canonical)
-                            .equals(shot.grind.trim(), ignoreCase = true)
-                }
-                Text(
-                    grindCanonical?.let { strings.grindLevelLabel(it) } ?: shot.grind,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                grindCanonical?.let {
-                    Text(
-                        strings.grindAdjustment(strings.grindLevelLabel(it)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                shot.temperature?.let {
-                    LabeledValue(strings.temperatureC, "${it.pretty()} °C")
-                }
-            }
-        }
-        if (machineName(shot) != null || grinderName != null || cupName(shot) != null) {
-            item {
-                DetailCard {
-                    Text(strings.navEquipment, style = MaterialTheme.typography.titleMedium)
-                    machineName(shot)?.let { name ->
-                        LabeledValue(
-                            strings.machine,
-                            name,
-                            listOfNotNull(
-                                machine?.type?.takeIf { it.isNotBlank() }
-                                    ?.let { strings.machineTypeLabel(it) },
-                                machine?.year?.takeIf { it.isNotBlank() }
-                            ).joinToString(" · ")
-                        )
-                    }
-                    grinderName?.let { name ->
-                        LabeledValue(
-                            strings.grinder,
-                            name,
-                            grinder?.type?.takeIf { it.isNotBlank() }
-                                ?.let { strings.grinderTypeLabel(it) }
-                                .orEmpty()
-                        )
-                    }
-                    cupName(shot)?.let { name ->
-                        val cupDetails = listOfNotNull(
-                            cup?.weight?.let { "${it.pretty()} g" },
-                            cup?.capacity?.let { "${it.pretty()} cm³" }
-                        ).joinToString(" · ")
-                        LabeledValue(
-                            strings.cup,
-                            name,
-                            cupDetails
-                        )
-                    }
-                }
-            }
-        }
-        item {
-            DetailCard {
-                Text(strings.rating, style = MaterialTheme.typography.titleMedium)
                 CoffeeRating(shot.rating)
                 shot.taste?.let { TasteProfileSummary(it) }
-                Text(strings.notes, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    shot.notes.ifBlank { strings.notRecorded },
+                    shot.notes.ifBlank { strings.notesUnrecorded },
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (shot.notes.isBlank()) {
                         MaterialTheme.colorScheme.onSurfaceVariant
@@ -295,120 +217,203 @@ fun ShotDetail(
                 )
             }
         }
-        shot.dialIn?.takeIf { it.hasVisibleContext() }?.let { dial ->
+        item {
+            OutlinedButton(
+                onClick = { extrasOpen = !extrasOpen },
+                enabled = !saving,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(strings.grindEquipmentActions)
+            }
+        }
+        if (extrasOpen) {
             item {
                 DetailCard {
+                    Text(strings.grind, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        strings.dialContext,
-                        style = MaterialTheme.typography.titleMedium
+                        grindCanonical?.let { strings.grindLevelLabel(it) } ?: shot.grind,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
                     )
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        dial.method?.let { ReadOnlyChip(strings.prepLabel(it.label(strings))) }
-                        dial.roast?.let { ReadOnlyChip(strings.roastLabel(it.label(strings))) }
-                        dial.goal?.let { ReadOnlyChip(it.label(strings)) }
-                        dial.tasteBasis?.let { ReadOnlyChip(it.label(strings)) }
-                    }
-                    if (dial.previousShotId != null) {
+                    grindCanonical?.let {
                         Text(
-                            strings.linkedAttempt,
-                            style = MaterialTheme.typography.bodySmall
+                            strings.grindAdjustment(strings.grindLevelLabel(it)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    shot.temperature?.let {
+                        LabeledValue(strings.temperatureC, "${it.pretty()} °C")
+                    }
+                    if (shot.bean.roaster.isNotBlank() && machineName(shot) != null) {
+                        LabeledValue(strings.roaster, shot.bean.roaster)
+                    }
+                    if (shot.tags.isNotEmpty()) {
+                        Text(
+                            shot.tags.joinToString(" · "),
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
             }
-        }
-        item {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                error?.let {
-                    Text(strings.userMessage(it), color = MaterialTheme.colorScheme.error)
+            if (machineName(shot) != null || grinderName != null || cupName(shot) != null) {
+                item {
+                    DetailCard {
+                        Text(strings.navEquipment, style = MaterialTheme.typography.titleMedium)
+                        machineName(shot)?.let { name ->
+                            LabeledValue(
+                                strings.machine,
+                                name,
+                                listOfNotNull(
+                                    machine?.type?.takeIf { it.isNotBlank() }
+                                        ?.let { strings.machineTypeLabel(it) },
+                                    machine?.year?.takeIf { it.isNotBlank() }
+                                ).joinToString(" · ")
+                            )
+                        }
+                        grinderName?.let { name ->
+                            LabeledValue(
+                                strings.grinder,
+                                name,
+                                grinder?.type?.takeIf { it.isNotBlank() }
+                                    ?.let { strings.grinderTypeLabel(it) }
+                                    .orEmpty()
+                            )
+                        }
+                        cupName(shot)?.let { name ->
+                            val cupDetails = listOfNotNull(
+                                cup?.weight?.let { "${it.pretty()} g" },
+                                cup?.capacity?.let { "${it.pretty()} cm³" }
+                            ).joinToString(" · ")
+                            LabeledValue(strings.cup, name, cupDetails)
+                        }
+                    }
                 }
-                TextButton(
-                    onClick = {
-                        clipboardManager.setText(
-                            androidx.compose.ui.text.AnnotatedString(shotShareText(shot, strings))
+            }
+            shot.dialIn?.takeIf { it.hasVisibleContext() }?.let { dial ->
+                item {
+                    DetailCard {
+                        Text(
+                            strings.dialContext,
+                            style = MaterialTheme.typography.titleMedium
                         )
-                        copiedText = true
-                    },
-                    enabled = !saving,
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            dial.method?.let { ReadOnlyChip(strings.prepLabel(it.label(strings))) }
+                            dial.roast?.let { ReadOnlyChip(strings.roastLabel(it.label(strings))) }
+                            dial.goal?.let { ReadOnlyChip(it.label(strings)) }
+                            dial.tasteBasis?.let { ReadOnlyChip(it.label(strings)) }
+                        }
+                        if (dial.previousShotId != null) {
+                            Text(
+                                strings.linkedAttempt,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            }
+            item {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        if (copiedText) strings.recipeCopied else strings.copyRecipe
-                    )
-                }
-                onCompare?.let {
+                    error?.let {
+                        Text(strings.userMessage(it), color = MaterialTheme.colorScheme.error)
+                    }
                     TextButton(
-                        onClick = it,
+                        onClick = {
+                            clipboardManager.setText(
+                                androidx.compose.ui.text.AnnotatedString(
+                                    shotShareText(shot, strings)
+                                )
+                            )
+                            copiedText = true
+                        },
                         enabled = !saving,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(strings.compareWithOthers)
+                        Text(if (copiedText) strings.recipeCopied else strings.copyRecipe)
                     }
-                }
-                onSaveRecipe?.let {
-                    Button(
-                        onClick = it,
-                        enabled = !saving,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(strings.saveAsRecipe)
+                    onCompare?.let {
+                        TextButton(
+                            onClick = it,
+                            enabled = !saving,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(strings.compareWithOthers)
+                        }
                     }
-                }
-                onDialIn?.let {
-                    Button(
-                        onClick = it,
-                        enabled = !saving,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(strings.adjustNextExtraction)
-                    }
-                }
-                onFavorite?.let {
-                    TextButton(
-                        onClick = it,
-                        enabled = !saving,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            if (shot.dialIn?.favorite == true) {
-                                strings.removeFavorite
-                            } else {
-                                strings.markFavorite
-                            }
-                        )
-                    }
-                }
-                Button(onClick = onEdit, enabled = !saving, modifier = Modifier.fillMaxWidth()) {
-                    Text(strings.editShot)
-                }
-                if (showConfirm) {
-                    Text(strings.deleteShotQuestion, color = MaterialTheme.colorScheme.error)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    onSaveRecipe?.let {
                         Button(
-                            onClick = onDelete,
+                            onClick = it,
                             enabled = !saving,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.error
-                            ),
-                            modifier = Modifier.weight(1f)
-                        ) { Text(strings.yesDelete) }
-                        OutlinedButton(
-                            onClick = { showConfirm = false },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(strings.saveAsRecipe)
+                        }
+                    }
+                    onDialIn?.let {
+                        Button(
+                            onClick = it,
                             enabled = !saving,
-                            modifier = Modifier.weight(1f)
-                        ) { Text(strings.actionCancel) }
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(strings.adjustNextExtraction)
+                        }
                     }
-                } else {
-                    TextButton(
-                        onClick = { showConfirm = true },
-                        enabled = !saving,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(strings.deleteShot, color = MaterialTheme.colorScheme.error)
+                    if (showConfirm) {
+                        Text(strings.deleteShotQuestion, color = MaterialTheme.colorScheme.error)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = onDelete,
+                                enabled = !saving,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.error
+                                ),
+                                modifier = Modifier.weight(1f)
+                            ) { Text(strings.yesDelete) }
+                            OutlinedButton(
+                                onClick = { showConfirm = false },
+                                enabled = !saving,
+                                modifier = Modifier.weight(1f)
+                            ) { Text(strings.actionCancel) }
+                        }
+                    } else {
+                        TextButton(
+                            onClick = { showConfirm = true },
+                            enabled = !saving,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(strings.deleteShot, color = MaterialTheme.colorScheme.error)
+                        }
                     }
+                }
+            }
+        } else {
+            error?.let { message ->
+                item {
+                    Text(strings.userMessage(message), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+        onRepeat?.let { repeat ->
+            item {
+                val dark = coffeeLookDark()
+                androidx.compose.material3.Button(
+                    onClick = repeat,
+                    enabled = !saving,
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (dark) CoffeeLook.navSelected else CoffeeLook.nav,
+                        contentColor = if (dark) CoffeeLook.nav else Color.White
+                    )
+                ) {
+                    Text(
+                        strings.actionRepeat,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 17.sp
+                    )
                 }
             }
         }
@@ -445,6 +450,46 @@ private fun <T> linked(
 }
 
 @Composable
+private fun ExtractionMetric(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+private fun ExtractionBar(preInfusion: Double, extraction: Double) {
+    val total = (preInfusion + extraction).coerceAtLeast(0.1)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(8.dp)
+            .clip(RoundedCornerShape(8.dp))
+    ) {
+        Box(
+            Modifier
+                .weight((preInfusion / total).toFloat().coerceAtLeast(0.04f))
+                .fillMaxHeight()
+                .background(MaterialTheme.colorScheme.primary)
+        )
+        Box(
+            Modifier
+                .weight((extraction / total).toFloat().coerceAtLeast(0.04f))
+                .fillMaxHeight()
+                .background(MaterialTheme.colorScheme.tertiary)
+        )
+    }
+}
+
+@Composable
 private fun DetailCard(content: @Composable () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(
@@ -452,13 +497,6 @@ private fun DetailCard(content: @Composable () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = { content() }
         )
-    }
-}
-
-@Composable
-private fun MetricRow(content: @Composable RowScope.() -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        content()
     }
 }
 
@@ -536,7 +574,6 @@ private fun ShotDetailPreview() {
                     favorite = true
                 )
             ),
-            onEdit = {},
             onDelete = {},
             saving = false,
             machines = mockMachines,
@@ -545,6 +582,31 @@ private fun ShotDetailPreview() {
         )
     }
 }
+
+internal fun Shot.toEditDraft(): ShotDraft = ShotDraft(
+    beanName = bean.name,
+    roaster = bean.roaster,
+    dose = dose.pretty(),
+    output = output.pretty(),
+    seconds = seconds.pretty(),
+    grind = grind,
+    temperature = temperature?.pretty() ?: "",
+    milk = milk?.pretty() ?: "",
+    extraWater = extraWater?.pretty() ?: "",
+    style = style.orEmpty(),
+    machine = machine ?: "",
+    notes = notes,
+    rating = rating,
+    cup = cup ?: "",
+    machineId = machineId,
+    cupId = cupId,
+    grinder = grinder ?: dialIn?.grinder.orEmpty(),
+    grinderId = grinderId,
+    milkFoam = milkFoam,
+    firstDrop = firstDrop?.pretty().orEmpty(),
+    taste = taste,
+    dialIn = dialIn
+)
 
 internal fun shotShareText(shot: Shot, strings: AppStrings = SpanishStrings): String = buildString {
     append("☕ ").append(shot.bean.name)

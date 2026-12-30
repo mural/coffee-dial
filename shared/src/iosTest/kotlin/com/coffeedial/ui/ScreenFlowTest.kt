@@ -2,10 +2,15 @@ package com.coffeedial.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -29,8 +34,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class ScreenFlowTest {
     @Test
-    fun shotDetailTriggersEdit() = runComposeUiTest {
-        var edited = false
+    fun shotDetailKeepsSavedShotVisible() = runComposeUiTest {
         val bean = Bean(id = "bean-1", name = "Huila", roaster = "Local")
         val shot = Shot(
             id = "shot-1",
@@ -52,7 +56,6 @@ class ScreenFlowTest {
                 CompositionLocalProvider(LocalStrings provides EnglishStrings) {
                     ShotDetail(
                         shot = shot,
-                        onEdit = { edited = true },
                         onDelete = {},
                         saving = false
                     )
@@ -61,8 +64,40 @@ class ScreenFlowTest {
         }
 
         onNodeWithText("Huila").assertIsDisplayed()
-        onNode(hasScrollToNodeAction()).performScrollToNode(hasText(EnglishStrings.editShot))
-        onNodeWithText(EnglishStrings.editShot).performClick()
+        onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Bright citrus"))
+        onNodeWithText("Bright citrus").assertIsDisplayed()
+    }
+
+    @Test
+    fun shotDetailHeaderTogglesFavoriteAndOpensEdit() = runComposeUiTest {
+        var edited = false
+        setContent {
+            MaterialTheme(colorScheme = coffeeLightColorScheme()) {
+                CompositionLocalProvider(LocalStrings provides EnglishStrings) {
+                    var favorited by remember { mutableStateOf(false) }
+                    AppHeader(
+                        screen = "detail",
+                        roots = setOf("home", "track", "improve", "account"),
+                        saving = false,
+                        busy = false,
+                        headerOffset = 0f,
+                        onHeightMeasured = {},
+                        onGoBack = {},
+                        detailFavorite = favorited,
+                        onToggleFavorite = { favorited = !favorited },
+                        onEditShot = { edited = true },
+                        detailBackLabel = EnglishStrings.historyBack
+                    )
+                }
+            }
+        }
+
+        onNodeWithText("‹ ${EnglishStrings.historyBack}").assertIsDisplayed()
+        onNodeWithContentDescription(EnglishStrings.markFavorite).assertIsDisplayed()
+        onNodeWithContentDescription(EnglishStrings.editShot).assertIsDisplayed()
+        onNodeWithContentDescription(EnglishStrings.markFavorite).performClick()
+        onNodeWithContentDescription(EnglishStrings.removeFavorite).assertIsDisplayed()
+        onNodeWithContentDescription(EnglishStrings.editShot).performClick()
         assertTrue(edited)
     }
 
