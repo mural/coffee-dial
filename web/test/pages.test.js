@@ -55,6 +55,9 @@ test('public assistant pages ship with the web app', () => {
   assert.match(privacy, /auth-coffee\.muralooo\.win\/mcp/);
   assert.match(privacy, /30 días/);
   assert.match(privacy, /30 days/);
+  assert.match(privacy, /analítica de terceros/);
+  assert.match(privacy, /third-party analytics/);
+  assert.match(privacy, /shot_saved|shots guardados/);
   assert.match(privacy, /soporte@muralooo\.win/);
   assert.equal(privacy.includes('no publica un email de soporte'), false);
   assert.match(connect, /https:\/\/auth-coffee\.muralooo\.win\/mcp/);

@@ -49,6 +49,7 @@ import com.coffeedial.domain.DialInContext
 import com.coffeedial.domain.Grinder
 import com.coffeedial.domain.Machine
 import com.coffeedial.domain.Recipe
+import com.coffeedial.domain.RemoteConfig
 import com.coffeedial.domain.Shot
 import com.coffeedial.domain.ShotDraft
 import com.coffeedial.domain.ShotTimer
@@ -57,6 +58,8 @@ import com.coffeedial.domain.newShot
 import com.coffeedial.domain.toDraft
 import com.coffeedial.sync.SyncEngine
 import com.coffeedial.sync.SyncState
+import com.coffeedial.telemetry.loadRemoteConfig
+import com.coffeedial.telemetry.trackEvent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -98,6 +101,7 @@ fun App(
     var grinders by remember { mutableStateOf<List<Grinder>>(emptyList()) }
     var themeMode by remember { mutableStateOf(readThemeMode()) }
     var appLanguage by remember { mutableStateOf(readAppLanguage()) }
+    var remoteConfig by remember { mutableStateOf(RemoteConfig()) }
     val resolvedLanguage = appLanguage.resolve()
     val strings = remember(resolvedLanguage) { AppStrings.forLanguage(resolvedLanguage) }
     var loadError by remember { mutableStateOf(false) }
@@ -127,6 +131,10 @@ fun App(
     val syncState by syncEngine.state.collectAsState()
     LaunchedEffect(resolvedLanguage) {
         applyWebShellLanguage(resolvedLanguage == AppLanguage.ENGLISH)
+    }
+    LaunchedEffect(Unit) {
+        trackEvent("app_open")
+        remoteConfig = loadRemoteConfig()
     }
     LaunchedEffect(authState, screen) {
         updateWebNotice(
@@ -440,6 +448,7 @@ fun App(
                                     selectedBeanId = selectedBeanId,
                                     detailOrigin = detailOrigin,
                                     beanEditId = beanEditId,
+                                    homeBeanPhoto = remoteConfig.homeBeanPhoto,
                                     onUpdateSelectedBeanId = { selectedBeanId = it },
                                     onUpdateDetailOrigin = { detailOrigin = it },
                                     onUpdateBeanEditId = { beanEditId = it },

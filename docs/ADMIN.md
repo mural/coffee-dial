@@ -1,12 +1,12 @@
 # Panel Admin
 
-Acceso desde Cuenta → Panel Admin. Interfaz compartida Android/iOS/web; solo lectura.
+Acceso desde Cuenta → Panel Admin. Interfaz compartida Android/iOS/web. El historial sincronizado es de solo lectura. El panel muestra recuentos anónimos de uso y puede cambiar el flag `homeBeanPhoto`.
 
 ## Autorización
 
 El servidor valida la credencial habitual de Google (ID token firmado o sesión opaca emitida tras OAuth). `ADMIN_GOOGLE_EMAIL` autoriza la primera identidad Google verificada de esa dirección y el directorio fija su `sub` permanentemente. Un subject diferente, aun con el mismo email, no hereda el rol. Cada solicitud vuelve a comprobar ambos valores. Cambiar o vaciar la variable revoca el acceso; transferir el rol requiere un procedimiento explícito del operador. No hay contraseñas master, roles editables por clientes ni endpoints públicos para asignar permisos.
 
-GET /api/admin/access confirma el permiso sin datos personales de terceros. GET /api/admin/overview y GET /api/admin/account?subject=… exigen permiso master. No hay operaciones de escritura administrativas. Las respuestas usan no-store; la app mantiene el resultado solo en memoria y lo descarta al cambiar de cuenta. Un identificador de cuenta en la URL no otorga acceso.
+GET /api/admin/access confirma el permiso sin datos personales de terceros. GET /api/admin/overview, GET /api/admin/account?subject=…, GET /api/admin/analytics y GET /api/admin/config exigen permiso master. POST /api/admin/config `{ "homeBeanPhoto": true|false }` es la única escritura administrativa: cambia el flag remoto, no el diario. El resto de escrituras Admin responde 405. Las respuestas usan no-store; la app mantiene el resultado solo en memoria y lo descarta al cambiar de cuenta. Un identificador de cuenta en la URL no otorga acceso.
 
 ## Directorio y cobertura
 

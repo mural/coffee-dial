@@ -1006,7 +1006,8 @@ object SpanishStrings : AppStrings {
     override val tapToApplyPro =
         "Tocá un control para aplicar el ajuste pro; tu valor actual todavía " +
             "se conserva."
-    override val adminReadOnly = "Solo lectura · datos sincronizados en el servidor"
+    override val adminReadOnly =
+        "El historial es de solo lectura. El flag de foto en inicio se puede cambiar acá."
     override val adminSignIn = "Iniciá sesión con la cuenta administradora."
     override val allAccounts = "Todas las cuentas"
     override val refresh = "Actualizar"
@@ -1030,6 +1031,12 @@ object SpanishStrings : AppStrings {
     override val adminQueryFailed =
         "No pudimos consultar el panel. Reintentá; tus datos no se " +
             "modificaron."
+    override val adminAnalytics = "Uso de la app"
+    override fun adminEventCount(name: String, count: Int) = "$name: $count"
+    override val homeBeanPhotoFlag = "Foto del café en inicio"
+    override val homeBeanPhotoFlagHint =
+        "Si está activo y el café de la próxima extracción tiene foto, " +
+            "se muestra esa foto. Si no, se mantiene la taza."
     override val couldNotSaveDefault = "No pudimos guardar el predeterminado. Intentá otra vez."
     override val couldNotSaveFavorite = "No pudimos guardar el favorito. Reintentá."
     override val conflictChanges = "Hay cambios en conflicto. Resolvelos en Cuenta."
@@ -2281,7 +2288,8 @@ object EnglishStrings : AppStrings {
     override val tapToApplyPro =
         "Tap a control to apply the pro setting; your current value is still " +
             "kept."
-    override val adminReadOnly = "Read only · data synced on the server"
+    override val adminReadOnly =
+        "History is read only. The home photo flag can be changed here."
     override val adminSignIn = "Sign in with the admin account."
     override val allAccounts = "All accounts"
     override val refresh = "Refresh"
@@ -2304,6 +2312,12 @@ object EnglishStrings : AppStrings {
     override val sessionExpired = "The session expired. Sign in again."
     override val adminQueryFailed =
         "We could not load the panel. Try again; your data was not changed."
+    override val adminAnalytics = "App usage"
+    override fun adminEventCount(name: String, count: Int) = "$name: $count"
+    override val homeBeanPhotoFlag = "Coffee photo on home"
+    override val homeBeanPhotoFlagHint =
+        "When this is on and the next coffee has a photo, home shows that photo. " +
+            "Otherwise the cup stays."
     override val couldNotSaveDefault = "We could not save the default. Try again."
     override val couldNotSaveFavorite = "We could not save the favorite. Try again."
     override val conflictChanges = "There are conflicting changes. Resolve them in Account."

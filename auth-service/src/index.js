@@ -8,6 +8,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { Session, random, hash, validProof, verifySyncToken } from './core.js';
 import { handleMcp } from './mcp.js';
 import { authorizationServerMetadata, bearerChallenge, buildAuthorization, canonicalRedirect, completeMcpLogin, consentPage, googleAuthorizationUrl, handleRegister, handleToken, protectedResourceMetadata, redirectTarget, storedProfile, takeStored } from './oauth.js';
+import { DEFAULT_CONFIG, parseConfigPatch, parseEvent, publicConfig } from './telemetry.js';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -197,6 +198,23 @@ export default {
       } catch { return json({ error: 'server_error' }, 500); }
     }
     if (url.pathname === '/health' && request.method === 'GET') return json({ status: env.GOOGLE_CLIENT_SECRET ? 'ready' : 'not_configured' });
+    if (url.pathname === '/api/config') {
+      if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
+      if (!env.ADMIN_DIRECTORY) return json(DEFAULT_CONFIG);
+      try { return json(publicConfig(await env.ADMIN_DIRECTORY.getByName('directory-v1').readConfig())); }
+      catch { return json(DEFAULT_CONFIG); }
+    }
+    if (url.pathname === '/api/events') {
+      if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+      const ip = request.headers.get('CF-Connecting-IP') || 'local';
+      if (env.RATE_LIMITER && !(await env.RATE_LIMITER.limit({ key: `events:${ip}` })).success) return json({ error: 'too_many_requests' }, 429);
+      try {
+        const name = parseEvent(await boundedJson(request, 200));
+        if (!name) return json({ error: 'invalid' }, 400);
+        if (env.ADMIN_DIRECTORY) await env.ADMIN_DIRECTORY.getByName('directory-v1').recordEvent(name);
+        return json({ ok: true });
+      } catch { return json({ error: 'invalid' }, 400); }
+    }
     if (url.pathname === '/' && request.method === 'GET') {
       const copy = pageCopy(request);
       return html(`<p>${copy.home}</p>`, 200, {}, copy.lang);
@@ -267,12 +285,20 @@ export default {
         return json({ ok: true });
       }
       if (url.pathname.startsWith('/api/admin/')) {
-        if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
+        const configWrite = url.pathname === '/api/admin/config' && request.method === 'POST';
+        if (request.method !== 'GET' && !configWrite) return json({ error: 'method_not_allowed' }, 405);
         try {
           const directory = env.ADMIN_DIRECTORY.getByName('directory-v1');
           const allowed = await directory.authorize(user);
           if (url.pathname === '/api/admin/access') return json({ allowed });
           if (!allowed) return json({ error: 'forbidden' }, 403);
+          if (url.pathname === '/api/admin/analytics') return json(await directory.analytics());
+          if (url.pathname === '/api/admin/config' && request.method === 'GET') return json(publicConfig(await directory.readConfig()));
+          if (configWrite) {
+            const patch = parseConfigPatch(await boundedJson(request, 200));
+            if (!patch) return json({ error: 'invalid' }, 400);
+            return json(publicConfig(await directory.writeConfig(patch)));
+          }
           if (url.pathname === '/api/admin/overview') {
             const after = url.searchParams.get('after') || '';
             if (after.length > 512) return json({ error: 'invalid' }, 400);

@@ -4,7 +4,9 @@ import com.coffeedial.auth.AuthRepository
 import com.coffeedial.auth.AuthState
 import com.coffeedial.backup.BackupBeanV1
 import com.coffeedial.backup.BackupShotV1
+import com.coffeedial.domain.RemoteConfig
 import com.coffeedial.sync.httpGetText
+import com.coffeedial.sync.httpPostJson
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -44,8 +46,21 @@ data class AdminDetail(
     val shots: List<BackupShotV1>
 )
 
+@Serializable
+data class AdminEventTotal(val name: String, val count: Int)
+
+@Serializable
+data class AdminEventDay(val name: String, val day: String, val count: Int)
+
+@Serializable
+data class AdminAnalytics(
+    val totals: List<AdminEventTotal> = emptyList(),
+    val daily: List<AdminEventDay> = emptyList()
+)
+
 class AdminClient(
     private val auth: AuthRepository,
+    private val post: suspend (String, String, Map<String, String>) -> String = ::httpPostJson,
     private val get: suspend (String, Map<String, String>) -> String = ::httpGetText
 ) {
     private suspend fun request(path: String): String {
@@ -63,6 +78,19 @@ class AdminClient(
         Json.decodeFromString(request("overview?after=${queryValue(after)}"))
     suspend fun detail(subject: String): AdminDetail =
         Json.decodeFromString(request("account?subject=${queryValue(subject)}"))
+    suspend fun analytics(): AdminAnalytics = Json.decodeFromString(request("analytics"))
+    suspend fun config(): RemoteConfig = Json.decodeFromString(request("config"))
+    suspend fun setHomeBeanPhoto(enabled: Boolean): RemoteConfig {
+        val identity = auth.state.value as? AuthState.LoggedIn ?: error("i18n.sign_in_google")
+        val token = auth.syncCredential() ?: error("i18n.sign_in_google_again")
+        val result = post(
+            "https://auth-coffee.muralooo.win/api/admin/config",
+            """{"homeBeanPhoto":$enabled}""",
+            mapOf("Authorization" to "Bearer $token")
+        )
+        check(auth.state.value == identity) { "i18n.account_changed_admin" }
+        return Json.decodeFromString(result)
+    }
 }
 
 private fun queryValue(value: String): String = value.encodeToByteArray().joinToString("") {
