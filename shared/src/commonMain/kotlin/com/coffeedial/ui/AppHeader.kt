@@ -31,10 +31,12 @@ internal fun AppHeader(
     showBack: Boolean = screen !in roots,
     detailFavorite: Boolean? = null,
     onToggleFavorite: (() -> Unit)? = null,
-    onEditShot: (() -> Unit)? = null
+    onEditShot: (() -> Unit)? = null,
+    detailBackLabel: String? = null
 ) {
     val strings = LocalStrings.current
     val actionsEnabled = !saving && !busy
+    val detailHeader = detailFavorite != null && onToggleFavorite != null && onEditShot != null
     Row(
         modifier.fillMaxWidth().clipToBounds().layout { measurable, constraints ->
             val placeable = measurable.measure(constraints)
@@ -50,23 +52,29 @@ internal fun AppHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            when (screen) {
-                "new" -> strings.newShotTitle
-                "edit" -> strings.editShotTitle
-                "timer" -> strings.extractionHeading
-                else -> strings.appName
-            },
-            color = MaterialTheme.colorScheme.primary,
-            style = if (screen in
-                roots
-            ) {
-                MaterialTheme.typography.titleMedium
-            } else {
-                MaterialTheme.typography.titleLarge
-            },
-            modifier = Modifier.padding(vertical = 16.dp)
-        )
+        if (detailHeader) {
+            TextButton(enabled = actionsEnabled, onClick = onGoBack) {
+                Text("‹ ${detailBackLabel ?: strings.actionBack}")
+            }
+        } else {
+            Text(
+                when (screen) {
+                    "new" -> strings.newShotTitle
+                    "edit" -> strings.editShotTitle
+                    "timer" -> strings.extractionHeading
+                    else -> strings.appName
+                },
+                color = MaterialTheme.colorScheme.primary,
+                style = if (screen in
+                    roots
+                ) {
+                    MaterialTheme.typography.titleMedium
+                } else {
+                    MaterialTheme.typography.titleLarge
+                },
+                modifier = Modifier.padding(vertical = 16.dp)
+            )
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (detailFavorite != null && onToggleFavorite != null) {
                 IconButton(
@@ -98,7 +106,7 @@ internal fun AppHeader(
                     )
                 }
             }
-            if (showBack) {
+            if (showBack && !detailHeader) {
                 TextButton(enabled = actionsEnabled, onClick = onGoBack) {
                     Text(strings.actionBack)
                 }

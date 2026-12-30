@@ -369,6 +369,11 @@ fun App(
                                             saveError = null
                                             screen = "edit"
                                         }
+                                    },
+                                    detailBackLabel = if (detailOrigin == "bean") {
+                                        strings.actionBack
+                                    } else {
+                                        strings.historyBack
                                     }
                                 )
                                 AppScreenContent(

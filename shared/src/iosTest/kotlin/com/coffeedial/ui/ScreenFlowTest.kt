@@ -85,12 +85,14 @@ class ScreenFlowTest {
                         onGoBack = {},
                         detailFavorite = favorited,
                         onToggleFavorite = { favorited = !favorited },
-                        onEditShot = { edited = true }
+                        onEditShot = { edited = true },
+                        detailBackLabel = EnglishStrings.historyBack
                     )
                 }
             }
         }
 
+        onNodeWithText("‹ ${EnglishStrings.historyBack}").assertIsDisplayed()
         onNodeWithContentDescription(EnglishStrings.markFavorite).assertIsDisplayed()
         onNodeWithContentDescription(EnglishStrings.editShot).assertIsDisplayed()
         onNodeWithContentDescription(EnglishStrings.markFavorite).performClick()

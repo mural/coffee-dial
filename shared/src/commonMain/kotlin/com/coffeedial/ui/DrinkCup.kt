@@ -140,7 +140,11 @@ internal fun DrinkCupChart(
     milkFoam: MilkFoam? = null,
     onFoamClick: (() -> Unit)? = null,
     foamNote: String? = null,
-    canUseGenericFill: Boolean = false
+    canUseGenericFill: Boolean = false,
+    compact: Boolean = false,
+    drinkStyle: String? = null,
+    recordedWater: Boolean = water > 0.0,
+    recordedMilk: Boolean = milk > 0.0
 ) {
     val strings = LocalStrings.current
     val layers = drinkLayers(output, water, milk)
@@ -165,6 +169,30 @@ internal fun DrinkCupChart(
         milkFoam?.let { append(strings.foamSpoken(it.label(strings))) }
         foamRelation?.let { append(strings.foamRatioSpoken(it)) }
         shownCapacity?.let { append(strings.capacitySpoken(it.pretty())) }
+    }
+    if (compact) {
+        ShotDetailDrinkCard(
+            output = output,
+            water = water,
+            milk = milk,
+            recordedWater = recordedWater,
+            recordedMilk = recordedMilk,
+            drinkStyle = drinkStyle,
+            relation = relation,
+            description = description,
+            cup = {
+                DrinkCupFigure(
+                    layers = layers,
+                    total = total,
+                    shownCapacity = shownCapacity,
+                    milk = milk,
+                    share = share,
+                    showTotalBadge = false,
+                    compact = true
+                )
+            }
+        )
+        return
     }
     Column(
         Modifier.fillMaxWidth().semantics { contentDescription = description },
@@ -212,153 +240,13 @@ internal fun DrinkCupChart(
                 )
             }
         }
-        val draw = cupDrawSize(shownCapacity)
-        Box(
-            Modifier.width(draw.width.dp).height(draw.height.dp),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            val outline = MaterialTheme.colorScheme.onSurface
-            val page = MaterialTheme.colorScheme.background
-            Canvas(Modifier.matchParentSize()) {
-                val w = size.width
-                val h = size.height
-                val leftTop = w * 0.18f
-                val rightTop = w * 0.72f
-                val leftBottom = w * 0.28f
-                val rightBottom = w * 0.62f
-                val top = h * 0.19f
-                val bottom = h * 0.88f
-                val cup = Path().apply {
-                    moveTo(leftTop, top)
-                    lineTo(rightTop, top)
-                    quadraticTo(
-                        rightTop + w * 0.04f,
-                        (top + bottom) / 2f,
-                        rightBottom,
-                        bottom
-                    )
-                    quadraticTo(
-                        (leftBottom + rightBottom) / 2f,
-                        bottom + h * 0.08f,
-                        leftBottom,
-                        bottom
-                    )
-                    quadraticTo(leftTop - w * 0.04f, (top + bottom) / 2f, leftTop, top)
-                    close()
-                }
-                val stroke = 2.5.dp.toPx()
-                val bodyShift = w / 2f - (leftTop + rightTop) / 2f
-                translate(left = bodyShift) {
-                    clipPath(cup) {
-                        drawRect(page)
-                        val liquid = layers.sumOf { it.amount }
-                        val span = (bottom - top) * cupFillFraction(total, shownCapacity).toFloat()
-                        if (liquid > 0.0 && span > 0f) {
-                            drawRect(
-                                drinkColor(layers.first().label),
-                                topLeft = Offset(0f, bottom),
-                                size = Size(w, h)
-                            )
-                            var cursor = bottom
-                            layers.forEach { layer ->
-                                val band = span * (layer.amount / liquid).toFloat()
-                                drawRect(
-                                    drinkColor(layer.label),
-                                    topLeft = Offset(0f, cursor - band),
-                                    size = Size(w, band + 1f)
-                                )
-                                cursor -= band
-                            }
-                            // Foam stays inside the milk band. The line marks the split.
-                            if (milk > 0.0 && share > 0.0) {
-                                val foamHeight = span * (milk / liquid).toFloat() * share.toFloat()
-                                drawRect(
-                                    Color(0xFFFFF4E5),
-                                    topLeft = Offset(0f, cursor),
-                                    size = Size(w, foamHeight)
-                                )
-                                // Small staggered bubbles, clipped to the foam rather than the milk.
-                                clipRect(
-                                    left = 0f,
-                                    top = cursor,
-                                    right = w,
-                                    bottom =
-                                        cursor + foamHeight
-                                ) {
-                                    val spacing = 7.dp.toPx()
-                                    var row = 0
-                                    var y = cursor + 3.dp.toPx()
-                                    while (y < cursor + foamHeight) {
-                                        var x = if (row % 2 == 0) 0f else spacing / 2f
-                                        while (x < w) {
-                                            drawCircle(
-                                                Color(0xFFAA8966).copy(alpha = 0.28f),
-                                                radius = 1.dp.toPx(),
-                                                center = Offset(x, y),
-                                                style = Stroke(width = 0.6.dp.toPx())
-                                            )
-                                            x += spacing
-                                        }
-                                        y += spacing
-                                        row++
-                                    }
-                                }
-                                val edge = 1.25.dp.toPx()
-                                if (foamHeight > edge * 2f) {
-                                    drawRect(
-                                        Color(0xFFE6D2BA),
-                                        topLeft = Offset(0f, cursor + foamHeight - edge),
-                                        size = Size(w, edge)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    drawPath(cup, outline, style = Stroke(stroke))
-                    drawOval(
-                        outline,
-                        topLeft = Offset(leftTop, top - 7f),
-                        size = Size(rightTop - leftTop, 14f),
-                        style = Stroke(stroke)
-                    )
-                    val wallTop = Offset(rightTop, top)
-                    val wallControl = Offset(rightTop + w * 0.04f, (top + bottom) / 2f)
-                    val wallBottom = Offset(rightBottom, bottom)
-                    val handleStart = pointOnQuad(0.22f, wallTop, wallControl, wallBottom)
-                    val handleEnd = pointOnQuad(0.58f, wallTop, wallControl, wallBottom)
-                    val handle = Path().apply {
-                        moveTo(handleStart.x, handleStart.y)
-                        cubicTo(
-                            handleStart.x + w * 0.2f,
-                            handleStart.y,
-                            handleEnd.x + w * 0.2f,
-                            handleEnd.y,
-                            handleEnd.x,
-                            handleEnd.y
-                        )
-                    }
-                    drawPath(
-                        handle,
-                        outline,
-                        style = Stroke(width = stroke, cap = StrokeCap.Round)
-                    )
-                }
-            }
-            Surface(
-                Modifier
-                    .padding(top = 1.dp)
-                    .background(color = MaterialTheme.colorScheme.surfaceContainerHigh),
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surface
-            ) {
-                Text(
-                    "≈ ${total.pretty()}",
-                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
+        DrinkCupFigure(
+            layers = layers,
+            total = total,
+            shownCapacity = shownCapacity,
+            milk = milk,
+            share = share
+        )
         relation?.let {
             Text(
                 strings.coffeeWaterMilkRatio,
@@ -406,6 +294,244 @@ internal fun DrinkCupChart(
                     MaterialTheme.colorScheme.onSurfaceVariant
                 }
             )
+        }
+    }
+}
+
+@Composable
+private fun DrinkCupFigure(
+    layers: List<DrinkLayer>,
+    total: Double,
+    shownCapacity: Double?,
+    milk: Double,
+    share: Double,
+    showTotalBadge: Boolean = true,
+    compact: Boolean = false
+) {
+    val draw = cupDrawSize(shownCapacity)
+    val width = if (compact) 108.0 else draw.width
+    val height = if (compact) 128.0 else draw.height
+    Box(
+        Modifier.width(width.dp).height(height.dp),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        val outline = MaterialTheme.colorScheme.onSurface
+        val page = MaterialTheme.colorScheme.background
+        Canvas(Modifier.matchParentSize()) {
+            val w = size.width
+            val h = size.height
+            val leftTop = w * 0.18f
+            val rightTop = w * 0.72f
+            val leftBottom = w * 0.28f
+            val rightBottom = w * 0.62f
+            val top = h * 0.19f
+            val bottom = h * 0.88f
+            val cup = Path().apply {
+                moveTo(leftTop, top)
+                lineTo(rightTop, top)
+                quadraticTo(
+                    rightTop + w * 0.04f,
+                    (top + bottom) / 2f,
+                    rightBottom,
+                    bottom
+                )
+                quadraticTo(
+                    (leftBottom + rightBottom) / 2f,
+                    bottom + h * 0.08f,
+                    leftBottom,
+                    bottom
+                )
+                quadraticTo(leftTop - w * 0.04f, (top + bottom) / 2f, leftTop, top)
+                close()
+            }
+            val stroke = 2.5.dp.toPx()
+            val bodyShift = w / 2f - (leftTop + rightTop) / 2f
+            translate(left = bodyShift) {
+                clipPath(cup) {
+                    drawRect(page)
+                    val liquid = layers.sumOf { it.amount }
+                    val span = (bottom - top) * cupFillFraction(total, shownCapacity).toFloat()
+                    if (liquid > 0.0 && span > 0f) {
+                        drawRect(
+                            drinkColor(layers.first().label),
+                            topLeft = Offset(0f, bottom),
+                            size = Size(w, h)
+                        )
+                        var cursor = bottom
+                        layers.forEach { layer ->
+                            val band = span * (layer.amount / liquid).toFloat()
+                            drawRect(
+                                drinkColor(layer.label),
+                                topLeft = Offset(0f, cursor - band),
+                                size = Size(w, band + 1f)
+                            )
+                            cursor -= band
+                        }
+                        if (milk > 0.0 && share > 0.0) {
+                            val foamHeight = span * (milk / liquid).toFloat() * share.toFloat()
+                            drawRect(
+                                Color(0xFFFFF4E5),
+                                topLeft = Offset(0f, cursor),
+                                size = Size(w, foamHeight)
+                            )
+                            clipRect(
+                                left = 0f,
+                                top = cursor,
+                                right = w,
+                                bottom = cursor + foamHeight
+                            ) {
+                                val spacing = 7.dp.toPx()
+                                var row = 0
+                                var y = cursor + 3.dp.toPx()
+                                while (y < cursor + foamHeight) {
+                                    var x = if (row % 2 == 0) 0f else spacing / 2f
+                                    while (x < w) {
+                                        drawCircle(
+                                            Color(0xFFAA8966).copy(alpha = 0.28f),
+                                            radius = 1.dp.toPx(),
+                                            center = Offset(x, y),
+                                            style = Stroke(width = 0.6.dp.toPx())
+                                        )
+                                        x += spacing
+                                    }
+                                    y += spacing
+                                    row++
+                                }
+                            }
+                            val edge = 1.25.dp.toPx()
+                            if (foamHeight > edge * 2f) {
+                                drawRect(
+                                    Color(0xFFE6D2BA),
+                                    topLeft = Offset(0f, cursor + foamHeight - edge),
+                                    size = Size(w, edge)
+                                )
+                            }
+                        }
+                    }
+                }
+                drawPath(cup, outline, style = Stroke(stroke))
+                drawOval(
+                    outline,
+                    topLeft = Offset(leftTop, top - 7f),
+                    size = Size(rightTop - leftTop, 14f),
+                    style = Stroke(stroke)
+                )
+                val wallTop = Offset(rightTop, top)
+                val wallControl = Offset(rightTop + w * 0.04f, (top + bottom) / 2f)
+                val wallBottom = Offset(rightBottom, bottom)
+                val handleStart = pointOnQuad(0.22f, wallTop, wallControl, wallBottom)
+                val handleEnd = pointOnQuad(0.58f, wallTop, wallControl, wallBottom)
+                val handle = Path().apply {
+                    moveTo(handleStart.x, handleStart.y)
+                    cubicTo(
+                        handleStart.x + w * 0.2f,
+                        handleStart.y,
+                        handleEnd.x + w * 0.2f,
+                        handleEnd.y,
+                        handleEnd.x,
+                        handleEnd.y
+                    )
+                }
+                drawPath(
+                    handle,
+                    outline,
+                    style = Stroke(width = stroke, cap = StrokeCap.Round)
+                )
+            }
+        }
+        if (showTotalBadge) {
+            Surface(
+                Modifier
+                    .padding(top = 1.dp)
+                    .background(color = MaterialTheme.colorScheme.surfaceContainerHigh),
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surface
+            ) {
+                Text(
+                    "≈ ${total.pretty()}",
+                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShotDetailDrinkCard(
+    output: Double,
+    water: Double,
+    milk: Double,
+    recordedWater: Boolean,
+    recordedMilk: Boolean,
+    drinkStyle: String?,
+    relation: String?,
+    description: String,
+    cup: @Composable () -> Unit
+) {
+    val strings = LocalStrings.current
+    val dark = com.coffeedial.ui.components.coffeeLookDark()
+    val total = drinkTotal(output, water, milk)
+    Surface(
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = description },
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+        color = if (dark) {
+            com.coffeedial.ui.components.CoffeeLook.heroDark
+        } else {
+            com.coffeedial.ui.components.CoffeeLook.cream
+        }
+    ) {
+        Row(
+            Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.width(120.dp), contentAlignment = Alignment.Center) {
+                cup()
+            }
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    strings.inTheCup.uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    "≈ ${total.pretty()} ml",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    "${strings.legendCoffee}  ${output.pretty()} g",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                if (recordedWater) {
+                    Text(
+                        "${strings.legendWater}  ${water.pretty()} ml",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                if (recordedMilk) {
+                    Text(
+                        "${strings.legendMilk}  ${milk.pretty()} ml",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                val ratioLine = listOfNotNull(
+                    relation,
+                    drinkStyle?.takeIf { it.isNotBlank() }?.let { strings.knownDrinkName(it) }
+                ).joinToString(" · ")
+                if (ratioLine.isNotBlank()) {
+                    Text(
+                        ratioLine,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
         }
     }
 }

@@ -1167,6 +1167,16 @@ object SpanishStrings : AppStrings {
             "comprobar consistencia y marcá tu preferido como favorito."
     override val shotDetailTitle = "Detalle del shot"
     override val compareWithOthers = "Comparar con otros intentos"
+    override val historyBack = "Historial"
+    override val grindEquipmentActions = "Molienda, equipo y acciones"
+    override val detailDose = "Dosis"
+    override val detailOutput = "Salida"
+    override val detailTime = "Tiempo"
+    override val detailRatio = "Ratio"
+    override val detailPreinfusion = "Preinfusión"
+    override val detailFlow = "Flujo"
+    override val notesUnrecorded = "Notas sin registrar"
+    override val ratioOmitsMilkWater = "El ratio excluye la leche y el agua."
 
     override fun extractionGuides() = listOf(
         GuideCard("Ristretto", "Hasta 1:1.5", "Shot corto. Más cuerpo y dulzor, menos amargor."),
@@ -2430,6 +2440,16 @@ object EnglishStrings : AppStrings {
             "consistency and mark the one you prefer as a favorite."
     override val shotDetailTitle = "Shot detail"
     override val compareWithOthers = "Compare with other attempts"
+    override val historyBack = "History"
+    override val grindEquipmentActions = "Grind, equipment and actions"
+    override val detailDose = "Dose"
+    override val detailOutput = "Yield"
+    override val detailTime = "Time"
+    override val detailRatio = "Ratio"
+    override val detailPreinfusion = "Pre-infusion"
+    override val detailFlow = "Flow"
+    override val notesUnrecorded = "Notes not recorded"
+    override val ratioOmitsMilkWater = "The ratio excludes milk and water."
 
     override fun extractionGuides() = listOf(
         GuideCard(

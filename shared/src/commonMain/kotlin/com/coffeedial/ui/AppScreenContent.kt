@@ -755,6 +755,13 @@ internal fun AppScreenContent(
                         onUpdateSaveError(null)
                         onNavigate("assistant")
                     },
+                    onRepeat = {
+                        onUpdateDraft(shot.repeatDraft())
+                        onUpdateSelectedId(null)
+                        timer.reset()
+                        onUpdateSaveError(null)
+                        onNavigate("new")
+                    },
                     error = saveError,
                     onDelete = {
                         onUpdateSaving(true)

@@ -407,6 +407,16 @@ interface RemainingCopy {
 
     val shotDetailTitle: String
     val compareWithOthers: String
+    val historyBack: String
+    val grindEquipmentActions: String
+    val detailDose: String
+    val detailOutput: String
+    val detailTime: String
+    val detailRatio: String
+    val detailPreinfusion: String
+    val detailFlow: String
+    val notesUnrecorded: String
+    val ratioOmitsMilkWater: String
     fun preInfusion(pre: String, extraction: String): String
     fun roastAge(days: Int): String
     fun conflictLabel(canonical: String): String

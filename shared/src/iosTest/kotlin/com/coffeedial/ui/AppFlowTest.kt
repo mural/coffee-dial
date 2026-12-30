@@ -114,7 +114,7 @@ class AppFlowTest {
         }
         onNodeWithContentDescription(strings.removeFavorite).assertIsDisplayed()
 
-        onNodeWithText(strings.actionBack).performClick()
+        onNodeWithText("‹ ${strings.historyBack}").performClick()
         waitUntil(timeoutMillis = 5_000) {
             onAllNodesWithText(saved.bean.name).fetchSemanticsNodes().isNotEmpty()
         }
@@ -127,6 +127,9 @@ class AppFlowTest {
         onNodeWithText(strings.actionBack).performClick()
         onNodeWithText(saved.bean.name).assertIsDisplayed()
         onNodeWithContentDescription(strings.editShot).assertIsDisplayed()
+
+        onNodeWithText(strings.actionRepeat).performScrollTo().performClick()
+        onNodeWithText(strings.newShotTitle).assertIsDisplayed()
     }
 
     @Test
